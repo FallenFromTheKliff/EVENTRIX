@@ -3,6 +3,7 @@ package com.example.demo.model;
 import java.util.Set;
 
 public final class Details {
+    public static final String EMAIL = "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$";
     public static final Set<String> GENDERS = Set.of("Male", "Female", "Other");
     public static final Set<String> CITIES = Set.of(
             "Antipolo", "Bacolod", "Baguio", "Batangas City", "Butuan", "Cagayan de Oro", "Caloocan", "Cebu City", "Davao City",

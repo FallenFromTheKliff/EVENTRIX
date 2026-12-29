@@ -5,15 +5,11 @@ import jakarta.persistence.*;
 import com.example.demo.model.User;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 @Entity
 @Table(name = "event_comments")
 @Data
 @NoArgsConstructor
-@AllArgsConstructor
-@Builder
 public class EventComment {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -30,8 +26,4 @@ public class EventComment {
     private String content;
 
     private LocalDateTime createdAt = LocalDateTime.now();
-
-    @OneToMany(mappedBy = "comment", cascade = CascadeType.ALL, orphanRemoval = true)
-    @Builder.Default
-    private List<CommentReply> replies = new ArrayList<>();
 }

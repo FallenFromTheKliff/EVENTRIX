@@ -1,6 +1,7 @@
 package com.example.demo.services;
 
 import com.example.demo.model.BookingStatus;
+import com.example.demo.model.NotificationType;
 import com.example.demo.model.User;
 import com.example.demo.model.Events.Event;
 import com.example.demo.model.Events.Review;
@@ -23,6 +24,8 @@ public class ReviewService {
     @Autowired private EventRepo eventRepository;
     @Autowired private UserRepo userRepository;
     @Autowired private BookingRepo bookingRepository;
+    @Autowired private NotificationRepo notificationRepository;
+    @Autowired private NotificationService notificationService;
 
     public List<ReviewResponseDTO> getAllReviews() {
         return reviewRepository.findAll().stream().map(this::toDTO).toList();
@@ -55,7 +58,9 @@ public class ReviewService {
         review.setEvent(event);
         review.setUser(user);
         applyDetails(review, dto);
-        return toDTO(reviewRepository.save(review));
+        reviewRepository.save(review);
+        checkReception(event);
+        return toDTO(review);
     }
 
     @Transactional
@@ -69,7 +74,9 @@ public class ReviewService {
             throw new IllegalStateException("This review can no longer be edited.");
         }
         applyDetails(review, dto);
-        return toDTO(reviewRepository.save(review));
+        reviewRepository.save(review);
+        checkReception(review.getEvent());
+        return toDTO(review);
     }
 
     @Transactional
@@ -87,6 +94,17 @@ public class ReviewService {
         review.setRepliedBy(admin);
         review.setRepliedAt(LocalDateTime.now());
         return toDTO(reviewRepository.save(review));
+    }
+
+    private void checkReception(Event event) {
+        long total = reviewRepository.countByEventEventId(event.getEventId());
+        if (total < 5) return;
+        double average = reviewRepository.findAverageStarsByEventId(event.getEventId());
+        if (average > 2 && average < 4) return;
+        NotificationType type = average >= 4 ? NotificationType.REVIEWS_POSITIVE : NotificationType.REVIEWS_NEGATIVE;
+        if (notificationRepository.existsByEventIdAndType(event.getEventId(), type)) return;
+        notificationService.notifyAdmins(type, event, null, event.getTitle() + (average >= 4 ? " is well received" : " is poorly received"),
+                String.format("Its %d Reviews average %.1f stars.", total, average));
     }
 
     private void applyDetails(Review review, ReviewRequestDTO dto) {

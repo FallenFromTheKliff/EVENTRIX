@@ -9,7 +9,11 @@ import java.time.LocalDateTime;
 @Builder
 public class CommentResponseDTO {
     private Long id;
+    private Long eventId;
+    private String eventTitle;
+    private Long userId;
     private String userName;
+    private String userImageUrl;
     private String content;
     private LocalDateTime createdAt;
 }

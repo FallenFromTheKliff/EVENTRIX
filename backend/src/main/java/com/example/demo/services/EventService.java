@@ -1,7 +1,10 @@
 package com.example.demo.services;
 
+import com.example.demo.model.Booking;
+import com.example.demo.model.BookingStatus;
 import com.example.demo.model.EventImage;
 import com.example.demo.model.EventStatus;
+import com.example.demo.model.NotificationType;
 import com.example.demo.model.User;
 import com.example.demo.model.Details;
 import com.example.demo.model.Events.Event;
@@ -27,10 +30,16 @@ import java.util.stream.Collectors;
 
 @Service
 public class EventService {
+    private static final int CLOSING_DAYS = 3;
 
     @Autowired private EventRepo eventRepository;
     @Autowired private EventLikeRepo eventLikeRepository;
     @Autowired private UserRepo userRepository;
+    @Autowired private BookingRepo bookingRepository;
+    @Autowired private CartItemRepo cartItemRepository;
+    @Autowired private NotificationRepo notificationRepository;
+    @Autowired private BookingService bookingService;
+    @Autowired private NotificationService notificationService;
 
     public List<EventResponseDTO> getEvents(String status, String category, String title, LocalDateTime startDate, LocalDateTime endDate, String userEmail) {
         EventStatus eventStatus = status == null ? null : EventStatus.valueOf(status);
@@ -41,9 +50,9 @@ public class EventService {
         return getEvents("ACTIVE", category, title, startDate, endDate, userEmail);
     }
 
-    public List<EventResponseDTO> getLikedEvents(String userEmail) {
+    public List<EventResponseDTO> getLikedEvents(String userEmail, String viewerEmail) {
         User user = userRepository.getByEmail(userEmail);
-        return mapEventsToDTOs(eventRepository.findLikedEventsByUserId(user.getUserId()), userEmail);
+        return mapEventsToDTOs(eventRepository.findLikedEventsByUserId(user.getUserId()), viewerEmail);
     }
 
     public EventResponseDTO getEventById(Long eventId, String userEmail) {
@@ -79,6 +88,7 @@ public class EventService {
                 .doorsOpen(event.getDoorsOpen())
                 .showTime(event.getShowTime())
                 .status(event.getStatus())
+                .closingDeadline(event.getClosingDeadline())
                 .build()).toList();
     }
 
@@ -95,10 +105,12 @@ public class EventService {
     @Transactional
     public Event updateEvent(long id, Event eventDetails) {
         Event event = eventRepository.findById(id).orElseThrow(() -> new RuntimeException("Event not found"));
+        if (event.getStatus() != EventStatus.ACTIVE) {
+            throw new IllegalStateException("Only active events can be edited.");
+        }
         checkDetails(eventDetails);
         checkTicketTypes(eventDetails.getTicketTypes());
         checkVenue(eventDetails, id);
-        event.setTitle(eventDetails.getTitle());
         event.setDescription(eventDetails.getDescription());
         event.setDateTime(eventDetails.getDateTime());
         event.setLocation(eventDetails.getLocation());
@@ -111,13 +123,7 @@ public class EventService {
         syncTicketTypes(event, eventDetails.getTicketTypes());
         syncPreviewImages(event, eventDetails.getPreviewImages());
         Event saved = eventRepository.save(event);
-        if (eventDetails.getStatus() != null && eventDetails.getStatus() != saved.getStatus()) {
-            return eventDetails.getStatus() == EventStatus.ARCHIVED ? archiveEvent(id) : unarchiveEvent(id);
-        }
-        if (event.getStatus() == EventStatus.ARCHIVED) {
-            throw new IllegalStateException("Archived events can't be edited");
-        }
-        return saved;
+        return eventDetails.getStatus() == null || eventDetails.getStatus() == EventStatus.ACTIVE ? saved : archiveEvent(id);
     }
 
     private void checkTicketTypes(List<TicketType> ticketTypes) {
@@ -178,29 +184,68 @@ public class EventService {
         if (taken) throw new RuntimeException("This location is unavailable on or beside that date");
     }
 
-    public void deleteEvent(long id) {
-        Event event = eventRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Event not found"));
-        if (event.getStatus() != EventStatus.ARCHIVED) {
-            throw new RuntimeException("Only archived events can be deleted");
-        }
-        eventRepository.delete(event);
-    }
-
     @Transactional
     public Event archiveEvent(long eventId) {
         Event event = eventRepository.findById(eventId)
                 .orElseThrow(() -> new RuntimeException("Event not found"));
-        event.setStatus(EventStatus.ARCHIVED);
-        event.getTicketTypes().forEach(ticketType -> ticketType.setAvailableQuantity(0));
+        if (event.getStatus() != EventStatus.ACTIVE) {
+            throw new IllegalStateException("This event is already closing or archived.");
+        }
+        cartItemRepository.deleteByEvent(event);
+        List<Booking> bookings = bookingRepository.findByEventAndStatusIn(event, BookingStatus.HOLDING);
+        if (event.startsAt().isBefore(LocalDateTime.now())) {
+            bookings.stream()
+                    .filter(booking -> booking.getStatus() == BookingStatus.PAID)
+                    .forEach(booking -> booking.setStatus(BookingStatus.COMPLETED));
+            return closeEvent(event);
+        }
+        if (bookings.isEmpty()) return closeEvent(event);
+        event.setStatus(EventStatus.CLOSING);
+        event.setClosingDeadline(LocalDateTime.now().plusDays(CLOSING_DAYS));
+        bookings.forEach(booking -> notificationService.notifyBooker(booking, NotificationType.EVENT_CLOSING, "Your refund is ready",
+                event.getTitle() + " is closing. Accept the refund for " + booking.getBookingReference() + " now, or it goes through when the closing ends."));
         return eventRepository.save(event);
     }
 
     @Transactional
-    public Event unarchiveEvent(long eventId) {
+    public Event abortClosing(long eventId) {
         Event event = eventRepository.findById(eventId)
                 .orElseThrow(() -> new RuntimeException("Event not found"));
+        if (event.getStatus() != EventStatus.CLOSING) {
+            throw new IllegalStateException("This event is not closing.");
+        }
         event.setStatus(EventStatus.ACTIVE);
+        event.setClosingDeadline(null);
+        notificationRepository.deleteByEventIdAndType(eventId, NotificationType.EVENT_CLOSING);
+        bookingRepository.findByEventAndStatusIn(event, BookingStatus.HOLDING).forEach(booking ->
+                notificationService.notifyBooker(booking, NotificationType.EVENT_REOPENED, event.getTitle() + " is back on",
+                        "The event is no longer closing, so " + booking.getBookingReference() + " stays as it was."));
+        return eventRepository.save(event);
+    }
+
+    @Transactional
+    public void finishClosings() {
+        eventRepository.findByStatusAndClosingDeadlineBefore(EventStatus.CLOSING, LocalDateTime.now()).forEach(event -> {
+            bookingRepository.findByEventAndStatusIn(event, BookingStatus.HOLDING).forEach(bookingService::refund);
+            closeEvent(event);
+        });
+    }
+
+    @Transactional
+    public void warnClosings() {
+        LocalDateTime now = LocalDateTime.now();
+        eventRepository.findByStatusAndClosingDeadlineBefore(EventStatus.CLOSING, now.plusDays(1)).stream()
+                .filter(event -> event.getClosingDeadline().isAfter(now))
+                .filter(event -> !notificationRepository.existsByEventIdAndTypeAndCreatedAtAfter(
+                        event.getEventId(), NotificationType.CLOSING_SOON, event.getClosingDeadline().minusDays(CLOSING_DAYS)))
+                .forEach(event -> notificationService.notifyAdmins(NotificationType.CLOSING_SOON, event, null,
+                        "One day until closing", event.getTitle() + " becomes ARCHIVED tomorrow."));
+    }
+
+    private Event closeEvent(Event event) {
+        event.setStatus(EventStatus.ARCHIVED);
+        event.setClosingDeadline(null);
+        event.getTicketTypes().forEach(ticketType -> ticketType.setAvailableQuantity(0));
         return eventRepository.save(event);
     }
 

@@ -13,6 +13,11 @@ public interface ReviewRepo extends JpaRepository<Review, Long> {
     List<Review> findByUserUserIdOrderByCreatedAtDesc(Long userId);
     Optional<Review> findByUserUserIdAndEventEventId(Long userId, Long eventId);
 
+    long countByEventEventId(Long eventId);
+
+    @Query("SELECT AVG(r.stars) FROM Review r WHERE r.event.eventId = :eventId")
+    Double findAverageStarsByEventId(@Param("eventId") Long eventId);
+
     @Query("SELECT AVG(r.stars) FROM Review r WHERE r.user.userId = :userId")
     Double findAverageStarsByUserId(@Param("userId") Long userId);
 }

@@ -1,15 +1,13 @@
 package com.example.demo.services;
 
 import com.example.demo.model.BookingStatus;
+import com.example.demo.model.NotificationType;
 import com.example.demo.model.User;
-import com.example.demo.model.Events.CommentReply;
 import com.example.demo.model.Events.Event;
 import com.example.demo.model.Events.EventComment;
-import com.example.demo.model.dto.CommentReplyUpdateDTO;
 import com.example.demo.model.dto.CommentRequestDTO;
 import com.example.demo.model.dto.CommentResponseDTO;
 import com.example.demo.repository.BookingRepo;
-import com.example.demo.repository.CommentReplyRepo;
 import com.example.demo.repository.EventCommentRepo;
 import com.example.demo.repository.EventRepo;
 import com.example.demo.repository.UserRepo;
@@ -24,13 +22,13 @@ import java.util.List;
 @Service
 public class EventCommentService {
     @Autowired private EventCommentRepo commentRepository;
-    @Autowired private CommentReplyRepo replyRepository;
     @Autowired private UserRepo userRepository;
     @Autowired private EventRepo eventRepository;
     @Autowired private BookingRepo bookingRepository;
+    @Autowired private NotificationService notificationService;
 
-    public List<EventComment> getAllComments() {
-        return commentRepository.findAll();
+    public List<CommentResponseDTO> getAllComments() {
+        return commentRepository.findAllByOrderByCreatedAtDesc().stream().map(this::toDTO).toList();
     }
 
     public List<CommentResponseDTO> getComments(long eventId, String userEmail) {
@@ -62,31 +60,25 @@ public class EventCommentService {
     }
 
     @Transactional
-    public CommentReply addReply(Long commentId, CommentReply replyData, String adminEmail) {
+    public void removeComment(Long commentId, String message) {
         EventComment comment = commentRepository.findById(commentId)
                 .orElseThrow(() -> new RuntimeException("Comment not found"));
-        User adminUser = userRepository.getByEmail(adminEmail);
-        replyData.setComment(comment);
-        replyData.setUser(adminUser);
-        replyData.setCreatedAt(LocalDateTime.now());
-        return replyRepository.save(replyData);
-    }
-
-    @Transactional
-    public CommentReply updateReply(Long replyId, CommentReplyUpdateDTO dto, String adminEmail) {
-        CommentReply reply = replyRepository.findById(replyId)
-                .orElseThrow(() -> new RuntimeException("Reply not found"));
-        if (!reply.getUser().getEmail().equals(adminEmail)) {
-            throw new SecurityException("Admins can only edit their own replies.");
-        }
-        reply.setContent(dto.getContent());
-        return replyRepository.save(reply);
+        Event event = comment.getEvent();
+        notificationService.notifyUser(comment.getUser(), NotificationType.COMMENT_REMOVED, event, "An ADMIN removed your comment",
+                message == null || message.isBlank()
+                        ? "Your comment on " + event.getTitle() + " was removed because it goes against EVENTRIX's rules."
+                        : message.trim());
+        commentRepository.delete(comment);
     }
 
     private CommentResponseDTO toDTO(EventComment comment) {
         return CommentResponseDTO.builder()
                 .id(comment.getId())
+                .eventId(comment.getEvent().getEventId())
+                .eventTitle(comment.getEvent().getTitle())
+                .userId(comment.getUser().getUserId())
                 .userName(comment.getUser().getName())
+                .userImageUrl(comment.getUser().getProfileImageUrl())
                 .content(comment.getContent())
                 .createdAt(comment.getCreatedAt())
                 .build();

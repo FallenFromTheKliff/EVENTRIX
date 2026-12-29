@@ -29,4 +29,5 @@ public class EventResponseDTO {
     private LocalDateTime doorsOpen;
     private LocalDateTime showTime;
     private EventStatus status;
+    private LocalDateTime closingDeadline;
 }

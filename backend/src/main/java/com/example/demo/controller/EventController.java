@@ -44,7 +44,7 @@ public class EventController {
         if (principal == null) {
             return ResponseEntity.status(401).build();
         }
-        return ResponseEntity.ok(eventService.getLikedEvents(principal.getName()));
+        return ResponseEntity.ok(eventService.getLikedEvents(principal.getName(), principal.getName()));
     }
 
     @GetMapping("/{id}")

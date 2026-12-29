@@ -1,6 +1,7 @@
 package com.example.demo.controller;
 
 import com.example.demo.jwt.JwtUtil;
+import com.example.demo.model.Details;
 import com.example.demo.model.dto.AuthRequestDTO;
 import com.example.demo.model.dto.AuthResponseDTO;
 import com.example.demo.model.dto.RegisterRequestDTO;
@@ -62,7 +63,7 @@ public class AuthController {
         String email = registerRequest.getEmail().trim().toLowerCase(Locale.ROOT);
         registerRequest.setEmail(email);
 
-        if (!email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+        if (!email.matches(Details.EMAIL)) {
             return ResponseEntity.badRequest().body("Enter a valid email address.");
         }
         if (registerRequest.getPassword().length() < 8) {

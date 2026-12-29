@@ -3,13 +3,8 @@ package com.example.demo.services;
 import com.example.demo.model.BookingStatus;
 import com.example.demo.model.User;
 import com.example.demo.model.Details;
-import com.example.demo.model.dto.RegisterRequestDTO;
-import com.example.demo.model.dto.UserProfileDTO;
-import com.example.demo.model.dto.UserStatsDTO;
-import com.example.demo.model.dto.UserUpdateDTO;
-import com.example.demo.repository.BookingRepo;
-import com.example.demo.repository.ReviewRepo;
-import com.example.demo.repository.UserRepo;
+import com.example.demo.model.dto.*;
+import com.example.demo.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -17,11 +12,14 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Set;
+import java.util.Locale;
+import java.util.UUID;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 
 @Service
@@ -30,6 +28,11 @@ public class UserService implements UserDetailsService {
     @Autowired private PasswordEncoder passwordEncoder;
     @Autowired private BookingRepo bookingRepository;
     @Autowired private ReviewRepo reviewRepository;
+    @Autowired private CartRepo cartRepository;
+    @Autowired private EventLikeRepo eventLikeRepository;
+    @Autowired private NotificationRepo notificationRepository;
+    @Autowired private PaymentDetailsRepo paymentRepository;
+    @Autowired private EventService eventService;
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
@@ -75,9 +78,7 @@ public class UserService implements UserDetailsService {
             if (updatedUser.getNewPassword().length() < 8) {
                 throw new IllegalArgumentException("Password must be at least 8 characters.");
             }
-            if (updatedUser.getCurrentPassword() == null || !passwordEncoder.matches(updatedUser.getCurrentPassword(), user.getPassword())) {
-                throw new IllegalArgumentException("Current password is incorrect.");
-            }
+            checkPassword(user, updatedUser.getCurrentPassword());
         }
         if (updatedUser.getGender() != null && !updatedUser.getGender().isEmpty() && !Details.GENDERS.contains(updatedUser.getGender())) {
             throw new IllegalArgumentException("Choose a gender from the list.");
@@ -105,14 +106,87 @@ public class UserService implements UserDetailsService {
         if (updatedUser.getAbout() != null) user.setAbout(updatedUser.getAbout());
         if (updatedUser.getBirthday() != null) user.setBirthday(birthday);
         if (updatedUser.getPrivateProfile() != null) user.setPrivateProfile(updatedUser.getPrivateProfile());
+        if (updatedUser.getOpeningReminders() != null) user.setOpeningReminders(updatedUser.getOpeningReminders());
         return toProfileDTO(userRepository.save(user));
+    }
+
+    public void updateEmail(String email, AuthRequestDTO request) {
+        User user = userRepository.getByEmail(email);
+        String newEmail = request.getEmail() == null ? "" : request.getEmail().trim().toLowerCase(Locale.ROOT);
+        if (!newEmail.matches(Details.EMAIL)) {
+            throw new IllegalArgumentException("Enter a valid email address.");
+        }
+        checkPassword(user, request.getPassword());
+        if (existsByEmail(newEmail)) {
+            throw new IllegalStateException("Email is already in use.");
+        }
+        user.setEmail(newEmail);
+        userRepository.save(user);
+    }
+
+    @Transactional
+    public void deleteAccount(String email, String password) {
+        User user = userRepository.getByEmail(email);
+        Long userId = user.getUserId();
+        if (!"USER".equals(user.getRole())) {
+            throw new IllegalStateException("Only USER accounts can be deleted.");
+        }
+        checkPassword(user, password);
+        if (bookingRepository.existsUpcoming(user, BookingStatus.HOLDING, LocalDateTime.now())) {
+            throw new IllegalStateException("You still have upcoming bookings.");
+        }
+        cartRepository.deleteByUserUserId(userId);
+        eventLikeRepository.deleteByUserUserId(userId);
+        notificationRepository.deleteByUserUserId(userId);
+        paymentRepository.findByUserUserId(userId).forEach(payment -> {
+            payment.setReferenceNumber(null);
+            payment.setNotes(null);
+        });
+        user.setName("Deleted USER");
+        user.setEmail("deleted-" + userId);
+        user.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
+        user.setRole("DELETED");
+        user.setPhoneNumber(null);
+        user.setProfileImageUrl(null);
+        user.setBannerImageUrl(null);
+        user.setGender(null);
+        user.setCity(null);
+        user.setAbout(null);
+        user.setBirthday(null);
+        userRepository.save(user);
+    }
+
+    public List<AdminUserDTO> getUserList() {
+        return userRepository.findUserList();
+    }
+
+    public ProfileViewDTO getProfileView(Long userId, String viewerEmail) {
+        User user = userRepository.findById(userId)
+                .filter(found -> "USER".equals(found.getRole()))
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        UserProfileDTO profile = toProfileDTO(user);
+        if (user.isPrivateProfile()) {
+            profile.setEmail(null);
+            profile.setPhoneNumber(null);
+            profile.setGender(null);
+            profile.setCity(null);
+            profile.setBirthday(null);
+            return new ProfileViewDTO(profile, null, List.of());
+        }
+        return new ProfileViewDTO(profile, getUserStats(user.getEmail()), eventService.getLikedEvents(user.getEmail(), viewerEmail));
+    }
+
+    private void checkPassword(User user, String password) {
+        if (password == null || !passwordEncoder.matches(password, user.getPassword())) {
+            throw new IllegalArgumentException("Current password is incorrect.");
+        }
     }
 
     public UserStatsDTO getUserStats(String email) {
         User user = userRepository.getByEmail(email);
         Double average = reviewRepository.findAverageStarsByUserId(user.getUserId());
         return UserStatsDTO.builder()
-                .totalBookings(bookingRepository.countByUserAndStatusNotIn(user, List.of(BookingStatus.CANCELLED)))
+                .totalBookings(bookingRepository.countByUserAndStatusNotIn(user, List.of(BookingStatus.CANCELLED, BookingStatus.REFUNDED)))
                 .averageStars(average == null ? 0.0 : average)
                 .joinedAt(user.getCreatedAt())
                 .build();
@@ -132,18 +206,8 @@ public class UserService implements UserDetailsService {
                 .about(user.getAbout())
                 .birthday(user.getBirthday())
                 .privateProfile(user.isPrivateProfile())
+                .openingReminders(user.isOpeningReminders())
                 .createdAt(user.getCreatedAt())
                 .build();
-    }
-
-    public List<User> getAllUsers() {
-        return userRepository.findAll();
-    }
-
-    public void deleteUser(Long id) {
-        if (!userRepository.existsById(id)) {
-            throw new RuntimeException("User not found.");
-        }
-        userRepository.deleteById(id);
     }
 }

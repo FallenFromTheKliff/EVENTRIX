@@ -25,5 +25,6 @@ public class EventLike {
     @JoinColumn(name = "user_id")
     private User user;
 
+    @Builder.Default
     private LocalDateTime likedAt = LocalDateTime.now();
 }

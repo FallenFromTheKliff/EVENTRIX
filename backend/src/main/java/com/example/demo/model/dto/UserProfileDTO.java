@@ -21,5 +21,6 @@ public class UserProfileDTO {
     private String about;
     private LocalDate birthday;
     private boolean privateProfile;
+    private boolean openingReminders;
     private LocalDateTime createdAt;
 }

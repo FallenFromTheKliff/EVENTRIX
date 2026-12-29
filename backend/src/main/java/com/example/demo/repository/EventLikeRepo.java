@@ -13,6 +13,8 @@ import java.util.Set;
 public interface EventLikeRepo extends JpaRepository<EventLike, Long> {
     Optional<EventLike> findByUserUserIdAndEventEventId(Long userId, Long eventId);
 
+    void deleteByUserUserId(Long userId);
+
     @Query("SELECT el.event.id FROM EventLike el WHERE el.user.id = :userId AND el.event.id IN :eventIds")
     Set<Long> findLikedEventIdsByUserId(Long userId, List<Long> eventIds);
 

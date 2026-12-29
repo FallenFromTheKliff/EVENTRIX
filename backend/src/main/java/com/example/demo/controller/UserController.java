@@ -7,6 +7,7 @@ import com.example.demo.services.BookingService;
 import com.example.demo.services.CartService;
 import com.example.demo.services.EventCommentService;
 import com.example.demo.services.EventService;
+import com.example.demo.services.NotificationService;
 import com.example.demo.services.ReviewService;
 import com.example.demo.services.ReceiptService;
 import com.example.demo.services.UserService;
@@ -26,6 +27,7 @@ public class UserController {
     @Autowired private CartService cartService;
     @Autowired private ReviewService reviewService;
     @Autowired private ReceiptService receiptService;
+    @Autowired private NotificationService notificationService;
     @Autowired private JwtUtil jwtUtil;
 
     @GetMapping("/profile")
@@ -36,6 +38,36 @@ public class UserController {
     @PutMapping("/profile")
     public ResponseEntity<UserProfileDTO> updateUserProfile(@RequestBody UserUpdateDTO updatedUser, Principal principal) {
         return ResponseEntity.ok(userService.updateUserDetails(principal.getName(), updatedUser));
+    }
+
+    @GetMapping("/profiles/{id}")
+    public ResponseEntity<ProfileViewDTO> getProfileView(@PathVariable Long id, Principal principal) {
+        return ResponseEntity.ok(userService.getProfileView(id, principal.getName()));
+    }
+
+    @PutMapping("/email")
+    public ResponseEntity<?> updateEmail(@RequestBody AuthRequestDTO request, @RequestHeader("Authorization") String authHeader, Principal principal) {
+        userService.updateEmail(principal.getName(), request);
+        jwtUtil.invalidateToken(authHeader.substring(7));
+        return ResponseEntity.ok("Email changed, please sign in again");
+    }
+
+    @DeleteMapping("/account")
+    public ResponseEntity<?> deleteAccount(@RequestBody AuthRequestDTO request, @RequestHeader("Authorization") String authHeader, Principal principal) {
+        userService.deleteAccount(principal.getName(), request.getPassword());
+        jwtUtil.invalidateToken(authHeader.substring(7));
+        return ResponseEntity.ok("Account deleted");
+    }
+
+    @GetMapping("/notifications")
+    public ResponseEntity<?> getNotifications(Principal principal) {
+        return ResponseEntity.ok(notificationService.getNotifications(principal.getName()));
+    }
+
+    @PutMapping("/notifications/read")
+    public ResponseEntity<Void> markNotificationsRead(Principal principal) {
+        notificationService.markAllSeen(principal.getName());
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/stats")
@@ -66,6 +98,11 @@ public class UserController {
     @PutMapping("/bookings/{id}/complete")
     public ResponseEntity<BookingResponseDTO> completeBooking(@PathVariable Long id, Principal principal) {
         return ResponseEntity.ok(bookingService.completeBooking(id, principal.getName()));
+    }
+
+    @PutMapping("/bookings/{id}/refund")
+    public ResponseEntity<BookingResponseDTO> acceptRefund(@PathVariable Long id, Principal principal) {
+        return ResponseEntity.ok(bookingService.acceptRefund(id, principal.getName()));
     }
 
     @GetMapping("/bookings/{id}/receipt")

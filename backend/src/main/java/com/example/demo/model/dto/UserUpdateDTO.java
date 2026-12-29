@@ -17,4 +17,5 @@ public class UserUpdateDTO {
     private String about;
     private String birthday;
     private Boolean privateProfile;
+    private Boolean openingReminders;
 }

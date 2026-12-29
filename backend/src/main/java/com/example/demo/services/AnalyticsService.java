@@ -10,6 +10,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -28,12 +29,18 @@ public class AnalyticsService {
                 "totalBookings", bookingRepository.count(),
                 "totalRevenue", totalRevenue == null ? BigDecimal.ZERO : totalRevenue,
                 "totalEvents", eventRepository.count(),
-                "totalUsers", userRepository.count());
+                "totalUsers", userRepository.countByRoleNot("DELETED"));
     }
 
     public List<Map<String, Object>> getTopLikedEvents() {
         return eventLikeRepository.findTopLikedEvents(PageRequest.of(0, 3)).stream()
                 .map(row -> Map.<String, Object>of("eventId", row[0], "eventTitle", row[1], "likeCount", row[2]))
+                .toList();
+    }
+
+    public List<Map<String, Object>> getPopularEvents() {
+        return bookingRepository.findPopularEvents(REVENUE_STATUSES, LocalDateTime.now().minusDays(7), PageRequest.of(0, 5)).stream()
+                .map(row -> Map.<String, Object>of("eventId", row[0], "eventTitle", row[1], "ticketsSold", row[2]))
                 .toList();
     }
 

@@ -41,6 +41,7 @@ public class CartService {
 
         TicketType ticketType = ticketTypeRepository.findById(dto.getTicketTypeId())
                 .orElseThrow(() -> new RuntimeException("Ticket type not found"));
+        checkOpen(ticketType.getEvent());
 
         if (dto.getQuantity() <= 0) {
             throw new RuntimeException("Quantity must be positive");
@@ -147,6 +148,7 @@ public class CartService {
         for (CartItem item : selectedItems) {
             TicketType ticketType = item.getTicketType();
             Event event = ticketType.getEvent();
+            checkOpen(event);
             if (ticketType.getAvailableQuantity() < item.getQuantity()) {
                 throw new RuntimeException("Not enough tickets for " + ticketType.getName());
             }
@@ -191,5 +193,11 @@ public class CartService {
         cart.getItems().removeAll(selectedItems);
         cartRepository.save(cart);
         return ReceiptResponseDTO.from(receipt);
+    }
+
+    private void checkOpen(Event event) {
+        if (event.getStatus() != EventStatus.ACTIVE) {
+            throw new IllegalStateException(event.getTitle() + " is no longer taking bookings.");
+        }
     }
 }

@@ -1,6 +1,7 @@
 package com.example.demo.model.dto;
 
 import com.example.demo.model.BookingStatus;
+import com.example.demo.model.EventStatus;
 import lombok.Builder;
 import lombok.Data;
 
@@ -22,6 +23,8 @@ public class BookingResponseDTO {
     private LocalDateTime eventDateTime;
     private String eventLocation;
     private String eventCategory;
+    private EventStatus eventStatus;
+    private LocalDateTime closingDeadline;
     private String ticketName;
     private String userName;
     private String userEmail;

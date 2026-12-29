@@ -30,6 +30,8 @@ public interface EventRepo extends JpaRepository<Event, Long> {
     @Query("SELECT e FROM Event e JOIN e.likes l WHERE l.user.id = :userId")
     List<Event> findLikedEventsByUserId(@Param("userId") Long userId);
 
-    @Query("SELECT e.dateTime FROM Event e WHERE LOWER(e.location) = LOWER(:location) AND e.status = com.example.demo.model.EventStatus.ACTIVE AND e.eventId <> :excludeId")
+    List<Event> findByStatusAndClosingDeadlineBefore(EventStatus status, LocalDateTime deadline);
+
+    @Query("SELECT e.dateTime FROM Event e WHERE LOWER(e.location) = LOWER(:location) AND e.status <> com.example.demo.model.EventStatus.ARCHIVED AND e.eventId <> :excludeId")
     List<LocalDateTime> findVenueDates(@Param("location") String location, @Param("excludeId") Long excludeId);
 }

@@ -1,10 +1,10 @@
 package com.example.demo.controller;
 
 import com.example.demo.model.BookingStatus;
-import com.example.demo.model.Events.CommentReply;
 import com.example.demo.model.Events.Event;
-import com.example.demo.model.Events.EventComment;
+import com.example.demo.model.dto.AdminUserDTO;
 import com.example.demo.model.dto.CommentReplyUpdateDTO;
+import com.example.demo.model.dto.CommentResponseDTO;
 import com.example.demo.model.dto.EventResponseDTO;
 import com.example.demo.model.dto.ReviewResponseDTO;
 import com.example.demo.model.dto.BookingResponseDTO;
@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
 import java.util.List;
-import java.util.Map;
 import java.time.LocalDateTime;
 import java.time.LocalDate;
 
@@ -31,6 +30,7 @@ public class AdminController {
     @Autowired private AnalyticsService analyticsService;
     @Autowired private ReviewService reviewService;
     @Autowired private ReceiptService receiptService;
+    @Autowired private UserService userService;
 
     @GetMapping("/events")
     public ResponseEntity<List<EventResponseDTO>> getEvents(
@@ -53,20 +53,14 @@ public class AdminController {
         return ResponseEntity.ok(eventService.updateEvent(id, event));
     }
 
-    @DeleteMapping("/events/{id}")
-    public ResponseEntity<Void> deleteEvent(@PathVariable Long id) {
-        eventService.deleteEvent(id);
-        return ResponseEntity.noContent().build();
-    }
-
     @PutMapping("/events/{id}/archive")
     public ResponseEntity<Event> archiveEvent(@PathVariable Long id) {
         return ResponseEntity.ok(eventService.archiveEvent(id));
     }
 
-    @PutMapping("/events/{id}/unarchive")
-    public ResponseEntity<Event> unarchiveEvent(@PathVariable Long id) {
-        return ResponseEntity.ok(eventService.unarchiveEvent(id));
+    @PutMapping("/events/{id}/abort")
+    public ResponseEntity<Event> abortClosing(@PathVariable Long id) {
+        return ResponseEntity.ok(eventService.abortClosing(id));
     }
 
     @GetMapping("/events/venue-dates")
@@ -93,18 +87,19 @@ public class AdminController {
     }
 
     @GetMapping("/comments")
-    public ResponseEntity<List<EventComment>> getAllComments() {
+    public ResponseEntity<List<CommentResponseDTO>> getAllComments() {
         return ResponseEntity.ok(commentService.getAllComments());
     }
 
-    @PostMapping("/comments/{commentId}/reply")
-    public ResponseEntity<CommentReply> addReplyToComment(@PathVariable Long commentId, @RequestBody CommentReply reply, Principal principal) {
-        return ResponseEntity.ok(commentService.addReply(commentId, reply, principal.getName()));
+    @DeleteMapping("/comments/{commentId}")
+    public ResponseEntity<Void> removeComment(@PathVariable Long commentId, @RequestParam(required = false) String message) {
+        commentService.removeComment(commentId, message);
+        return ResponseEntity.noContent().build();
     }
 
-    @PutMapping("/replies/{replyId}")
-    public ResponseEntity<CommentReply> updateReply(@PathVariable Long replyId, @RequestBody CommentReplyUpdateDTO dto, Principal principal) {
-        return ResponseEntity.ok(commentService.updateReply(replyId, dto, principal.getName()));
+    @GetMapping("/users")
+    public ResponseEntity<List<AdminUserDTO>> getUserList() {
+        return ResponseEntity.ok(userService.getUserList());
     }
 
     @GetMapping("/analytics/summary")
@@ -115,6 +110,11 @@ public class AdminController {
     @GetMapping("/analytics/top-events")
     public ResponseEntity<?> getTopEvents() {
         return ResponseEntity.ok(analyticsService.getTopLikedEvents());
+    }
+
+    @GetMapping("/analytics/popular-events")
+    public ResponseEntity<?> getPopularEvents() {
+        return ResponseEntity.ok(analyticsService.getPopularEvents());
     }
 
     @GetMapping("/analytics/sales")
