@@ -6,7 +6,6 @@ import { useAuth, resetWithUser } from "./useAuth";
 
 import { toSlug, eventChanges, eventPayload } from "../utils/events";
 import { emptyEventFilters, months } from "../utils/filters";
-import { today } from "../utils/dates";
 
 const getUrl = () => useAuth.getState().user.role === "ADMIN" ? "/admin/events" : "/events";
 const toParams = ({ name, category, date, status }) => {
@@ -33,8 +32,10 @@ export const useEvents = create((set, get) => ({
   },
   getEventById: async (id) => (await axiosClient.get(`/events/${id}`)).data,
   getAllEvents: async () => (await axiosClient.get(getUrl())).data,
-  getEventBySlug: async (slug) => (await get().getAllEvents()).find(({ title }) => toSlug(title) === slug),
-  getPastEvents: async () => (await axiosClient.get("/admin/events", { params: { status: "ACTIVE", endDate: `${today()}T00:00:00`, startDate: "2000-01-01T00:00:00" } })).data,
+  getEventBySlug: async (slug) => {
+    const event = (await get().getAllEvents()).find(({ title }) => toSlug(title) === slug);
+    return event && get().getEventById(event.eventId);
+  },
 
   refreshFavorites: async () => set({ favorites: (await axiosClient.get("/events/favorites")).data }),
   toggleFavorite: async (id) => {

@@ -114,6 +114,7 @@ spring.datasource.password=<your-postgres-password>
 spring.jpa.hibernate.ddl-auto=update
 spring.jpa.show-sql=true
 spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect
+server.compression.enabled=true
 jwt.secret=<your-own-secret-of-at-least-32-characters>
 ```
 

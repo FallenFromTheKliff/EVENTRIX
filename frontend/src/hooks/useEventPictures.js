@@ -21,7 +21,7 @@ export default function useEventPictures(event) {
     photo,
     pictures,
     first,
-    changed: image !== "" || pictures.some(({ id }) => !id) || pictures.length !== (event?.previewImages.length ?? 0),
+    changed: image !== "" || pictures.some(({ id }) => !id) || pictures.length !== (event?.previewImages?.length ?? 0),
     slide,
     setSlide,
     setImage,

@@ -1,12 +1,9 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { Link } from "react-router";
 import * as m from "motion/react-m";
 import { IconCalendarEvent, IconTicket, IconUsers } from "@tabler/icons-react";
 
 import { useDashboard } from "../../store/useDashboard";
-import { useEvents } from "../../store/useEvents";
-import { useReviews } from "../../store/useReviews";
-import { useTransactions } from "../../store/useTransactions";
 
 import { grow, rise } from "../../animations/entrances";
 import { months } from "../../data/details";
@@ -30,20 +27,13 @@ const activity = [
 
 export default function Overview() {
   const { summary, summaryError, sales, popularEvents, users, refreshSummary, refreshSales, refreshPopularEvents } = useDashboard();
-  const { transactions, refreshTransactions } = useTransactions();
-  const { reviews, refreshReviews } = useReviews();
-  const getPastEvents = useEvents((state) => state.getPastEvents);
   const animated = useAnimated("entrances");
-  const [past, setPast] = useState(0);
 
   useEffect(() => {
     refreshSummary();
     refreshSales();
     refreshPopularEvents();
-    refreshTransactions();
-    refreshReviews();
-    getPastEvents().then(({ length }) => setPast(length)).catch(() => {});
-  }, [refreshSummary, refreshSales, refreshPopularEvents, refreshTransactions, refreshReviews, getPastEvents]);
+  }, [refreshSummary, refreshSales, refreshPopularEvents]);
 
   if (summaryError) return <p className={messageStyle}>{summaryError}</p>;
   if (!summary) return <Loading>dashboard</Loading>;
@@ -95,9 +85,9 @@ export default function Overview() {
             <h3 className="text-xl font-bold">Needs an answer</h3>
             <div className="mt-2 flex flex-1 flex-col divide-y divide-zinc-700">
               {[
-                { count: transactions.filter(({ status }) => status === "PROCESSING").length, text: "cancellation(s) waiting", to: "/transactions" },
-                { count: reviews.filter(({ reply }) => !reply).length, text: "Review(s) without a reply", to: "/reception" },
-                { count: past, text: "finished event(s) to archive", to: "/events" }
+                { count: summary.waitingCancellations, text: "cancellation(s) waiting", to: "/transactions" },
+                { count: summary.waitingReviews, text: "Review(s) without a reply", to: "/reception" },
+                { count: summary.finishedEvents, text: "finished event(s) to archive", to: "/events" }
               ].map(({ count, text, to }) => (
                 <div key={to} className="flex flex-1 items-center gap-4 py-4">
                   <p className={`min-w-8 text-4xl font-bold ${count ? "text-yellow-500" : "text-gray-400"}`}>{count}</p>

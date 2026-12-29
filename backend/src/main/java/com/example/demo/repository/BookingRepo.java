@@ -48,6 +48,8 @@ public interface BookingRepo extends JpaRepository<Booking, Long> {
 
     boolean existsByUserAndEventAndStatus(User user, Event event, BookingStatus status);
 
+    long countByStatus(BookingStatus status);
+
     long countByUserAndStatusNotIn(User user, List<BookingStatus> statuses);
 
     @Query("SELECT SUM(b.totalAmount) FROM Booking b WHERE b.status IN :statuses")

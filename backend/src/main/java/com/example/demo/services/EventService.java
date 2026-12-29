@@ -62,7 +62,9 @@ public class EventService {
     public EventResponseDTO getEventById(Long eventId, String userEmail) {
         Event event = eventRepository.findById(eventId)
                 .orElseThrow(() -> new RuntimeException("Event not found"));
-        return mapEventsToDTOs(Collections.singletonList(event), userEmail).get(0);
+        EventResponseDTO response = mapEventsToDTOs(Collections.singletonList(event), userEmail).get(0);
+        response.setPreviewImages(event.getPreviewImages());
+        return response;
     }
 
     private List<EventResponseDTO> mapEventsToDTOs(List<Event> events, String userEmail) {
@@ -84,7 +86,6 @@ public class EventService {
                 .price(event.getPrice())
                 .thumbnailUrl(event.getImageUrl())
                 .category(event.getCategory())
-                .previewImages(event.getPreviewImages())
                 .ticketTypes(event.getTicketTypes())
                 .likeCount(likeCounts.getOrDefault(event.getEventId(), 0L))
                 .isLiked(likedEventIds.contains(event.getEventId()))

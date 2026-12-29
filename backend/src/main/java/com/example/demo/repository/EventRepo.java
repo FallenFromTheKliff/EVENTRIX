@@ -33,6 +33,9 @@ public interface EventRepo extends JpaRepository<Event, Long> {
     @Query("SELECT e.eventId, e.title FROM Event e WHERE e.eventId >= :eventId AND e.status = ACTIVE ORDER BY e.eventId DESC")
     List<Object[]> findActiveTitlesSince(@Param("eventId") Long eventId);
 
+    @Query("SELECT COUNT(e) FROM Event e WHERE e.status = ACTIVE AND COALESCE(e.showTime, e.dateTime) < :now")
+    long countFinished(@Param("now") LocalDateTime now);
+
     List<Event> findByStatusAndClosingDeadlineBefore(EventStatus status, LocalDateTime deadline);
 
     @Query("SELECT e.dateTime FROM Event e WHERE LOWER(e.location) = LOWER(:location) AND e.status <> com.example.demo.model.EventStatus.ARCHIVED AND e.eventId <> :excludeId")

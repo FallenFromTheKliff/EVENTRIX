@@ -16,6 +16,8 @@ public interface ReviewRepo extends JpaRepository<Review, Long> {
 
     long countByEventEventId(Long eventId);
 
+    long countByReplyIsNull();
+
     @Query("SELECT AVG(r.stars) FROM Review r WHERE r.event.eventId = :eventId")
     Double findAverageStarsByEventId(@Param("eventId") Long eventId);
 

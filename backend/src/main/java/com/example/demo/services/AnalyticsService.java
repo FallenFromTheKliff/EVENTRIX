@@ -3,6 +3,7 @@ package com.example.demo.services;
 import com.example.demo.model.BookingStatus;
 import com.example.demo.repository.BookingRepo;
 import com.example.demo.repository.EventRepo;
+import com.example.demo.repository.ReviewRepo;
 import com.example.demo.repository.UserRepo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
@@ -19,6 +20,7 @@ public class AnalyticsService {
 
     @Autowired private BookingRepo bookingRepository;
     @Autowired private EventRepo eventRepository;
+    @Autowired private ReviewRepo reviewRepository;
     @Autowired private UserRepo userRepository;
 
     public Map<String, Object> getSummary() {
@@ -27,7 +29,10 @@ public class AnalyticsService {
                 "totalBookings", bookingRepository.count(),
                 "totalRevenue", totalRevenue == null ? BigDecimal.ZERO : totalRevenue,
                 "totalEvents", eventRepository.count(),
-                "totalUsers", userRepository.countByRoleNot("DELETED"));
+                "totalUsers", userRepository.countByRoleNot("DELETED"),
+                "waitingCancellations", bookingRepository.countByStatus(BookingStatus.PROCESSING),
+                "waitingReviews", reviewRepository.countByReplyIsNull(),
+                "finishedEvents", eventRepository.countFinished(LocalDateTime.now()));
     }
 
     public List<Map<String, Object>> getPopularEvents() {

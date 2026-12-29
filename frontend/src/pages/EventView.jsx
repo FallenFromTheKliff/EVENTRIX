@@ -111,7 +111,7 @@ export default function EventView() {
           dateTime={event.dateTime}
           showTime={event.showTime ?? event.dateTime}
           location={event.location}
-          images={event.previewImages.map(({ imageUrl }) => imageUrl)}
+          images={event.previewImages?.map(({ imageUrl }) => imageUrl) ?? []}
           index={picture}
           onChange={setPicture}
         />

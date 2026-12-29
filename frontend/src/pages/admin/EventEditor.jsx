@@ -65,6 +65,7 @@ export default function EventEditor() {
   const animated = useAnimated("transitions");
   const entered = useAnimated("entrances");
 
+  const loaded = !id || Boolean(event?.previewImages);
   const saved = id && event && eventFormValues(event);
   const locked = Boolean(state?.from) || (event && event.status !== "ACTIVE");
   const scheduleLocked = Boolean(saved) && startsWithin(saved.dateTime, saved.showTime, lockDays);
@@ -186,15 +187,17 @@ export default function EventEditor() {
                 />
               </m.fieldset>
               <m.div {...animated(segment(step === 1, side))} className={step === 1 ? "space-y-5" : "hidden"}>
-                <PictureGrid
-                  pictures={pictures}
-                  slide={slide - first}
-                  limit={4}
-                  onSlide={(index) => setSlide(index + first)}
-                  onPick={addPictures}
-                  onRemove={removePicture}
-                  onError={fail}
-                />
+                <fieldset disabled={!loaded}>
+                  <PictureGrid
+                    pictures={pictures}
+                    slide={slide - first}
+                    limit={4}
+                    onSlide={(index) => setSlide(index + first)}
+                    onPick={addPictures}
+                    onRemove={removePicture}
+                    onError={fail}
+                  />
+                </fieldset>
                 <fieldset disabled={scheduleLocked} className="space-y-5">
                   <EventField
                     stacked
@@ -384,7 +387,7 @@ export default function EventEditor() {
                 <button
                   type="button"
                   onClick={() => setConfirming(true)}
-                  disabled={!ready.every(Boolean)}
+                  disabled={!loaded || !ready.every(Boolean)}
                   className={`${buttonStyle} bg-green-500 text-white ${id ? "max-sm:basis-full lg:max-xl:basis-full" : ""}`}
                 >
                   {id ? "SAVE CHANGES" : "ADD EVENT"}
