@@ -1,7 +1,7 @@
 import { create } from "zustand";
 
 import axiosClient from "../api/axiosClient";
-import load from "../api/load";
+import load from "../api/loadTime";
 
 const signedOut = { user: null, profile: null, profileLoading: true, profileError: null };
 

@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-import load from "../api/load";
+import load from "../api/loadTime";
 import { resetWithUser } from "./useAuth";
 
 const error = "Oops, we couldn't load the dashboard... Try refreshing the page!";

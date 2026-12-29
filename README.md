@@ -21,7 +21,7 @@
 
 ### General
 
-> **USER** and **ADMIN** roles have access to the Profile, Events, and Settings.
+> **USER** and **ADMIN** roles have access to the Profile, Events, Notifications, and Settings.
 
 ### Website
 
@@ -29,7 +29,7 @@
 |---|---|
 | **PUBLIC** | Landing, About Us, Support, FAQs, Login, Register |
 | **USER** | Home, Support, Reviews, Bookings, Cart |
-| **ADMIN** | Dashboard, Reception, Transaction History |
+| **ADMIN** | Dashboard, USERS, Reception, Transaction History, Add Event, Manage Events |
 
 ---
 
@@ -40,38 +40,41 @@ EVENTRIX/
 ├── backend/
 │   └── src/
 │       ├── main/
-│       │   ├── java/com/example/demo/java/com/example/demo/
-│       │   │   ├── config/                     # Spring Security setup
-│       │   │   ├── controller/
-│       │   │   ├── exception/
-│       │   │   ├── jwt/                        # token creation/validation
-│       │   │   ├── model/
-│       │   │   │   ├── dto/
+│       │   ├── java/com/example/demo/
+│       │   │   ├── config/                        # Spring Security setup
+│       │   │   ├── controller/                    # API endpoints
+│       │   │   ├── exception/                     # error responses
+│       │   │   ├── jwt/                           # token creation/validation
+│       │   │   ├── model/                         # database entities
+│       │   │   │   ├── dto/                       # request and response shapes
 │       │   │   │   └── Events/
-│       │   │   ├── repository/
-│       │   │   ├── services/
-│       │   └── resources/
-│       │       ├── static/
-│       │       └── templates/
+│       │   │   ├── repository/                    # database queries
+│       │   │   └── services/                      # business logic
+│       │   └── resources/                         # application.properties
 │       └── test/
 │
 └── frontend/
     ├── public/
     └── src/
-        ├── api/                                # axios calls
+        ├── api/                                   # axios client and data loading
         ├── assets/
         │   ├── fonts/
         │   └── images/
         ├── components/
-        │   ├── auth/
+        │   ├── auth/                              # forms and profile editing
+        │   ├── comments/
+        │   ├── dashboard/
         │   ├── events/
-        │   ├── layout/
-        │   └── ui/
-        ├── context/
-        ├── data/                               # navs and static content
+        │   ├── layout/                            # header, sidebar, and footer
+        │   ├── reviews/
+        │   ├── transactions/                      # bookings and receipts
+        │   └── ui/                                # shared components
+        ├── data/                                  # navs and static content
+        ├── hooks/                                 # reusable logic
         ├── pages/
         │   └── admin/
-        └── utils/
+        ├── store/                                 # zustand stores
+        └── utils/                                 # helpers and shared styles
 ```
 
 ---
