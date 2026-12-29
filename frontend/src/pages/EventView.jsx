@@ -1,30 +1,34 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
-import { IconArrowLeft, IconCalendarEvent, IconClock, IconCurrencyPeso, IconFileText, IconMapPin, IconTag } from "@tabler/icons-react";
+import { IconArmchair, IconArrowLeft, IconCurrencyPeso, IconMapPin, IconMinus, IconPlus, IconTag, IconTicket } from "@tabler/icons-react";
 
 import { useCart } from "../store/useCart";
 
 import { backLabels } from "../data/navbox";
-import { defaultTicketQuantity } from "../data/details";
+import { lowTickets } from "../data/details";
 import { paymentMethods } from "../data/payment";
-import { totalPrice, validSeats, isClosed, isSoldOut } from "../utils/tickets";
-import { toDate, toTime } from "../utils/dates";
-import { segmentRow, segmentStyle, buttonStyle, tagStyle, titleStyle } from "../utils/styles";
+import { categoryIcons, ticketBadges } from "../data/statcheck";
+import { totalPrice, toPeso, isClosed, isSoldOut } from "../utils/tickets";
+import { segmentRow, segmentStyle, buttonStyle, titleStyle } from "../utils/styles";
 
 import useEventDetails from "../hooks/useEventDetails";
 import useLoadingText from "../hooks/useLoadingText";
 import useMessage from "../hooks/useMessage";
-import useSeats from "../hooks/useSeats";
+import useTickets from "../hooks/useTickets";
 
 import Reveal from "../components/ui/Reveal";
 import ConfirmModal from "../components/ui/ConfirmModal";
-import PictureSlider from "../components/events/PictureSlider";
 import EventField from "../components/events/EventField";
+import EventPreview from "../components/events/EventPreview";
+import Schedule from "../components/events/Schedule";
+import TicketStub from "../components/events/TicketStub";
 import Comments from "../components/comments/Comments";
 
 import Placeholder from "../assets/images/EVENTRIX-Placeholder.webp";
 
 const methodStyle = "flex flex-1 items-center justify-center bg-white rounded-md py-3 cursor-pointer transition-colors duration-200 hover:bg-gray-300";
+
+const stepStyle = "flex size-11 shrink-0 items-center justify-center bg-cyan-500 rounded-md transition duration-200 enabled:cursor-pointer enabled:hover:brightness-50 disabled:cursor-not-allowed disabled:opacity-50";
 
 export default function EventView() {
   const { slug } = useParams();
@@ -32,10 +36,10 @@ export default function EventView() {
   const navigate = useNavigate();
   const event = useEventDetails(slug);
   const { cartItems, addToCart, checkout } = useCart();
-  const { tickets, chosen, updateTicket } = useSeats(event?.ticketTypes, state?.cartItemIds ? cartItems.filter(({ id }) => state.cartItemIds.includes(id)) : cartItems);
+  const { tickets, chosen, changeQuantity } = useTickets(event?.ticketTypes, state?.cartItemIds ? cartItems.filter(({ id }) => state.cartItemIds.includes(id)) : cartItems);
   const { loading, runner, texter } = useLoadingText();
   const { message, succeed, fail, closeMessage } = useMessage();
-  const segments = state?.payment ? ["Payment"] : event && !state?.from && !isClosed(event) && !isSoldOut(event) ? ["Details", "Seats"] : ["Details"];
+  const segments = state?.payment ? ["Payment"] : event && !state?.from && !isClosed(event) && !isSoldOut(event) ? ["Details", "Tickets"] : ["Details"];
 
   const [slide, setSlide] = useState(0);
   const [segment, setSegment] = useState(segments[0]);
@@ -47,10 +51,12 @@ export default function EventView() {
   if (!event) return null;
 
   const cartTotal = totalPrice(tickets, "carted");
+  const count = chosen.reduce((sum, { quantity }) => sum + quantity, 0);
+  const CategoryIcon = categoryIcons[event.category] ?? IconTag;
 
   const handleAdd = () => runner(async () => {
     try {
-      await addToCart(chosen.map(({ id, quantity }) => ({ ticketTypeId: id, quantity: Number(quantity) })));
+      await addToCart(chosen.map(({ id, quantity }) => ({ ticketTypeId: id, quantity })));
       succeed("Added to cart!");
     } catch (error) {
       fail("Failed to add to cart!", error);
@@ -88,16 +94,18 @@ export default function EventView() {
         </h2>
       </div>
       <Reveal variant="lazy" className="flex flex-col lg:flex-row bg-zinc-800 overflow-hidden rounded-xl mt-8 lg:min-h-180">
-        <div className="relative h-80 shrink-0 overflow-hidden sm:h-112 lg:h-auto lg:w-1/2">
-          <PictureSlider
-            images={event.previewImages.length ? event.previewImages.map(({ imageUrl }) => imageUrl) : [Placeholder]}
-            index={slide}
-            alt={event.title}
-            onChange={setSlide}
-          />
-        </div>
+        <EventPreview
+          title={event.title}
+          category={event.category}
+          dateTime={event.dateTime}
+          showTime={event.showTime ?? event.dateTime}
+          location={event.location}
+          images={event.previewImages.length ? event.previewImages.map(({ imageUrl }) => imageUrl) : [Placeholder]}
+          index={slide}
+          onChange={setSlide}
+        />
         <Reveal variant="right" className="flex min-w-0 flex-1 flex-col p-5 sm:p-8">
-          <div className={`${segmentRow} border-zinc-900`}>
+          <div className={`${segmentRow} border-zinc-900 max-sm:justify-start max-sm:gap-6 max-sm:text-base`}>
             {segments.map((label) => (
               <button
                 key={label}
@@ -111,47 +119,78 @@ export default function EventView() {
             ))}
           </div>
           <fieldset disabled={loading} className="mt-6 flex flex-1 min-w-0 flex-col">
-            <div className="flex-1">
-              <div className={segment === "Details" ? "flex flex-col gap-4" : "hidden"}>
-                <h3 className="text-3xl font-bold">
+            <div className="flex flex-1 flex-col">
+              <div className={segment === "Details" ? "flex flex-1 flex-col gap-5" : "hidden"}>
+                <h3 className="text-3xl font-bold wrap-break-word max-lg:hidden">
                   <Reveal variant="type">{event.title}</Reveal>
                 </h3>
-                {event.category && <p className={tagStyle}><IconTag size={18} />{event.category}</p>}
-                <EventField type="textarea" name="description" label="Description:" icon={IconFileText} value={event.description ?? ""} readOnly />
-                <p className="-mb-3 text-sm">Additional Details:</p>
-                <EventField name="eventDate" icon={IconCalendarEvent} value={toDate(event.dateTime)} readOnly />
-                <EventField name="eventLocation" icon={IconMapPin} value={event.location} readOnly />
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <EventField name="doorsOpen" icon={IconClock} value={`Doors Open: ${toTime(event.doorsOpen)}`} readOnly />
-                  <EventField name="showTime" icon={IconClock} value={`Show Time: ${toTime(event.showTime)}`} readOnly />
+                {event.category && <p className="flex w-fit items-center gap-2 bg-cyan-500/20 text-sm text-cyan-400 rounded-md px-3 py-1 max-lg:hidden"><CategoryIcon size={18} />{event.category}</p>}
+                {event.description && <p className="text-gray-300 whitespace-pre-line wrap-break-word">{event.description}</p>}
+                <Schedule role="USER" dateTime={event.dateTime} doorsOpen={event.doorsOpen} showTime={event.showTime}>
+                  <p className="flex items-center gap-2"><IconMapPin size={20} className="text-cyan-400" />{event.location}</p>
+                </Schedule>
+                <div className="mt-auto flex flex-wrap items-end justify-between gap-4 border-t-2 border-dashed border-zinc-600 pt-4">
+                  <div>
+                    <p className="text-sm text-gray-400">Tickets from</p>
+                    <p className="text-3xl font-bold">{toPeso(event.price, 0)}</p>
+                  </div>
+                  <div className="flex gap-2">
+                    {tickets.map(({ name }) => {
+                      const { color, icon: TicketIcon } = ticketBadges[name];
+                      return <p key={name} className={`flex items-center gap-1.5 ${color} text-sm font-bold rounded-md px-3 py-1`}><TicketIcon size={18} />{name}</p>;
+                    })}
+                  </div>
                 </div>
               </div>
-              <div className={segment === "Seats" ? "space-y-4" : "hidden"}>
-                {tickets.map(({ name, price, quantity, availableQuantity, enabled }) => (
-                  <div key={name} className="space-y-3">
-                    <div className="flex items-center gap-4">
-                      <EventField type="toggle" label={name} enabled={enabled} onToggle={() => updateTicket(name, { enabled: !enabled })} />
-                      <p className="text-xl font-semibold text-cyan-400">₱{price}</p>
+              <div className={segment === "Tickets" ? "flex flex-1 flex-col gap-5" : "hidden"}>
+                {tickets.map((ticket) => (
+                  <TicketStub key={ticket.name} name={ticket.name} role="USER">
+                    <div className="min-w-0 space-y-1">
+                      <p className="text-2xl font-bold">{toPeso(ticket.price, 0)}</p>
+                      {ticket.description && <p className="flex items-center gap-2 text-sm text-gray-300"><IconArmchair size={18} className="shrink-0 text-cyan-400" />{ticket.description}</p>}
                     </div>
-                    <div className={`space-y-3 transition-opacity duration-200 ${enabled ? "" : "opacity-50"}`}>
-                      <EventField type="number" name={`${name}Left`} label="Seats Left:" value={availableQuantity} readOnly />
-                      <EventField
-                        type="number"
-                        name={`${name}Quantity`}
-                        label="Quantity:"
-                        placeholder={`Must be at least ${defaultTicketQuantity}`}
-                        min={defaultTicketQuantity}
-                        max={availableQuantity}
-                        step="1"
-                        disabled={!enabled}
-                        value={quantity}
-                        onChange={(e) => updateTicket(name, { quantity: e.target.value })}
-                      />
-                    </div>
-                  </div>
+                    {ticket.availableQuantity > 0 ? (
+                      <div className="flex shrink-0 items-center justify-between gap-3 @lg:flex-col @lg:items-end">
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            title={`Fewer ${ticket.name} tickets`}
+                            onClick={() => changeQuantity(ticket, ticket.quantity - 1)}
+                            disabled={!ticket.quantity}
+                            className={stepStyle}
+                          >
+                            <IconMinus size={20} />
+                          </button>
+                          <input
+                            inputMode="numeric"
+                            name={`${ticket.name}Quantity`}
+                            title={`${ticket.name} tickets`}
+                            value={ticket.quantity}
+                            onChange={(e) => changeQuantity(ticket, e.target.value)}
+                            className="w-16 text-center text-2xl font-bold rounded-md focus:outline-2 focus:outline-cyan-500"
+                          />
+                          <button
+                            type="button"
+                            title={`More ${ticket.name} tickets`}
+                            onClick={() => changeQuantity(ticket, ticket.quantity + 1)}
+                            disabled={ticket.quantity === ticket.availableQuantity}
+                            className={stepStyle}
+                          >
+                            <IconPlus size={20} />
+                          </button>
+                        </div>
+                        <p className={`flex items-center gap-2 text-sm ${ticket.availableQuantity > lowTickets ? "text-gray-300" : "text-yellow-500"}`}>
+                          <IconTicket size={18} />
+                          {ticket.availableQuantity} left
+                        </p>
+                      </div>
+                    ) : <p className="shrink-0 font-bold text-red-500">SOLD OUT</p>}
+                  </TicketStub>
                 ))}
-                <div className="border-t border-zinc-700" />
-                <EventField type="number" name="totalPrice" label="Total Price:" icon={IconCurrencyPeso} value={totalPrice(chosen, "quantity")} readOnly />
+                <div className="mt-auto flex items-end justify-between gap-4 border-t-2 border-dashed border-zinc-600 pt-4">
+                  <p className="text-gray-300">{count} ticket{count === 1 ? "" : "s"}</p>
+                  <p className="text-3xl font-bold">{toPeso(totalPrice(chosen, "quantity"), 0)}</p>
+                </div>
               </div>
               <div className={segment === "Payment" ? "space-y-4" : "hidden"}>
                 <div className="flex gap-4">
@@ -186,16 +225,16 @@ export default function EventView() {
             </div>
             <div className="flex gap-3 pt-6 sm:gap-6">
               {segment === "Details" && segments.length > 1 && (
-                <button type="button" onClick={() => setSegment("Seats")} className={`${buttonStyle} bg-cyan-500`}>
+                <button type="button" onClick={() => setSegment("Tickets")} className={`${buttonStyle} bg-cyan-500`}>
                   NEXT
                 </button>
               )}
-              {segment === "Seats" && (
+              {segment === "Tickets" && (
                 <>
                   <button type="button" onClick={() => setSegment("Details")} className={`${buttonStyle} bg-gray-300 text-black`}>
                     BACK
                   </button>
-                  <button type="button" onClick={() => setConfirming(true)} disabled={!validSeats(chosen)} className={`${buttonStyle} bg-green-500`}>
+                  <button type="button" onClick={() => setConfirming(true)} disabled={!count} className={`${buttonStyle} bg-green-500`}>
                     ADD TO CART
                   </button>
                 </>

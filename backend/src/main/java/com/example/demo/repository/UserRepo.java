@@ -16,6 +16,8 @@ public interface UserRepo extends JpaRepository<User, Long> {
 
     List<User> findByRole(String role);
 
+    List<User> findByRoleAndNewEventAlertsTrue(String role);
+
     long countByRoleNot(String role);
 
     @Query("SELECT new com.example.demo.model.dto.AdminUserDTO(u.userId, u.name, u.email, u.phoneNumber, u.city, u.profileImageUrl, u.createdAt, " +

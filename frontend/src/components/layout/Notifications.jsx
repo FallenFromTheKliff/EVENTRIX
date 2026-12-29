@@ -6,6 +6,7 @@ import { useTransactions } from "../../store/useTransactions";
 
 import { notificationTypes } from "../../data/statcheck";
 import { timeAgo } from "../../utils/dates";
+import { toSlug } from "../../utils/events";
 import { emptyStyle, quietStyle } from "../../utils/styles";
 
 import useLoadingText from "../../hooks/useLoadingText";
@@ -54,7 +55,7 @@ export default function Notifications({ onClose }) {
             <li className={emptyStyle}>{notificationsError}</li>
           ) : !notifications.length ? (
             <li className={`${emptyStyle} border-t border-zinc-700`}>{notificationsLoading ? "Loading notifications..." : "Nothing new for now..."}</li>
-          ) : notifications.map(({ id, type, title, message, bookingId, seen, createdAt }) => {
+          ) : notifications.map(({ id, type, title, message, eventId, bookingId, seen, createdAt }) => {
             const { icon: Icon, color, to, label } = notificationTypes[type];
             return (
               <li key={id} className={`flex gap-4 border-t border-zinc-700 px-5 py-4 ${seen ? "" : "bg-cyan-500/10"}`}>
@@ -67,7 +68,16 @@ export default function Notifications({ onClose }) {
                     {type === "EVENT_CLOSING" && (
                       <button type="button" onClick={() => setRefunding(bookingId)} className={`${quietStyle} bg-green-500`}>ACCEPT REFUND</button>
                     )}
-                    {to && <Link to={to} onClick={onClose} className={`${quietStyle} bg-cyan-500 hover:brightness-50`}>{label}</Link>}
+                    {label && (
+                      <Link
+                        to={to ?? `/events/${toSlug(title.replace("New event: ", ""))}`}
+                        state={to ? null : { eventId }}
+                        onClick={onClose}
+                        className={`${quietStyle} bg-cyan-500 hover:brightness-50`}
+                      >
+                        {label}
+                      </Link>
+                    )}
                   </div>
                 </div>
               </li>

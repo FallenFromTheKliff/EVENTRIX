@@ -10,9 +10,9 @@ export default function useEventPictures(event) {
     setEdited([...pictures, ...added.map((imageUrl) => ({ imageUrl }))]);
     setSlide(pictures.length);
   };
-  const removePicture = () => {
-    setEdited(pictures.filter((_, i) => i !== slide));
-    setSlide(Math.max(0, slide - 1));
+  const removePicture = (index) => {
+    setEdited(pictures.filter((_, i) => i !== index));
+    if (index <= slide) setSlide(Math.max(0, slide - 1));
   };
 
   return {

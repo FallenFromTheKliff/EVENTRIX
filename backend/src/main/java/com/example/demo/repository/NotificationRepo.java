@@ -16,6 +16,8 @@ public interface NotificationRepo extends JpaRepository<Notification, Long> {
 
     Optional<Notification> findFirstByUserUserIdAndEventIdAndTypeAndSeenFalse(Long userId, Long eventId, NotificationType type);
 
+    List<Notification> findByTypeInAndSeenFalse(List<NotificationType> types);
+
     boolean existsByEventIdAndType(Long eventId, NotificationType type);
 
     boolean existsByEventIdAndTypeAndCreatedAtAfter(Long eventId, NotificationType type, LocalDateTime createdAt);

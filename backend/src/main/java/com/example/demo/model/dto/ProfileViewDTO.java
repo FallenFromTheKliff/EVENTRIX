@@ -10,5 +10,6 @@ import java.util.List;
 public class ProfileViewDTO {
     private UserProfileDTO profile;
     private UserStatsDTO stats;
+    private ReviewResponseDTO review;
     private List<EventResponseDTO> favorites;
 }

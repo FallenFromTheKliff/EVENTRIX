@@ -9,6 +9,7 @@ import com.example.demo.model.dto.EventResponseDTO;
 import com.example.demo.model.dto.ReviewResponseDTO;
 import com.example.demo.model.dto.BookingResponseDTO;
 import com.example.demo.model.dto.ReceiptResponseDTO;
+import com.example.demo.model.dto.TicketSalesDTO;
 import com.example.demo.services.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -61,6 +62,11 @@ public class AdminController {
     @PutMapping("/events/{id}/abort")
     public ResponseEntity<Event> abortClosing(@PathVariable Long id) {
         return ResponseEntity.ok(eventService.abortClosing(id));
+    }
+
+    @GetMapping("/events/{id}/sales")
+    public ResponseEntity<List<TicketSalesDTO>> getTicketSales(@PathVariable Long id) {
+        return ResponseEntity.ok(eventService.getTicketSales(id));
     }
 
     @GetMapping("/events/venue-dates")

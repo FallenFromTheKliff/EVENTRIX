@@ -1,5 +1,7 @@
 package com.example.demo.model;
 
+import java.util.List;
+
 public enum NotificationType {
     COMMENT_REMOVED,
     CANCELLATION_CONFIRMED,
@@ -12,5 +14,9 @@ public enum NotificationType {
     CANCELLATION_REQUESTED,
     REVIEWS_POSITIVE,
     REVIEWS_NEGATIVE,
-    CLOSING_SOON
+    CLOSING_SOON,
+    NEW_EVENT,
+    NEW_EVENTS;
+
+    public static final List<NotificationType> ANNOUNCEMENTS = List.of(NEW_EVENT, NEW_EVENTS);
 }

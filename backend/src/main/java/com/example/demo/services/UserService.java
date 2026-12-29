@@ -33,6 +33,7 @@ public class UserService implements UserDetailsService {
     @Autowired private NotificationRepo notificationRepository;
     @Autowired private PaymentDetailsRepo paymentRepository;
     @Autowired private EventService eventService;
+    @Autowired private ReviewService reviewService;
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
@@ -106,6 +107,7 @@ public class UserService implements UserDetailsService {
         if (updatedUser.getBirthday() != null) user.setBirthday(birthday);
         if (updatedUser.getPrivateProfile() != null) user.setPrivateProfile(updatedUser.getPrivateProfile());
         if (updatedUser.getOpeningReminders() != null) user.setOpeningReminders(updatedUser.getOpeningReminders());
+        if (updatedUser.getNewEventAlerts() != null) user.setNewEventAlerts(updatedUser.getNewEventAlerts());
         return toProfileDTO(userRepository.save(user));
     }
 
@@ -169,9 +171,9 @@ public class UserService implements UserDetailsService {
             profile.setGender(null);
             profile.setCity(null);
             profile.setBirthday(null);
-            return new ProfileViewDTO(profile, null, List.of());
+            return new ProfileViewDTO(profile, null, null, List.of());
         }
-        return new ProfileViewDTO(profile, getUserStats(user.getEmail()), eventService.getLikedEvents(user.getEmail(), viewerEmail));
+        return new ProfileViewDTO(profile, getUserStats(user.getEmail()), reviewService.getLatestReview(userId), eventService.getLikedEvents(user.getEmail(), viewerEmail));
     }
 
     private void checkPassword(User user, String password) {
@@ -204,6 +206,7 @@ public class UserService implements UserDetailsService {
                 .birthday(user.getBirthday())
                 .privateProfile(user.isPrivateProfile())
                 .openingReminders(user.isOpeningReminders())
+                .newEventAlerts(user.isNewEventAlerts())
                 .createdAt(user.getCreatedAt())
                 .build();
     }

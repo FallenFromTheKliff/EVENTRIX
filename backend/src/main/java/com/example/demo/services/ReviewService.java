@@ -43,6 +43,10 @@ public class ReviewService {
         return reviewRepository.findByUserUserIdOrderByCreatedAtDesc(user.getUserId()).stream().map(this::toDTO).toList();
     }
 
+    public ReviewResponseDTO getLatestReview(Long userId) {
+        return reviewRepository.findFirstByUserUserIdOrderByCreatedAtDesc(userId).map(this::toDTO).orElse(null);
+    }
+
     @Transactional
     public ReviewResponseDTO addReview(long eventId, String userEmail, ReviewRequestDTO dto) {
         Event event = eventRepository.findById(eventId)

@@ -62,6 +62,9 @@ public class User {
     @Column(name = "opening_reminders", columnDefinition = "boolean default true")
     private boolean openingReminders = true;
 
+    @Column(name = "new_event_alerts", columnDefinition = "boolean default true")
+    private boolean newEventAlerts = true;
+
     @Column(name = "created_at", columnDefinition = "timestamp default now()")
     private LocalDateTime createdAt = LocalDateTime.now();
 }

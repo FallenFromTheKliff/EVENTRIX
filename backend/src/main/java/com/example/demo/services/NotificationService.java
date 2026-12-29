@@ -6,17 +6,21 @@ import com.example.demo.model.Notification;
 import com.example.demo.model.NotificationType;
 import com.example.demo.model.User;
 import com.example.demo.model.dto.NotificationResponseDTO;
+import com.example.demo.repository.EventRepo;
 import com.example.demo.repository.NotificationRepo;
 import com.example.demo.repository.UserRepo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.text.DecimalFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class NotificationService {
@@ -25,6 +29,7 @@ public class NotificationService {
 
     @Autowired private NotificationRepo notificationRepository;
     @Autowired private UserRepo userRepository;
+    @Autowired private EventRepo eventRepository;
 
     public List<NotificationResponseDTO> getNotifications(String userEmail) {
         User user = userRepository.getByEmail(userEmail);
@@ -83,6 +88,37 @@ public class NotificationService {
         if (notification.isPicturesChanged()) changes.add("The event has new pictures.");
         if (moved) changes.add("You can get a refund in My Bookings any time before it starts.");
         return String.join(" ", changes);
+    }
+
+    public void announceEvent(Event event) {
+        Map<Long, Notification> unread = notificationRepository.findByTypeInAndSeenFalse(NotificationType.ANNOUNCEMENTS).stream()
+                .collect(Collectors.toMap(notification -> notification.getUser().getUserId(), notification -> notification, (first, second) -> first));
+        long oldest = unread.values().stream().mapToLong(Notification::getEventId).min().orElse(event.getEventId());
+        List<Object[]> events = eventRepository.findActiveTitlesSince(oldest);
+        notificationRepository.saveAll(userRepository.findByRoleAndNewEventAlertsTrue("USER").stream()
+                .map(user -> combineEvents(unread.getOrDefault(user.getUserId(), new Notification()), user, event, events))
+                .toList());
+    }
+
+    private Notification combineEvents(Notification notification, User user, Event event, List<Object[]> events) {
+        long first = notification.getId() == null ? event.getEventId() : notification.getEventId();
+        List<String> titles = events.stream().filter(row -> (Long) row[0] >= first).map(row -> (String) row[1]).toList();
+        notification.setUser(user);
+        notification.setCreatedAt(LocalDateTime.now());
+        if (titles.size() < 2) {
+            notification.setType(NotificationType.NEW_EVENT);
+            notification.setEventId(event.getEventId());
+            notification.setTitle("New event: " + event.getTitle());
+            notification.setMessage(event.startsAt().format(DATE_FORMAT) + " in " + event.getLocation() +
+                    ", tickets from ₱" + new DecimalFormat("#,##0.##").format(event.getPrice()) + ".");
+        } else {
+            int named = titles.size() > 3 ? 2 : titles.size() - 1;
+            notification.setType(NotificationType.NEW_EVENTS);
+            notification.setTitle(titles.size() + " new events available");
+            notification.setMessage(String.join(", ", titles.subList(0, named)) + " and " +
+                    (titles.size() > 3 ? titles.size() - named + " more" : titles.getLast()) + ".");
+        }
+        return notification;
     }
 
     public void notifyAdmins(NotificationType type, Event event, Long bookingId, String title, String message) {

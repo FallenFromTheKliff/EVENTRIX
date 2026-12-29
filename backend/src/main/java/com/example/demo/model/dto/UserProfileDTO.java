@@ -21,5 +21,6 @@ public class UserProfileDTO {
     private LocalDate birthday;
     private boolean privateProfile;
     private boolean openingReminders;
+    private boolean newEventAlerts;
     private LocalDateTime createdAt;
 }

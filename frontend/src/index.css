@@ -28,9 +28,22 @@
   mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 16px 8px repeat-x, linear-gradient(#000 0 0) top / 100% calc(100% - 8px) no-repeat;
 }
 
+:root {
+  --scrollbar-thumb: var(--color-zinc-500);
+  --scrollbar-track: var(--color-slate-950);
+}
+
+:root:has(main.bg-stage) {
+  --scrollbar-track: var(--color-zinc-900);
+}
+
+:root:has(main.bg-staff) {
+  --scrollbar-track: var(--color-slate-900);
+}
+
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--color-zinc-600) transparent;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
 .light {
@@ -48,6 +61,10 @@
 
 .light .bg-staff {
   --color-zinc-800: #eef1f5;
+}
+
+.light .bg-staff .bg-stage {
+  --color-zinc-800: #ffffff;
 }
 
 .light .text-gray-300 {

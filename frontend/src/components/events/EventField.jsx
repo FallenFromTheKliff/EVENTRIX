@@ -1,37 +1,25 @@
 import { useState } from "react";
-import { IconPhoto, IconCheck, IconPlus, IconEye, IconEyeOff } from "@tabler/icons-react";
+import { IconPhoto, IconEye, IconEyeOff } from "@tabler/icons-react";
 
-import { imageTypes, resizeImage } from "../../utils/images";
+import { imageTypes, pickImages } from "../../utils/images";
 import { inputStyle, pillStyle, iconStyle } from "../../utils/styles";
 import { ticketBadges } from "../../data/statcheck";
 
 import DroppingDown from "../ui/DroppingDown";
 
 const rowStyle = "flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-4";
-const ticketButtonStyle = "relative w-44 flex items-center gap-2 rounded-md px-3 py-3 text-base font-bold transition duration-200 enabled:cursor-pointer enabled:hover:brightness-50 disabled:cursor-not-allowed";
+const stackedStyle = "flex flex-col gap-1";
 
-export default function EventField({ type = "text", label, icon: Icon, hint, error, children, options, all, onSelect, text, limit = 1, count = 0, width, height, onPick, onError, loading, enabled, onToggle, ...props }) {
+export default function EventField({ type = "text", label, note, icon: Icon, hint, error, children, options, all, onSelect, text, width, height, onPick, onError, loading, stacked, ...props }) {
   const [show, setShow] = useState(false);
   const fieldStyle = props.readOnly ? pillStyle : inputStyle;
-
-  if (type === "toggle") {
-    const { color, icon: TicketIcon } = ticketBadges[label];
-    return (
-      <button
-        type="button"
-        onClick={onToggle}
-        className={`${ticketButtonStyle} ${enabled ? color : "bg-zinc-700 text-gray-400"}`}
-      >
-        <TicketIcon size={22} />
-        {label}
-        {enabled ? <IconCheck size={20} className="absolute right-3" /> : <IconPlus size={20} className="absolute right-3" />}
-      </button>
-    );
-  }
+  const layoutStyle = stacked ? stackedStyle : rowStyle;
+  const labelStyle = stacked ? "flex justify-between gap-3 text-sm" : "text-sm sm:w-28 sm:shrink-0";
+  const indent = stacked ? "" : "sm:pl-32";
 
   if (type === "select") return (
-    <div className={rowStyle}>
-      <p className="text-sm sm:w-28 sm:shrink-0">{label}</p>
+    <div className={layoutStyle}>
+      <p className={labelStyle}>{label}</p>
       <div className="relative w-full min-w-0 sm:flex-1">
         <DroppingDown
           value={props.value}
@@ -63,54 +51,36 @@ export default function EventField({ type = "text", label, icon: Icon, hint, err
     </div>
   );
 
-  if (type === "photo") {
-    const handleFiles = async (e) => {
-      const files = [...e.target.files].slice(0, limit - count);
-      e.target.value = "";
-      if (!files.length) return;
-      if (files.some((file) => !imageTypes.includes(file.type))) {
-        onError("Only PNG, JPG, and WEBP images are allowed!");
-        return;
-      }
-      try {
-        onPick(await Promise.all(files.map((file) => resizeImage(file, width, height))));
-      } catch {
-        onError("Unable to read that image!");
-      }
-    };
-
-    return (
-      <div>
-        <div className={rowStyle}>
-          <p className="text-sm sm:w-28 sm:shrink-0">{label}</p>
-          <label className="flex w-full items-center justify-center gap-2 bg-gray-300 text-black font-bold rounded-md py-3 transition duration-200 sm:flex-1 has-enabled:cursor-pointer has-enabled:hover:brightness-50 has-disabled:cursor-not-allowed">
-            {!loading && <IconPhoto size={20} />}
-            {text}
-            <input
-              type="file"
-              multiple={limit > 1}
-              accept={imageTypes.join()}
-              disabled={count >= limit || loading}
-              onChange={handleFiles}
-              className="hidden"
-            />
-          </label>
-        </div>
-        {hint && <p className="text-sm text-gray-400 mt-1 sm:pl-32">{hint}</p>}
-        {children}
+  if (type === "photo") return (
+    <div>
+      <div className={layoutStyle}>
+        <p className={labelStyle}>{label}</p>
+        <label className="flex w-full items-center justify-center gap-2 bg-gray-300 text-black font-bold rounded-md py-3 transition duration-200 sm:flex-1 has-enabled:cursor-pointer has-enabled:hover:brightness-50 has-disabled:cursor-not-allowed">
+          {!loading && <IconPhoto size={20} />}
+          {text}
+          <input
+            type="file"
+            accept={imageTypes.join()}
+            disabled={loading}
+            onChange={(e) => pickImages(e, { width, height, onPick, onError })}
+            className="hidden"
+          />
+        </label>
       </div>
-    );
-  }
+      {hint && <p className={`text-sm text-gray-400 mt-1 ${indent}`}>{hint}</p>}
+      {children}
+    </div>
+  );
 
   if (type === "textarea") return (
     <div>
-      <label htmlFor={props.name} className="text-sm">{label}</label>
+      <label htmlFor={props.name} className="flex justify-between gap-3 text-sm">{label}{note && <span className="text-gray-400">{note}</span>}</label>
       <div className="relative mt-1">
-        <Icon size={18} className="absolute left-3 top-3 text-cyan-400" />
+        {Icon && <Icon size={18} className="absolute left-3 top-3 text-cyan-400" />}
         <textarea
           id={props.name}
           rows={5}
-          className={`${fieldStyle} pl-10 disabled:cursor-not-allowed`}
+          className={`${fieldStyle} disabled:cursor-not-allowed ${Icon ? "pl-10" : ""}`}
           {...props}
         />
       </div>
@@ -134,8 +104,8 @@ export default function EventField({ type = "text", label, icon: Icon, hint, err
 
   return (
     <div>
-      <div className={rowStyle}>
-        {label && <label htmlFor={props.name} className="text-sm sm:w-28 sm:shrink-0">{label}</label>}
+      <div className={layoutStyle}>
+        {label && <label htmlFor={props.name} className={labelStyle}>{label}{note && <span className="text-gray-400">{note}</span>}</label>}
         <div className="relative w-full min-w-0 sm:flex-1">
           {Icon && <Icon size={18} className={iconStyle} />}
           <input
@@ -155,8 +125,8 @@ export default function EventField({ type = "text", label, icon: Icon, hint, err
           )}
         </div>
       </div>
-      {hint && <p className="text-sm text-gray-400 mt-1 sm:pl-32">{hint}</p>}
-      {error && <p className="text-red-500 text-sm mt-1 sm:pl-32">{error}</p>}
+      {hint && <p className={`text-sm text-gray-400 mt-1 ${indent}`}>{hint}</p>}
+      {error && <p className={`text-red-500 text-sm mt-1 ${indent}`}>{error}</p>}
     </div>
   );
 }

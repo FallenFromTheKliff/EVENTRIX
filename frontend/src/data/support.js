@@ -9,7 +9,7 @@ export const contacts = [
 
 export const faqs = [
   { question: "How do I book a ticket on EVENTRIX?", answer: "You can book a ticket on EVENTRIX by visiting our website and browsing the available events!" },
-  { question: "Can I book multiple tickets at once?", answer: "Yes, you can select multiple seats or adjust ticket quantities before checking out." },
+  { question: "Can I book multiple tickets at once?", answer: "Yes, you can select multiple tickets or adjust ticket quantities before checking out." },
   { question: "What payment methods are accepted?", answer: "We accept most known credit cards, debit cards, and e-wallets such as GCash and PayPal." },
   { question: "How will I receive my ticket(s)?", answer: "After a successful booking, your e-ticket will be sent to your registered email address. You can also access it anytime under \"My Bookings\" in your EVENTRIX account!" },
   { question: "Do I need to print my ticket?", answer: "Not necessarily, as most events accept digital tickets. You can just show your e-ticket or QR code at the venue entrance!" },

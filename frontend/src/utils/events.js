@@ -9,6 +9,7 @@ const ticketValues = (name, ticket) => ({
   name,
   price: String(ticket?.price ?? defaultTicketPrice),
   availableQuantity: String(ticket?.availableQuantity ?? defaultTicketQuantity),
+  description: ticket?.description ?? "",
   enabled: Boolean(ticket)
 });
 
@@ -49,7 +50,7 @@ export const eventPayload = (data, photo, pictures) => {
     category: data.category,
     imageUrl: photo,
     price: Math.min(...tickets.map(({ price }) => Number(price))),
-    ticketTypes: tickets.map(({ name, price, availableQuantity }) => ({ name, price, availableQuantity })),
+    ticketTypes: tickets.map(({ name, price, availableQuantity, description }) => ({ name, price, availableQuantity, description })),
     totalTickets: ticketCount(tickets)
   };
 };

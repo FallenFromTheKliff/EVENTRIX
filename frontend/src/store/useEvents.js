@@ -44,6 +44,7 @@ export const useEvents = create((set, get) => ({
   },
 
   getVenueDates: async (location, excludeId) => (await axiosClient.get("/admin/events/venue-dates", { params: { location, excludeId } })).data,
+  getTicketSales: async (id) => (await axiosClient.get(`/admin/events/${id}/sales`)).data,
   createEvent: async (data, photo, pictures) => {
     await axiosClient.post("/admin/events/create", eventPayload(data, photo, pictures));
     set({ events: [] });

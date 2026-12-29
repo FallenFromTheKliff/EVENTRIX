@@ -24,6 +24,10 @@ const themes = [
   { value: "light", label: "Light", icon: IconSun, page: "bg-[#e5e7eb]", side: "bg-white", card: "bg-white" },
   { value: "system", label: "System", icon: IconDeviceDesktop, page: "bg-linear-to-r from-[#3f3f46] from-50% to-[#e5e7eb] to-50%", side: "bg-[#18181b]", card: "bg-gray-400" }
 ];
+const alerts = [
+  { name: "openingReminders", label: "Events close to opening", text: "A reminder one day before an event you have booked" },
+  { name: "newEventAlerts", label: "New events", text: "When an ADMIN adds an event" }
+];
 const passwordField = { type: "password", icon: IconLock, autoComplete: "current-password", placeholder: "Enter your current password" };
 
 export default function Settings() {
@@ -34,7 +38,7 @@ export default function Settings() {
   const [deleting, setDeleting] = useState(false);
   const [password, setPassword] = useState("");
 
-  const handleReminders = () => updateProfile({ openingReminders: !profile.openingReminders }).catch((error) => fail("Failed to save your choice!", error));
+  const handleAlerts = (name) => updateProfile({ [name]: !profile[name] }).catch((error) => fail("Failed to save your choice!", error));
   const handleDelete = () => runner(async () => {
     try {
       await deleteAccount(password);
@@ -87,12 +91,16 @@ export default function Settings() {
               <h3 className="flex items-center gap-3 text-xl font-bold"><IconBell size={24} className="text-cyan-400" />Notifications</h3>
               <p className="mt-2 text-sm text-gray-300">Refunds, event changes and ADMIN decisions always reach you.</p>
             </div>
-            <div className="flex items-center justify-between gap-6">
-              <div>
-                <p className="text-lg font-bold">Events close to opening</p>
-                <p className="text-sm text-gray-300">A reminder one day before an event you have booked</p>
-              </div>
-              <Toggle on={profile.openingReminders} label="Events close to opening" onToggle={handleReminders} />
+            <div className="divide-y divide-zinc-700">
+              {alerts.map(({ name, label, text }) => (
+                <div key={name} className="flex items-center justify-between gap-6 py-5 first:pt-0 last:pb-0">
+                  <div>
+                    <p className="text-lg font-bold">{label}</p>
+                    <p className="text-sm text-gray-300">{text}</p>
+                  </div>
+                  <Toggle on={profile[name]} label={label} onToggle={() => handleAlerts(name)} />
+                </div>
+              ))}
             </div>
           </section>
         )}

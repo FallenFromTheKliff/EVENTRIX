@@ -1,4 +1,4 @@
-import { IconAlertTriangle, IconArchive, IconCalendarEvent, IconCash, IconConfetti, IconCrown, IconMicrophone2, IconMoodSad, IconRefresh, IconStar, IconTicket } from "@tabler/icons-react";
+import { IconAlertTriangle, IconArchive, IconCalendarEvent, IconCash, IconConfetti, IconCrown, IconMicrophone2, IconMoodSad, IconRefresh, IconSparkles, IconStar, IconTicket } from "@tabler/icons-react";
 
 export const bookingStatuses = {
   PENDING: { label: "Pending Payment", color: "text-yellow-500" },
@@ -37,5 +37,7 @@ export const notificationTypes = {
   CANCELLATION_REQUESTED: { icon: IconRefresh, color: "text-cyan-400", to: "/transactions", label: "OPEN TRANSACTIONS" },
   REVIEWS_POSITIVE: { icon: IconStar, color: "text-green-500", ...reception },
   REVIEWS_NEGATIVE: { icon: IconMoodSad, color: "text-red-500", ...reception },
-  CLOSING_SOON: { icon: IconArchive, color: "text-red-500", to: "/events", label: "MANAGE EVENTS" }
+  CLOSING_SOON: { icon: IconArchive, color: "text-red-500", to: "/events", label: "MANAGE EVENTS" },
+  NEW_EVENT: { icon: IconSparkles, color: "text-yellow-500", label: "VIEW EVENT" },
+  NEW_EVENTS: { icon: IconSparkles, color: "text-yellow-500", to: "/events", label: "VIEW EVENTS" }
 };

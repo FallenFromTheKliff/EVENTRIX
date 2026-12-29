@@ -98,16 +98,22 @@ export default function Profile() {
               <StatCard icon={IconStarFilled} label="Average Stars from Reviews" value={stats.averageStars.toFixed(1)} />
             </div>
           )}
-          {review && (
-            <Reveal className="bg-zinc-800 rounded-xl p-5 sm:p-6">
+          {(stats || (id && profile.privateProfile)) && (
+            <Reveal className={`${id ? "bg-zinc-900" : "bg-zinc-800"} rounded-xl p-5 sm:p-6`}>
               <h2 className="border-b border-zinc-700 pb-4 text-xl font-bold">Latest Review</h2>
-              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-                <h3 className="text-lg font-bold">{review.eventTitle}</h3>
-                <Stars value={review.stars} />
-                <p className={`${badgeStyle} ${traitStyle(review.trait)}`}>{review.trait}</p>
-                <p className="text-sm text-gray-400 sm:ml-auto">{toDate(review.createdAt, "long")}</p>
-              </div>
-              {review.notes && <p className="mt-3 text-gray-300 wrap-anywhere">{review.notes}</p>}
+              {review ? (
+                <>
+                  <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <h3 className="text-lg font-bold">{review.eventTitle}</h3>
+                    <Stars value={review.stars} />
+                    <p className={`${badgeStyle} ${traitStyle(review.trait)}`}>{review.trait}</p>
+                    <p className="text-sm text-gray-400 sm:ml-auto">{toDate(review.createdAt, "long")}</p>
+                  </div>
+                  {review.notes && <p className="mt-3 text-gray-300 wrap-anywhere">{review.notes}</p>}
+                </>
+              ) : (
+                <p className={emptyStyle}>{id && profile.privateProfile ? "This USER keeps their reviews private." : "No reviews yet..."}</p>
+              )}
             </Reveal>
           )}
           <section>

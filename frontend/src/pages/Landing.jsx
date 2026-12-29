@@ -18,7 +18,7 @@ const sectionStyle = "scroll-mt-20 px-6 pt-12 pb-10 text-gray-600 lg:px-16";
 const headingStyle = "text-4xl font-bold text-gray-900 sm:text-5xl";
 const guide = [
   { title: "Browse", text: "Search by name, category or date", icon: IconSearch },
-  { title: "Book", text: "Choose STANDARD or VIP seats", icon: IconTicket },
+  { title: "Book", text: "Choose STANDARD or VIP tickets", icon: IconTicket },
   { title: "Pay", text: "Check out with GCash or PayPal", icon: IconCreditCard }
 ];
 

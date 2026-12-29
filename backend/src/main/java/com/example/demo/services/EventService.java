@@ -11,6 +11,7 @@ import com.example.demo.model.Events.Event;
 import com.example.demo.model.Events.EventLike;
 import com.example.demo.model.Events.TicketType;
 import com.example.demo.model.dto.EventResponseDTO;
+import com.example.demo.model.dto.TicketSalesDTO;
 import com.example.demo.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -32,6 +33,7 @@ import java.util.stream.Collectors;
 public class EventService {
     private static final int CLOSING_DAYS = 3;
     private static final int LOCK_DAYS = 3;
+    private static final int SEATING_WORDS = 4;
 
     @Autowired private EventRepo eventRepository;
     @Autowired private EventLikeRepo eventLikeRepository;
@@ -39,6 +41,7 @@ public class EventService {
     @Autowired private BookingRepo bookingRepository;
     @Autowired private CartItemRepo cartItemRepository;
     @Autowired private NotificationRepo notificationRepository;
+    @Autowired private TicketTypeRepo ticketTypeRepository;
     @Autowired private BookingService bookingService;
     @Autowired private NotificationService notificationService;
 
@@ -93,14 +96,24 @@ public class EventService {
                 .build()).toList();
     }
 
+    public List<TicketSalesDTO> getTicketSales(Long eventId) {
+        return ticketTypeRepository.findSales(eventId);
+    }
+
+    @Transactional
     public Event saveEvent(Event event) {
         checkDetails(event);
         checkTicketTypes(event.getTicketTypes());
         checkVenue(event, null);
         if (event.getPreviewImages().size() > 4) throw new RuntimeException("An event can only have up to 4 images");
-        event.getTicketTypes().forEach(ticketType -> ticketType.setEvent(event));
+        event.getTicketTypes().forEach(ticketType -> {
+            ticketType.setEvent(event);
+            ticketType.setTotalQuantity(ticketType.getAvailableQuantity());
+        });
         event.getPreviewImages().forEach(image -> image.setEvent(event));
-        return eventRepository.save(event);
+        Event saved = eventRepository.save(event);
+        notificationService.announceEvent(saved);
+        return saved;
     }
 
     @Transactional
@@ -158,7 +171,12 @@ public class EventService {
             if (!Details.TICKET_NAMES.contains(name) || !seen.add(name)) {
                 throw new RuntimeException("Ticket types must be unique and either STANDARD or VIP.");
             }
+            String seating = ticketType.getDescription() == null ? "" : ticketType.getDescription().trim();
+            if (seating.isEmpty() || seating.split("\\s+").length > SEATING_WORDS) {
+                throw new RuntimeException("Describe the seating of each ticket type in 1 to 4 words.");
+            }
             ticketType.setName(name);
+            ticketType.setDescription(seating);
         }
     }
 

@@ -27,6 +27,10 @@ public class TicketType {
 
     private int availableQuantity;
 
+    @JsonIgnore
+    @Column(name = "total_quantity", columnDefinition = "integer default 0")
+    private int totalQuantity;
+
     private String description;
 
 }

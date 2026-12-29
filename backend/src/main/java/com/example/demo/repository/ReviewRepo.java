@@ -11,6 +11,7 @@ import java.util.Optional;
 public interface ReviewRepo extends JpaRepository<Review, Long> {
     List<Review> findByEventEventIdOrderByCreatedAtDesc(Long eventId);
     List<Review> findByUserUserIdOrderByCreatedAtDesc(Long userId);
+    Optional<Review> findFirstByUserUserIdOrderByCreatedAtDesc(Long userId);
     Optional<Review> findByUserUserIdAndEventEventId(Long userId, Long eventId);
 
     long countByEventEventId(Long eventId);

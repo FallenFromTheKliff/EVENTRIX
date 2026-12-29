@@ -63,6 +63,9 @@ export const ticketNames = ["STANDARD", "VIP"];
 export const ticketTypes = ticketNames.map((name) => ({ value: name, label: name }));
 export const defaultTicketPrice = 200;
 export const defaultTicketQuantity = 1;
+export const lowTickets = 20;
+export const seatingWords = 4;
+export const descriptionLimit = 500;
 
 export const lockDays = 3;
 export const times = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
