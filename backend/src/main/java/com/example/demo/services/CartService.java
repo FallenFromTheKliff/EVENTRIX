@@ -5,7 +5,6 @@ import com.example.demo.model.Events.Event;
 import com.example.demo.model.Events.TicketType;
 import com.example.demo.model.dto.CartItemRequestDTO;
 import com.example.demo.model.dto.CartItemResponseDTO;
-import com.example.demo.model.dto.CartItemUpdateDTO;
 import com.example.demo.model.dto.PaymentRequestDTO;
 import com.example.demo.model.dto.ReceiptResponseDTO;
 import com.example.demo.repository.*;
@@ -80,38 +79,6 @@ public class CartService {
     public List<CartItemResponseDTO> getCartItems(String userEmail) {
         User user = userRepository.getByEmail(userEmail);
         return getOrCreateCart(user).getItems().stream().map(CartItemResponseDTO::from).toList();
-    }
-
-    @Transactional
-    public CartItemResponseDTO updateCartItem(String userEmail, Long itemId, CartItemUpdateDTO dto) {
-        User user = userRepository.getByEmail(userEmail);
-
-        Cart cart = getOrCreateCart(user);
-
-        CartItem item = cart.getItems().stream()
-                .filter(existing -> existing.getId().equals(itemId))
-                .findFirst()
-                .orElseThrow(() -> new RuntimeException("Cart item not found in user's cart"));
-
-        if (dto.getQuantity() <= 0) {
-            throw new RuntimeException("Quantity must be positive");
-        }
-
-        Long ticketTypeId = item.getTicketType().getId();
-
-        int otherQuantity = cart.getItems().stream()
-                .filter(existing -> !existing.getId().equals(itemId))
-                .filter(existing -> existing.getTicketType().getId().equals(ticketTypeId))
-                .mapToInt(existing -> existing.getQuantity() == null ? 0 : existing.getQuantity())
-                .sum();
-
-        if (otherQuantity + dto.getQuantity() > item.getTicketType().getAvailableQuantity()) {
-            throw new RuntimeException("Not enough tickets available");
-        }
-
-        item.setQuantity(dto.getQuantity());
-
-        return CartItemResponseDTO.from(cartItemRepository.save(item));
     }
 
     @Transactional
@@ -196,7 +163,7 @@ public class CartService {
     }
 
     private void checkOpen(Event event) {
-        if (event.getStatus() != EventStatus.ACTIVE) {
+        if (event.getStatus() != EventStatus.ACTIVE || event.startsAt().isBefore(LocalDateTime.now())) {
             throw new IllegalStateException(event.getTitle() + " is no longer taking bookings.");
         }
     }

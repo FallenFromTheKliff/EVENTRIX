@@ -2,7 +2,6 @@ package com.example.demo.services;
 
 import com.example.demo.model.BookingStatus;
 import com.example.demo.repository.BookingRepo;
-import com.example.demo.repository.EventLikeRepo;
 import com.example.demo.repository.EventRepo;
 import com.example.demo.repository.UserRepo;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,7 +20,6 @@ public class AnalyticsService {
     @Autowired private BookingRepo bookingRepository;
     @Autowired private EventRepo eventRepository;
     @Autowired private UserRepo userRepository;
-    @Autowired private EventLikeRepo eventLikeRepository;
 
     public Map<String, Object> getSummary() {
         BigDecimal totalRevenue = bookingRepository.sumTotalAmountByStatusIn(REVENUE_STATUSES);
@@ -30,12 +28,6 @@ public class AnalyticsService {
                 "totalRevenue", totalRevenue == null ? BigDecimal.ZERO : totalRevenue,
                 "totalEvents", eventRepository.count(),
                 "totalUsers", userRepository.countByRoleNot("DELETED"));
-    }
-
-    public List<Map<String, Object>> getTopLikedEvents() {
-        return eventLikeRepository.findTopLikedEvents(PageRequest.of(0, 3)).stream()
-                .map(row -> Map.<String, Object>of("eventId", row[0], "eventTitle", row[1], "likeCount", row[2]))
-                .toList();
     }
 
     public List<Map<String, Object>> getPopularEvents() {

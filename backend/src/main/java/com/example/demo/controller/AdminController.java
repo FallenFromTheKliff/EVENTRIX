@@ -107,11 +107,6 @@ public class AdminController {
         return ResponseEntity.ok(analyticsService.getSummary());
     }
 
-    @GetMapping("/analytics/top-events")
-    public ResponseEntity<?> getTopEvents() {
-        return ResponseEntity.ok(analyticsService.getTopLikedEvents());
-    }
-
     @GetMapping("/analytics/popular-events")
     public ResponseEntity<?> getPopularEvents() {
         return ResponseEntity.ok(analyticsService.getPopularEvents());

@@ -120,11 +120,6 @@ public class UserController {
         return ResponseEntity.ok(cartService.addToCart(principal.getName(), cartItemDTO));
     }
 
-    @PutMapping("/cart/items/{itemId}")
-    public ResponseEntity<?> updateCartItem(@PathVariable Long itemId, @RequestBody CartItemUpdateDTO dto, Principal principal) {
-        return ResponseEntity.ok(cartService.updateCartItem(principal.getName(), itemId, dto));
-    }
-
     @DeleteMapping("/cart/items/{itemId}")
     public ResponseEntity<?> removeCartItem(@PathVariable Long itemId, Principal principal) {
         cartService.removeCartItem(principal.getName(), itemId);

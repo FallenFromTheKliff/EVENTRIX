@@ -20,7 +20,4 @@ public interface EventLikeRepo extends JpaRepository<EventLike, Long> {
 
     @Query("SELECT el.event.eventId, COUNT(el) FROM EventLike el WHERE el.event.eventId IN :eventIds GROUP BY el.event.eventId")
     List<Object[]> countByEventIds(@Param("eventIds") List<Long> eventIds);
-
-    @Query("SELECT el.event.eventId, el.event.title, COUNT(el) FROM EventLike el GROUP BY el.event.eventId, el.event.title ORDER BY COUNT(el) DESC")
-    List<Object[]> findTopLikedEvents(Pageable pageable);
 }
