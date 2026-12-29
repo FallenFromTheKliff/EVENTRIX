@@ -21,12 +21,12 @@ public class EventImage {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "event_id", nullable = false)
-    @JsonIgnore // Avoid circular dependency in JSON serialization
+    @JsonIgnore
     private Event event;
 
     @Column(name = "image_url", nullable = false, columnDefinition = "TEXT")
     private String imageUrl;
 
     @Column
-    private String caption; // Optional caption for the image
+    private String caption;
 }

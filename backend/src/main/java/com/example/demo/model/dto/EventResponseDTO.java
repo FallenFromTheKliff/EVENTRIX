@@ -19,12 +19,12 @@ public class EventResponseDTO {
     private LocalDateTime dateTime;
     private String location;
     private BigDecimal price;
-    private String thumbnailUrl; // Main photo
+    private String thumbnailUrl;
     private String category;
     private List<EventImage> previewImages;
     private List<TicketType> ticketTypes;
     private long likeCount;
-    private boolean isLiked; // Specific to the requesting user
+    private boolean isLiked;
     private int totalTickets;
     private LocalDateTime doorsOpen;
     private LocalDateTime showTime;

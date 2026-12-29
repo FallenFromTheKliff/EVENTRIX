@@ -1,4 +1,3 @@
-// EventComment.java
 package com.example.demo.model.Events;
 
 import lombok.*;
@@ -32,7 +31,6 @@ public class EventComment {
 
     private LocalDateTime createdAt = LocalDateTime.now();
 
-    // Admin replies (multiple replies allowed)
     @OneToMany(mappedBy = "comment", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<CommentReply> replies = new ArrayList<>();

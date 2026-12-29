@@ -1,9 +1,9 @@
 package com.example.demo.model;
 
 public enum BookingStatus {
-    PENDING, // User has created booking, not yet paid
+    PENDING,
     PROCESSING,
-    PAID,    // Payment confirmed
-    COMPLETED, // Event passed and user marked as attended/completed
+    PAID,
+    COMPLETED,
     CANCELLED
 }

@@ -5,8 +5,8 @@ import java.util.List;
 
 @Data
 public class PaymentRequestDTO {
-    private String paymentMethod;   // e.g. "Credit Card", "GCash", "PayPal"
-    private String referenceNumber; // optional: transaction ref
-    private String notes;           // optional: remarks or proof of payment
+    private String paymentMethod;
+    private String referenceNumber;
+    private String notes;
     private List<Long> cartItemIds;
 }

@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/events") // REFACTORED: A more RESTful base path
+@RequestMapping("/api/events")
 public class EventController {
 
     @Autowired
@@ -28,11 +28,10 @@ public class EventController {
     @Autowired
     private ReviewService reviewService;
 
-    // REFACTORED: Single endpoint for fetching and filtering events.
     @GetMapping
     public ResponseEntity<List<EventResponseDTO>> getActiveEvents(
             @RequestParam(required = false) String category,
-            @RequestParam(required = false) String name, // 'name' for title search
+            @RequestParam(required = false) String name,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate,
             Principal principal) {
@@ -40,11 +39,10 @@ public class EventController {
         return ResponseEntity.ok(eventService.getActiveEvents(category, name, startDate, endDate, userEmail));
     }
 
-    // NEW: Endpoint to get events a user has liked.
     @GetMapping("/favorites")
     public ResponseEntity<List<EventResponseDTO>> getFavoritedEvents(Principal principal) {
         if (principal == null) {
-            return ResponseEntity.status(401).build(); // Unauthorized
+            return ResponseEntity.status(401).build();
         }
         return ResponseEntity.ok(eventService.getLikedEvents(principal.getName()));
     }

@@ -13,8 +13,6 @@ import java.util.List;
 @Repository
 public interface EventRepo extends JpaRepository<Event, Long> {
 
-    // REFACTORED: Efficient, database-level filtering instead of loading all events into memory.
-    // This query handles filtering by category, title (name), and date range.
     @Query("SELECT e FROM Event e WHERE " +
         "(CAST(:categoryName AS string) IS NULL OR e.category = :categoryName) AND " +
         "(CAST(:title AS string) IS NULL OR LOWER(e.title) LIKE LOWER(CONCAT('%', CAST(:title AS string), '%'))) AND " +
@@ -29,7 +27,6 @@ public interface EventRepo extends JpaRepository<Event, Long> {
             @Param("status") EventStatus status
     );
 
-    // NEW: Query to get events liked by a specific user.
     @Query("SELECT e FROM Event e JOIN e.likes l WHERE l.user.id = :userId")
     List<Event> findLikedEventsByUserId(@Param("userId") Long userId);
 

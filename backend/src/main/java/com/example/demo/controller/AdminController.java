@@ -32,8 +32,6 @@ public class AdminController {
     @Autowired private ReviewService reviewService;
     @Autowired private ReceiptService receiptService;
 
-    // --- EVENT MANAGEMENT ---
-
     @GetMapping("/events")
     public ResponseEntity<List<EventResponseDTO>> getEvents(
             @RequestParam(required = false) String status,
@@ -61,7 +59,6 @@ public class AdminController {
         return ResponseEntity.noContent().build();
     }
 
-    // NEW: Archive/Unarchive endpoints
     @PutMapping("/events/{id}/archive")
     public ResponseEntity<Event> archiveEvent(@PathVariable Long id) {
         return ResponseEntity.ok(eventService.archiveEvent(id));
@@ -77,7 +74,6 @@ public class AdminController {
         return ResponseEntity.ok(eventService.getVenueDates(location, excludeId));
     }
 
-    // ... (Booking management endpoints are similar, but use updated service) ...
     @PutMapping("/bookings/{id}/status")
     public ResponseEntity<BookingResponseDTO> updateBookingStatus(
             @PathVariable Long id,
@@ -91,31 +87,26 @@ public class AdminController {
         return ResponseEntity.ok(receiptService.getBookingReceipt(id));
     }
 
-    // NEW: Transaction Log
     @GetMapping("/transactions")
     public ResponseEntity<List<BookingResponseDTO>> getTransactionLog() {
         return ResponseEntity.ok(bookingService.getTransactionLog());
     }
 
-    // --- COMMENT MANAGEMENT ---
     @GetMapping("/comments")
     public ResponseEntity<List<EventComment>> getAllComments() {
         return ResponseEntity.ok(commentService.getAllComments());
     }
 
-    // ... (Delete comment and get replies are similar) ...
     @PostMapping("/comments/{commentId}/reply")
     public ResponseEntity<CommentReply> addReplyToComment(@PathVariable Long commentId, @RequestBody CommentReply reply, Principal principal) {
         return ResponseEntity.ok(commentService.addReply(commentId, reply, principal.getName()));
     }
 
-    // NEW: Update admin reply
     @PutMapping("/replies/{replyId}")
     public ResponseEntity<CommentReply> updateReply(@PathVariable Long replyId, @RequestBody CommentReplyUpdateDTO dto, Principal principal) {
         return ResponseEntity.ok(commentService.updateReply(replyId, dto, principal.getName()));
     }
 
-    // --- ANALYTICS ---
     @GetMapping("/analytics/summary")
     public ResponseEntity<?> getSummaryAnalytics() {
         return ResponseEntity.ok(analyticsService.getSummary());
@@ -123,7 +114,6 @@ public class AdminController {
 
     @GetMapping("/analytics/top-events")
     public ResponseEntity<?> getTopEvents() {
-        // REFACTORED: Renamed from getTopEvents to getTopLikedEvents for clarity
         return ResponseEntity.ok(analyticsService.getTopLikedEvents());
     }
 

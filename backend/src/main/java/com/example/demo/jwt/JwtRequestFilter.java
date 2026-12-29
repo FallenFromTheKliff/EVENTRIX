@@ -15,7 +15,6 @@ import com.example.demo.services.UserService;
 import java.io.IOException;
 import io.jsonwebtoken.JwtException;
 
-//JwtRequestFilter Runs once per request to check for a valid JWT in the Authorization header.
 @Component
 public class JwtRequestFilter extends OncePerRequestFilter {
 

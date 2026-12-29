@@ -7,7 +7,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import com.example.demo.model.Booking;
-import com.example.demo.model.EventImage; // NEW: Import
+import com.example.demo.model.EventImage;
 import com.example.demo.model.EventStatus;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
@@ -15,8 +15,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-
-// NEW: Enum for event status
 
 @Builder
 @Entity
@@ -42,8 +40,6 @@ public class Event {
     @Column(nullable = false)
     private String location;
 
-    // REFACTORED: The base price is now on TicketType, this can be removed or used as a default.
-    // For simplicity, we'll keep it as a 'starting from' price display.
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
 
@@ -58,15 +54,13 @@ public class Event {
 
     private String category;
 
-    @Column(name = "image_url", columnDefinition = "TEXT") // This will now serve as the thumbnail/main photo
+    @Column(name = "image_url", columnDefinition = "TEXT")
     private String imageUrl;
 
-    // NEW: Status for archiving events
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private EventStatus status = EventStatus.ACTIVE;
 
-    // NEW: List of preview images
     @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("id ASC")
     @BatchSize(size = 20)

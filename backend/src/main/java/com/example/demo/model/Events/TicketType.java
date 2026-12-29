@@ -20,14 +20,13 @@ public class TicketType {
     @JoinColumn(name = "event_id")
     private Event event;
 
-    private String name; // e.g. "VIP", "General"
+    private String name;
 
     @Column(precision = 10, scale = 2)
     private BigDecimal price;
 
     private int availableQuantity;
 
-    private String description; // optional: "Front row seats + Free drink"
+    private String description;
 
-    // Getters and Setters...
 }

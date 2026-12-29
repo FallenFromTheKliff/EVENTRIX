@@ -16,9 +16,18 @@ bin/
 !**/src/main/**/bin/
 !**/src/test/**/bin/
 
-# Local Spring Boot secrets
-src/main/resources/application.properties
-!src/main/resources/application.properties.example
+### Secrets ###
+application*.properties
+application*.yml
+application*.yaml
+.env
+.env.*
+!.env.example
+
+### Database backups ###
+eventrixdb*.sql
+*.dump
+*.backup
 
 ### IntelliJ IDEA ###
 .idea

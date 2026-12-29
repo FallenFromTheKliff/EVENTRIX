@@ -1,4 +1,3 @@
-// EventLike.java
 package com.example.demo.model.Events;
 
 import jakarta.persistence.*;

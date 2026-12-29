@@ -28,7 +28,6 @@ public class AuthController {
     @Autowired
     private JwtUtil jwtUtil;
 
-    //LOGIN
     @PostMapping("/login")
     public ResponseEntity<?> createAuthenticationToken(@RequestBody AuthRequestDTO authRequest) {
         if (authRequest.getEmail() == null || authRequest.getEmail().isBlank()
@@ -50,7 +49,6 @@ public class AuthController {
         }
     }
 
-    //REGISTER
     @PostMapping("/register")
     public ResponseEntity<?> registerUser(@RequestBody RegisterRequestDTO registerRequest) {
         if (registerRequest.getName() == null || registerRequest.getName().isBlank()

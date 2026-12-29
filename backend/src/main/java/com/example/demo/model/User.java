@@ -35,7 +35,7 @@ public class User {
     private String phoneNumber;
 
     @Column(nullable = false)
-    private String role; // "USER" or "ADMIN"
+    private String role;
 
     @JsonIgnore
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
