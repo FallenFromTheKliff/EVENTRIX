@@ -1,61 +1,38 @@
 import { useState, useEffect } from "react";
 
-import { useTransactions } from "../context/TransactionContext";
+import { useTransactions } from "../store/useTransactions";
 
-import { categories, ticketTypes } from "../data/details";
-import { messageStyle, bookingButton } from "../utils/styles";
+import { bookingButton, emptyStyle, messageStyle } from "../utils/styles";
 import { isUpcoming } from "../utils/dates";
-import { emptyFilters, bookingFilters, bookingStatusOptions, months } from "../utils/filters";
+import { bookingFilters, bookingOptions } from "../utils/filters";
 
-import useDebouncing from "../utils/useDebouncing";
-import usePagination from "../utils/usePagination";
+import useFilters from "../hooks/useFilters";
+import useLoadingText from "../hooks/useLoadingText";
+import useMessage from "../hooks/useMessage";
 
 import BookingCard from "../components/transactions/BookingCard";
 import BookingHeader from "../components/transactions/BookingHeader";
 import FilterRow from "../components/ui/FilterRow";
 import Reveal from "../components/ui/Reveal";
-import useLoadingText from "../components/ui/useLoadingText";
 import ConfirmModal from "../components/ui/ConfirmModal";
 import Pagination from "../components/ui/Pagination";
 
 export default function Bookings() {
   const { bookings, bookingsLoading, bookingsError, refreshBookings, cancelBooking } = useTransactions();
+  const { filters, handleFilter, page, pages, setPage, items } = useFilters(bookings);
   const { loading, runner, texter } = useLoadingText();
-  const [filters, setFilters] = useState(emptyFilters);
+  const { message, fail, closeMessage } = useMessage();
   const [cancelling, setCancelling] = useState(null);
-  const [failed, setFailed] = useState("");
 
   useEffect(() => {
     refreshBookings();
   }, [refreshBookings]);
 
-  const options = {
-    category: categories,
-    ticketType: ticketTypes,
-    date: months,
-    status: bookingStatusOptions
-  };
-
-  const debouncedFilters = useDebouncing(filters, 200);
-  const filteredBookings = bookings.filter((booking) =>
-    (booking.eventTitle || "").toLowerCase().includes(debouncedFilters.name.trim().toLowerCase()) &&
-    (!debouncedFilters.category || booking.eventCategory === debouncedFilters.category) &&
-    (!debouncedFilters.ticketType || booking.ticketName === debouncedFilters.ticketType) &&
-    (!debouncedFilters.date || booking.eventDateTime?.startsWith(debouncedFilters.date)) &&
-    (!debouncedFilters.status || booking.status === debouncedFilters.status)
-  );
-
-  const { page, pages, setPage, items } = usePagination(filteredBookings);
-  const handleFilter = (event) => {
-    setFilters({ ...filters, [event.target.name]: event.target.value });
-    setPage(1);
-  };
-
   const handleCancel = () => runner(async () => {
     try {
       await cancelBooking(cancelling);
     } catch (error) {
-      setFailed(typeof error.response?.data === "string" ? error.response.data : "Failed to cancel booking!");
+      fail("Failed to cancel booking!", error);
     } finally {
       setCancelling(null);
     }
@@ -70,11 +47,11 @@ export default function Bookings() {
             <Reveal variant="type">My Bookings</Reveal>
           </h2>
           <Reveal variant="slide" className="ml-auto">
-            <FilterRow fields={bookingFilters.filter(({ type }) => type === "search")} filters={filters} options={options} onChange={handleFilter} />
+            <FilterRow fields={bookingFilters.filter(({ type }) => type === "search")} filters={filters} options={bookingOptions} onChange={handleFilter} />
           </Reveal>
           <div className="bg-zinc-900 order-1 2xl:order-2 h-1 w-full" />
           <Reveal variant="slide" className="order-2 2xl:order-1 mt-3 2xl:mt-0">
-            <FilterRow fields={bookingFilters.filter(({ type }) => type !== "search")} filters={filters} options={options} onChange={handleFilter} />
+            <FilterRow fields={bookingFilters.filter(({ type }) => type !== "search")} filters={filters} options={bookingOptions} onChange={handleFilter} />
           </Reveal>
         </div>
         <div className="mt-4 flex flex-1 flex-col space-y-4">
@@ -85,11 +62,11 @@ export default function Bookings() {
             <p className={messageStyle}>Loading bookings...</p>
           ) : bookingsError ? (
             <p className={messageStyle}>{bookingsError}</p>
-          ) : filteredBookings.length ? (
+          ) : items.length ? (
             items.map((booking) => (
               <Reveal key={booking.bookingId} className="w-full">
                 <BookingCard booking={booking}>
-                  {booking.status === "PAID" && isUpcoming(booking.eventDateTime) && (
+                  {booking.status === "PAID" && isUpcoming(booking.eventShowTime ?? booking.eventDateTime) && (
                     <button type="button" onClick={() => setCancelling(booking.bookingId)} className={`${bookingButton} bg-red-500`}>
                       CANCEL BOOKING
                     </button>
@@ -98,7 +75,7 @@ export default function Bookings() {
               </Reveal>
             ))
           ) : (
-            <p className="my-auto py-8 text-center text-gray-400">
+            <p className={emptyStyle}>
               {bookings.length ? "No bookings match your filters..." : "You haven't booked any events yet..."}
             </p>
           )}
@@ -115,7 +92,7 @@ export default function Bookings() {
           onClose={() => setCancelling(null)}
         />
       )}
-      {failed && <ConfirmModal type="error" message={failed} onClose={() => setFailed("")} />}
+      {message && <ConfirmModal {...message} onClose={closeMessage} />}
     </div>
   );
 }

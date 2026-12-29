@@ -1,13 +1,14 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { IconArchive, IconBroadcast, IconCalendarEvent, IconCalendarPlus, IconFileText, IconLock, IconMail, IconMapPin, IconPencil, IconPhone, IconStarFilled, IconTag, IconTicket } from "@tabler/icons-react";
 
-import { useAuth } from "../context/AuthContext";
-import { useEvents } from "../context/EventContext";
+import { useAuth } from "../store/useAuth";
 
 import { messageStyle, tagStyle } from "../utils/styles";
 import { toDate } from "../utils/dates";
 import { statusBadges } from "../data/statcheck";
-import usePagination from "../utils/usePagination";
+
+import usePagination from "../hooks/usePagination";
+import useProfileDetails from "../hooks/useProfileDetails";
 
 import Reveal from "../components/ui/Reveal";
 import StatCard from "../components/ui/StatCard";
@@ -20,42 +21,16 @@ import Placeholder from "../assets/images/EVENTRIX-Placeholder.jpeg";
 const badgeStyle = "flex w-fit items-center gap-2 rounded-full px-3 py-1 text-sm";
 
 export default function Profile() {
-  const { user, profile, getStats } = useAuth();
-  const { getFavorites } = useEvents();
-
-  const [mode, setMode] = useState(user.role === "ADMIN" ? "details" : "display");
-  const [stats, setStats] = useState(null);
-  const [favorites, setFavorites] = useState([]);
-  const [error, setError] = useState("");
-
+  const { user, profile, profileError } = useAuth();
+  const { stats, favorites, error } = useProfileDetails(user.role);
   const { page, pages, setPage, items: [event] } = usePagination(favorites, 1);
-
-  useEffect(() => {
-    if (user.role !== "USER") return;
-
-    let active = true;
-
-    Promise.all([getStats(), getFavorites()])
-      .then(([statsData, favoritesData]) => {
-        if (active) {
-          setStats(statsData);
-          setFavorites(favoritesData);
-        }
-      })
-      .catch(() => {
-        if (active) setError("Sorry, we couldn't load your profile... Try refreshing the page!");
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [user.role, getStats, getFavorites]);
+  const [mode, setMode] = useState(user.role === "ADMIN" ? "details" : "display");
 
   return (
     <div className="flex flex-1 flex-col">
       {profile && <title>{`${profile.name} | EVENTRIX`}</title>}
-      {error ? (
-        <p className={messageStyle}>{error}</p>
+      {profileError || error ? (
+        <p className={messageStyle}>{profileError || error}</p>
       ) : !profile || (user.role === "USER" && !stats) ? (
         <p className={messageStyle}>Loading profile...</p>
       ) : mode === "display" ? (

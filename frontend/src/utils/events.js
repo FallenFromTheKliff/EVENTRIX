@@ -5,47 +5,51 @@ import { doorsOpenAt } from "./dates";
 export const toSlug = (title) => title.toLowerCase().trim().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
 export const filled = (value) => String(value ?? "").trim() !== "";
 
-const emptyTicket = (name, ticket = {}) => ({
+const ticketValues = (name, ticket) => ({
   name,
-  price: String(ticket.price ?? defaultTicketPrice),
-  availableQuantity: String(ticket.availableQuantity ?? defaultTicketQuantity),
-  description: ticket.description ?? "",
-  ticketId: ticket.id,
-  enabled: Boolean(ticket.id)
+  price: String(ticket?.price ?? defaultTicketPrice),
+  availableQuantity: String(ticket?.availableQuantity ?? defaultTicketQuantity),
+  enabled: Boolean(ticket)
 });
 
-export const emptyEventValues = () => ({
+export const emptyEventValues = {
   title: "",
   description: "",
   category: categories[0].value,
   dateTime: "",
   location: "",
   showTime: "",
-  ticketTypes: ticketNames.map((name) => emptyTicket(name))
+  ticketTypes: ticketNames.map((name) => ticketValues(name))
+};
+export const eventFormValues = ({ title, description, category, dateTime, location, showTime, status, ticketTypes }) => ({
+  title,
+  description: description ?? "",
+  category: category ?? categories[0].value,
+  dateTime: dateTime.slice(0, 10),
+  location,
+  showTime: (showTime ?? dateTime).slice(11, 16),
+  status,
+  ticketTypes: ticketNames.map((name) => ticketValues(name, findTicket(ticketTypes, name)))
 });
-export const eventFormValues = (event) => ({
-  title: event.title,
-  description: event.description ?? "",
-  category: event.category ?? categories[0].value,
-  dateTime: event.dateTime.slice(0, 10),
-  location: event.location,
-  showTime: (event.showTime ?? event.dateTime).slice(11, 16),
-  status: event.status,
-  ticketTypes: ticketNames.map((name) => emptyTicket(name, findTicket(event.ticketTypes, name)))
+
+export const eventChanges = ({ location, dateTime, showTime, status }, pictures) => ({
+  location,
+  dateTime: `${dateTime}T00:00`,
+  showTime: `${dateTime}T${showTime}`,
+  doorsOpen: doorsOpenAt(dateTime, showTime),
+  status,
+  previewImages: pictures.map(({ id, imageUrl }) => id ? { id } : { imageUrl })
 });
 export const eventPayload = (data, photo, pictures) => {
   const tickets = selectedTickets(data.ticketTypes);
   return {
-    ...data,
-    location: data.location.trim(),
+    ...eventChanges(data, pictures),
+    title: data.title,
+    description: data.description,
+    category: data.category,
     imageUrl: photo,
-    price: tickets.length ? Math.min(...tickets.map(({ price }) => Number(price))) : 0,
-    category: data.category || null,
-    previewImages: pictures.map(({ id, imageUrl }) => id ? { id } : { imageUrl }),
-    dateTime: `${data.dateTime}T00:00`,
-    showTime: `${data.dateTime}T${data.showTime}`,
-    doorsOpen: doorsOpenAt(data.dateTime, data.showTime) || null,
-    ticketTypes: tickets.map(({ ticketId, name, price, availableQuantity, description }) => ({ id: ticketId, name, price, availableQuantity, description })),
+    price: Math.min(...tickets.map(({ price }) => Number(price))),
+    ticketTypes: tickets.map(({ name, price, availableQuantity }) => ({ name, price, availableQuantity })),
     totalTickets: ticketCount(tickets)
   };
 };

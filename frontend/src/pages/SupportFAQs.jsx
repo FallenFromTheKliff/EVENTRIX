@@ -1,6 +1,6 @@
-import Reveal from "../components/ui/Reveal";
-
 import { contacts, faqs } from "../data/support";
+
+import Reveal from "../components/ui/Reveal";
 
 export default function SupportFAQs() {
   return (

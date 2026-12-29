@@ -1,25 +1,25 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { createBrowserRouter, createRoutesFromElements, Outlet, Route, useLocation } from "react-router";
 import { RouterProvider } from "react-router/dom";
 
 import AppLayout from "./components/layout/AppLayout";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 
-import Landing from "./pages/Landing";
-import Auth from "./pages/Auth";
-import Profile from "./pages/Profile";
-import Settings from "./pages/Settings";
-import Home from "./pages/Home";
-import SupportFAQs from "./pages/SupportFAQs";
-import Dashboard from "./pages/admin/Dashboard";
-import Reviews from "./pages/Reviews";
-import Reception from "./pages/admin/Reception";
-import Events from "./pages/Events";
-import EventView from "./pages/EventView";
-import EventEditor from "./pages/admin/EventEditor";
-import Bookings from "./pages/Bookings";
-import Transactions from "./pages/admin/Transactions";
-import Cart from "./pages/Cart";
+const Landing = lazy(() => import("./pages/Landing"));
+const Auth = lazy(() => import("./pages/Auth"));
+const Profile = lazy(() => import("./pages/Profile"));
+const Settings = lazy(() => import("./pages/Settings"));
+const Home = lazy(() => import("./pages/Home"));
+const SupportFAQs = lazy(() => import("./pages/SupportFAQs"));
+const Dashboard = lazy(() => import("./pages/admin/Dashboard"));
+const Reviews = lazy(() => import("./pages/Reviews"));
+const Reception = lazy(() => import("./pages/admin/Reception"));
+const Events = lazy(() => import("./pages/Events"));
+const EventView = lazy(() => import("./pages/EventView"));
+const EventEditor = lazy(() => import("./pages/admin/EventEditor"));
+const Bookings = lazy(() => import("./pages/Bookings"));
+const Transactions = lazy(() => import("./pages/admin/Transactions"));
+const Cart = lazy(() => import("./pages/Cart"));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -28,7 +28,11 @@ function ScrollToTop() {
     window.scrollTo(0, 0);
   }, [pathname]);
 
-  return <Outlet />;
+  return (
+    <Suspense>
+      <Outlet />
+    </Suspense>
+  );
 }
 
 const router = createBrowserRouter(createRoutesFromElements(
@@ -60,8 +64,6 @@ const router = createBrowserRouter(createRoutesFromElements(
   </Route>
 ));
 
-function App() {
-  return <RouterProvider router={router} />
+export default function App() {
+  return <RouterProvider router={router} />;
 }
-
-export default App;

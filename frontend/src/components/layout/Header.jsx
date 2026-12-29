@@ -1,67 +1,46 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link, useLocation } from "react-router";
 import { IconBellFilled, IconChevronDown, IconChevronUp, IconHeartFilled, IconLogout, IconMenu2, IconShoppingCartFilled } from "@tabler/icons-react";
 
-import { useAuth } from "../../context/AuthContext";
-import { useEvents } from "../../context/EventContext";
-import { useCart } from "../../context/CartContext";
+import { useAuth } from "../../store/useAuth";
+import { useEvents } from "../../store/useEvents";
+import { useCart } from "../../store/useCart";
 
 import { sectionsss, menusss } from "../../data/navbox";
-import EVENTRIX from "../../assets/images/EVENTRIX-Title.png";
-import EVENTRIXNeon from "../../assets/images/EVENTRIX-Title-Neon.png";
-import Placeholder from "../../assets/images/EVENTRIX-Placeholder.jpeg"
 
-import useLoadingText from "../ui/useLoadingText";
+import useActiveSection from "../../hooks/useActiveSection";
+import useDesktop from "../../hooks/useDesktop";
+import useLoadingText from "../../hooks/useLoadingText";
+
 import ConfirmModal from "../ui/ConfirmModal";
 import Sidebar from "./Sidebar";
+
+import EVENTRIX from "../../assets/images/EVENTRIX-Title.webp";
+import EVENTRIXNeon from "../../assets/images/EVENTRIX-Title-Neon.webp";
+import Placeholder from "../../assets/images/EVENTRIX-Placeholder.jpeg";
 
 const colors = { public: "bg-slate-950", USER: "bg-zinc-800", ADMIN: "bg-cyan-500" };
 
 export default function Header({ role = "public" }) {
-  const { profile, logout } = useAuth();
-  const { favoritesOnly, toggleFavoritesOnly } = useEvents();
-  const { cartItems } = useCart();
+  const photo = useAuth(({ profile }) => profile?.profileImageUrl);
+  const logout = useAuth((state) => state.logout);
+  const favoritesOnly = useEvents((state) => state.favoritesOnly);
+  const toggleFavoritesOnly = useEvents((state) => state.toggleFavoritesOnly);
+  const cartCount = useCart(({ cartItems }) => cartItems.length);
   const { loading, runner, texter } = useLoadingText();
   const { pathname } = useLocation();
 
   const [sideStep, setSideStep] = useState(false);
-  const [activeSection, setActiveSection] = useState("home");
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
-
-  useEffect(() => {
-    if (role !== "public") return;
-    const sections = sectionsss.map(({ id }) => document.getElementById(id)).filter(Boolean);
-    const observer = new IntersectionObserver(() => {
-      const trackingPosition = window.scrollY + 80;
-      let currentSection = "home";
-      sections.forEach((section) => {
-        if (section.getBoundingClientRect().top + window.scrollY <= trackingPosition) currentSection = section.id;
-      });
-      setActiveSection(currentSection);
-      window.history.replaceState(null, "", `#${currentSection}`);
-    }, { rootMargin: `-80px 0px -${window.innerHeight - 81}px 0px`, threshold: 0 });
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
-  }, [role]);
-
-  useEffect(() => {
-    const query = window.matchMedia("(min-width: 64rem)");
-    const handleDesktop = (e) => {
-      if (e.matches) setSideStep(false);
-    };
-    query.addEventListener("change", handleDesktop);
-    return () => query.removeEventListener("change", handleDesktop);
-  }, []);
+  const [activeSection, trackSection] = useActiveSection(role === "public");
+  useDesktop(() => setSideStep(false));
 
   const handleSection = (id) => {
-    setActiveSection(id);
-    window.history.replaceState(null, "", `#${id}`);
+    trackSection(id);
     setSideStep(false);
   };
   const handleLogout = () => runner(logout);
-
-  if (role === "public" && pathname !== "/") return null;
 
   return (
     <>
@@ -96,11 +75,7 @@ export default function Header({ role = "public" }) {
                 <button className="lg:hidden cursor-pointer" onClick={() => setSideStep(true)}>
                   <IconMenu2 size={32} />
                 </button>
-                {role === "ADMIN" ? (
-                  <img src={EVENTRIX} alt="EVENTRIX" className="h-8 max-lg:hidden" />
-                ) : (
-                  <img src={EVENTRIXNeon} alt="EVENTRIX" className="h-8 max-lg:hidden" />
-                )}
+                <img src={role === "ADMIN" ? EVENTRIX : EVENTRIXNeon} alt="EVENTRIX" className="h-8 max-lg:hidden" />
               </div>
               <div className="flex items-center gap-6 pr-6 lg:pr-10">
                 {role === "USER" && (
@@ -112,9 +87,9 @@ export default function Header({ role = "public" }) {
                     )}
                     <Link to="/cart" className={`relative transition duration-200 hover:brightness-50 ${pathname === "/cart" ? "text-cyan-500" : ""}`}>
                       <IconShoppingCartFilled size={32} />
-                      {cartItems.length > 0 && (
+                      {cartCount > 0 && (
                         <span className={`absolute -top-2 -right-3 flex items-center justify-center ${pathname === "/cart" ? "bg-red-500" : "bg-cyan-500"} text-xs font-bold text-white h-5 min-w-5 rounded-full px-1 ring-2 ring-zinc-800`}>
-                          {cartItems.length}
+                          {cartCount}
                         </span>
                       )}
                     </Link>
@@ -126,7 +101,7 @@ export default function Header({ role = "public" }) {
                 {menuOpen && <button onClick={() => setMenuOpen(false)} className="fixed inset-0 z-10 cursor-default" />}
                 <div className="relative z-20">
                   <button onClick={() => setMenuOpen(!menuOpen)} className="flex items-center gap-2 cursor-pointer transition duration-200 hover:brightness-50">
-                    <img src={profile?.profileImageUrl || Placeholder} alt="Gojo" className="size-14 rounded-full object-cover" />
+                    <img src={photo || Placeholder} alt="Gojo" className="size-14 rounded-full object-cover" />
                     {menuOpen ? <IconChevronUp size={24} /> : <IconChevronDown size={24} />}
                   </button>
                   {menuOpen && (
@@ -155,7 +130,14 @@ export default function Header({ role = "public" }) {
             </>
           )}
         </div>
-        <Sidebar mobile role={role} isOpen={sideStep} onClose={() => setSideStep(false)} activeSection={activeSection} onSectionClick={handleSection} />
+        <Sidebar
+          mobile
+          role={role}
+          isOpen={sideStep}
+          onClose={() => setSideStep(false)}
+          activeSection={activeSection}
+          onSectionClick={handleSection}
+        />
       </nav>
       {confirming && (
         <ConfirmModal

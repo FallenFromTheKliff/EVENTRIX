@@ -1,10 +1,9 @@
 import { IconCalendar, IconCategory, IconSearch, IconArchive, IconTicket } from "@tabler/icons-react";
 import { bookingStatuses, eventStatuses } from "../data/statcheck";
-import { months as monthNames } from "../data/details";
+import { categories, months as monthNames, ticketTypes } from "../data/details";
 
 export const emptyFilters = { name: "", category: "", ticketType: "", date: "", status: "" };
 export const emptyEventFilters = { name: "", category: "", date: "", status: "ACTIVE" };
-export const emptyCartFilters = { name: "", category: "", ticketType: "", date: "" };
 
 export const eventFilters = [
   { name: "name", type: "search", placeholder: "Search by event name...", icon: IconSearch },
@@ -16,8 +15,6 @@ export const adminEventFilters = [
   ...eventFilters,
   { name: "status", type: "select", icon: IconArchive }
 ];
-
-export const statuses = eventStatuses;
 
 export const cartFilters = [
   { name: "name", type: "search", placeholder: "Search cart...", icon: IconSearch },
@@ -31,8 +28,6 @@ export const bookingFilters = [
   { name: "status", type: "select", all: "All Statuses", icon: IconArchive }
 ];
 
-export const bookingStatusOptions = ["PAID", "PROCESSING", "CANCELLED", "COMPLETED"].map((value) => ({ value, label: bookingStatuses[value].label }));
-
 const now = new Date();
 
 export const months = Array.from({ length: 6 }, (_, i) => {
@@ -45,3 +40,11 @@ export const months = Array.from({ length: 6 }, (_, i) => {
     endDate: `${prefix}-${new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate()}T23:59:59`
   };
 });
+
+export const eventOptions = { category: categories, date: months, status: eventStatuses };
+export const bookingOptions = {
+  category: categories,
+  ticketType: ticketTypes,
+  date: months,
+  status: ["PAID", "PROCESSING", "CANCELLED", "COMPLETED", "REFUNDED"].map((value) => ({ value, label: bookingStatuses[value].label }))
+};

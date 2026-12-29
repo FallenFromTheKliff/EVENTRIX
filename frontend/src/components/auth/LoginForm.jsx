@@ -3,26 +3,30 @@ import { Link, useNavigate } from "react-router";
 import { useForm } from "react-hook-form";
 import { IconBrandApple, IconBrandFacebook, IconBrandGoogle, IconEye, IconEyeOff } from "@tabler/icons-react";
 
-import { useAuth } from "../../context/AuthContext";
-import useLoadingText from "../ui/useLoadingText";
-import ConfirmModal from "../ui/ConfirmModal";
+import { useAuth } from "../../store/useAuth";
 
+import { emailPattern } from "../../data/details";
 import { inputStyle } from "../../utils/styles";
+
+import useLoadingText from "../../hooks/useLoadingText";
+import useMessage from "../../hooks/useMessage";
+
+import ConfirmModal from "../ui/ConfirmModal";
 
 export default function LoginForm() {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const login = useAuth((state) => state.login);
   const { loading, runner, texter } = useLoadingText();
+  const { message, fail, closeMessage } = useMessage();
   const { register, handleSubmit, formState: { errors } } = useForm();
   const [showPassword, setShowPassword] = useState(false);
-  const [successMessage, setSuccessMessage] = useState(null);
 
   const onSubmission = (data) => runner(async () => {
     try {
       const { role } = await login(data);
       navigate(role === "ADMIN" ? "/dashboard" : "/home");
     } catch (error) {
-      setSuccessMessage({ type: "error", message: typeof error.response?.data === "string" ? error.response.data : "Unable to sign in!" });
+      fail("Unable to sign in!", error);
     }
   });
 
@@ -39,10 +43,7 @@ export default function LoginForm() {
             className={`${inputStyle} mt-1`}
             {...register("email", {
               required: "Email is required!",
-              pattern: {
-                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                message: "Enter a valid email address!"
-              }
+              pattern: { value: emailPattern, message: "Enter a valid email address!" }
             })}
           />
           <p className="text-red-500 text-sm h-5 mt-1">{errors.email?.message}</p>
@@ -102,7 +103,7 @@ export default function LoginForm() {
           Register here.
         </Link>
       </p>
-      {successMessage && <ConfirmModal type={successMessage.type} message={successMessage.message} onClose={() => setSuccessMessage(null)} />}
+      {message && <ConfirmModal {...message} onClose={closeMessage} />}
     </div>
   )
 }

@@ -1,5 +1,6 @@
-import EVENTRIX from "../../assets/images/EVENTRIX-Title.png";
 import { IconBrandFacebook, IconBrandInstagram, IconBrandX, IconMail, IconMapPin, IconPhone } from "@tabler/icons-react";
+
+import EVENTRIX from "../../assets/images/EVENTRIX-Title.webp";
 
 const colors = { public: "bg-slate-900", USER: "bg-zinc-800", ADMIN: "bg-zinc-900" };
 

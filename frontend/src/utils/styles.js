@@ -11,5 +11,6 @@ export const pillStyle = "w-full bg-white/5 rounded-md p-3 text-gray-300 cursor-
 export const iconStyle = "absolute left-3 top-1/2 -translate-y-1/2 text-cyan-400";
 export const tagStyle = "flex w-fit items-center gap-2 rounded-full bg-cyan-500/20 px-3 py-1 text-sm text-cyan-400";
 export const messageStyle = "my-auto py-8 text-center text-lg text-white";
+export const emptyStyle = "my-auto py-8 text-center text-gray-400";
 export const bookingColumns = "grid-cols-[minmax(0,2fr)_minmax(5rem,1fr)_minmax(7rem,1fr)_minmax(8rem,1.5fr)_7rem]";
 export const adminColumns = "grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1.2fr)_6rem] 2xl:grid-cols-[repeat(5,minmax(0,1fr))_6rem]";

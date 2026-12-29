@@ -1,17 +1,19 @@
 import { useState, useEffect } from "react";
-import { useBlocker } from "react-router";
 import { useForm, useWatch } from "react-hook-form";
 import { IconArrowLeft, IconCake, IconCalendarPlus, IconFileText, IconLock, IconMail, IconMapPin, IconPhone, IconTrash, IconUser } from "@tabler/icons-react";
 
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../store/useAuth";
 
-import { genders, cities, profileSegments } from "../../data/details";
+import { genders, cities, phonePattern, profileSegments } from "../../data/details";
 import { buttonStyle, segmentStyle, removeStyle } from "../../utils/styles";
 import { today, toDate } from "../../utils/dates";
 
+import useLoadingText from "../../hooks/useLoadingText";
+import useMessage from "../../hooks/useMessage";
+import useUnsaved from "../../hooks/useUnsaved";
+
 import Reveal from "../ui/Reveal";
 import EventField from "../events/EventField";
-import useLoadingText from "../ui/useLoadingText";
 import ConfirmModal from "../ui/ConfirmModal";
 
 import Placeholder from "../../assets/images/EVENTRIX-Placeholder.jpeg";
@@ -21,15 +23,15 @@ const lines = { USER: "border-zinc-900", ADMIN: "border-zinc-800" };
 const genderStyle = "flex flex-1 items-center justify-center rounded-md py-3 transition duration-200 enabled:cursor-pointer enabled:hover:brightness-50";
 
 const toFormValues = (profile) => ({
-  name: profile?.name ?? "",
-  phoneNumber: profile?.phoneNumber ?? "",
-  profileImageUrl: profile?.profileImageUrl ?? "",
-  bannerImageUrl: profile?.bannerImageUrl ?? "",
-  gender: profile?.gender ?? "",
-  city: profile?.city ?? "",
-  birthday: profile?.birthday ?? "",
-  about: profile?.about ?? "",
-  privateProfile: profile?.privateProfile ?? false,
+  name: profile.name,
+  phoneNumber: profile.phoneNumber ?? "",
+  profileImageUrl: profile.profileImageUrl ?? "",
+  bannerImageUrl: profile.bannerImageUrl ?? "",
+  gender: profile.gender ?? "",
+  city: profile.city ?? "",
+  birthday: profile.birthday ?? "",
+  about: profile.about ?? "",
+  privateProfile: profile.privateProfile,
   currentPassword: "",
   newPassword: "",
   confirmPassword: ""
@@ -40,41 +42,32 @@ export default function ProfileEditor({ onExit }) {
   const { loading, runner, texter } = useLoadingText();
   const photoUpload = useLoadingText(2000);
   const bannerUpload = useLoadingText(2000);
+  const { message, succeed, fail, closeMessage } = useMessage();
   const { register, handleSubmit, control, reset, setValue, formState: { isDirty, errors } } = useForm({
     defaultValues: toFormValues(profile)
   });
   const values = useWatch({ control });
 
   const [segment, setSegment] = useState(profileSegments[0]);
-  const [message, setMessage] = useState(null);
   const [confirming, setConfirming] = useState(false);
   const [discarding, setDiscarding] = useState(false);
 
   const unsaved = isDirty && message?.type !== "success";
-  const blocker = useBlocker(unsaved);
+  const blocker = useUnsaved(unsaved);
 
   useEffect(() => {
-    if (profile) reset(toFormValues(profile));
+    reset(toFormValues(profile));
   }, [profile, reset]);
 
-  useEffect(() => {
-    if (!unsaved) return;
-
-    const warn = (e) => e.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [unsaved]);
-
-  const handleError = (text) => setMessage({ type: "error", message: text });
   const handleBack = () => unsaved ? setDiscarding(true) : onExit();
   const handleDiscard = () => {
-    reset(toFormValues(profile));
+    reset();
     setDiscarding(false);
     onExit();
   };
   const handleClose = () => {
-    setMessage(null);
-    if (message.type === "success" && user.role === "USER") onExit();
+    closeMessage();
+    if (message?.type === "success" && user.role === "USER") onExit();
   };
   const handleInvalid = (invalid) => setSegment(invalid.name || invalid.phoneNumber ? "Introduction" : "Security");
 
@@ -86,9 +79,9 @@ export default function ProfileEditor({ onExit }) {
         currentPassword: data.currentPassword || undefined,
         newPassword: data.newPassword || undefined
       });
-      setMessage({ type: "success", message: "Profile updated!" });
+      succeed("Profile updated!");
     } catch (error) {
-      setMessage({ type: "error", message: typeof error.response?.data === "string" ? error.response.data : "Failed to save changes!" });
+      fail("Failed to save changes!", error);
     } finally {
       setConfirming(false);
     }
@@ -161,7 +154,7 @@ export default function ProfileEditor({ onExit }) {
                     error={errors.phoneNumber?.message}
                     {...register("phoneNumber", {
                       required: user.role === "USER" && "Phone number is required!",
-                      pattern: { value: /^[0-9]{11}$/, message: "Phone number must be 11 digits!" },
+                      pattern: { value: phonePattern, message: "Phone number must be 11 digits!" },
                       onChange: (e) => { e.target.value = e.target.value.replace(/\D/g, ""); }
                     })}
                   />
@@ -183,7 +176,7 @@ export default function ProfileEditor({ onExit }) {
                     width={400}
                     height={400}
                     onPick={([picture]) => photoUpload.runner(async () => setValue("profileImageUrl", picture, { shouldDirty: true }))}
-                    onError={handleError}
+                    onError={fail}
                   >
                     {values.profileImageUrl && (
                       <button
@@ -198,35 +191,35 @@ export default function ProfileEditor({ onExit }) {
                     )}
                   </EventField>
                   {user.role === "USER" && (
-                  <EventField
-                    type="photo"
-                    label="Banner Picture:"
-                    text={bannerUpload.texter("UPLOAD BANNER", "UPLOADING...")}
-                    loading={bannerUpload.loading}
-                    hint="Recommended: 1200 × 200 px (6:1), other sizes are cropped to fit."
-                    width={1200}
-                    height={200}
-                    onPick={([picture]) => bannerUpload.runner(async () => setValue("bannerImageUrl", picture, { shouldDirty: true }))}
-                    onError={handleError}
-                  >
-                    <div className="mt-2 ml-32 space-y-2">
-                      <div className="bg-linear-to-r from-cyan-500 to-blue-950 h-24 overflow-hidden rounded-md">
-                        {values.bannerImageUrl && <img src={values.bannerImageUrl} alt="Banner Picture" className="size-full object-contain" />}
+                    <EventField
+                      type="photo"
+                      label="Banner Picture:"
+                      text={bannerUpload.texter("UPLOAD BANNER", "UPLOADING...")}
+                      loading={bannerUpload.loading}
+                      hint="Recommended: 1200 × 200 px (6:1), other sizes are cropped to fit."
+                      width={1200}
+                      height={200}
+                      onPick={([picture]) => bannerUpload.runner(async () => setValue("bannerImageUrl", picture, { shouldDirty: true }))}
+                      onError={fail}
+                    >
+                      <div className="mt-2 ml-32 space-y-2">
+                        <div className="bg-linear-to-r from-cyan-500 to-blue-950 h-24 overflow-hidden rounded-md">
+                          {values.bannerImageUrl && <img src={values.bannerImageUrl} alt="Banner Picture" className="size-full object-contain" />}
+                        </div>
+                        {values.bannerImageUrl && (
+                          <button
+                            type="button"
+                            onClick={() => setValue("bannerImageUrl", "", { shouldDirty: true })}
+                            disabled={bannerUpload.loading}
+                            className={removeStyle}
+                          >
+                            <IconTrash size={18} />
+                            REMOVE BANNER
+                          </button>
+                        )}
                       </div>
-                      {values.bannerImageUrl && (
-                        <button
-                          type="button"
-                          onClick={() => setValue("bannerImageUrl", "", { shouldDirty: true })}
-                          disabled={bannerUpload.loading}
-                          className={removeStyle}
-                        >
-                          <IconTrash size={18} />
-                          REMOVE BANNER
-                        </button>
-                      )}
-                    </div>
-                  </EventField>
-                )}
+                    </EventField>
+                  )}
                 </div>
                 {user.role === "USER" && (
                   <div className={segment === "Additional Details" ? "space-y-4" : "hidden"}>
@@ -325,7 +318,7 @@ export default function ProfileEditor({ onExit }) {
           </form>
         </Reveal>
       </Reveal>
-      {message && <ConfirmModal type={message.type} message={message.message} onClose={handleClose} />}
+      {message && <ConfirmModal {...message} onClose={handleClose} />}
       {confirming && (
         <ConfirmModal
           message="Save changes?"

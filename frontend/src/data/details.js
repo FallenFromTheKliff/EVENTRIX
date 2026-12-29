@@ -63,5 +63,10 @@ export const ticketTypes = ticketNames.map((name) => ({ value: name, label: name
 export const defaultTicketPrice = 200;
 export const defaultTicketQuantity = 1;
 
+export const lockDays = 3;
+
+export const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const phonePattern = /^[0-9]{11}$/;
+
 export const steps = ["Introduction", "Venue", "Tickets", "Display"];
 export const profileSegments = ["Introduction", "Aesthetics", "Additional Details", "Security"];

@@ -1,12 +1,12 @@
 import { useLocation } from "react-router";
-import EVENTRIX from "../assets/images/EVENTRIX-Title.png";
 
 import LoginForm from "../components/auth/LoginForm";
 import RegisterForm from "../components/auth/RegisterForm";
 
+import EVENTRIX from "../assets/images/EVENTRIX-Title.webp";
+
 export default function Auth() {
-  const { state } = useLocation();
-  const isLogin = state?.mode !== "register";
+  const isLogin = useLocation().state?.mode !== "register";
 
   return (
     <main className="flex h-dvh items-center justify-center overflow-hidden bg-landing bg-cover bg-center px-6">

@@ -1,20 +1,22 @@
-import { useState, useEffect } from "react";
-
+import { useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { IconArrowLeft, IconCalendarEvent, IconClock, IconCurrencyPeso, IconFileText, IconMapPin, IconTag } from "@tabler/icons-react";
 
-import { useEvents } from "../context/EventContext";
-import { useCart } from "../context/CartContext";
+import { useCart } from "../store/useCart";
 
 import { backLabels } from "../data/navbox";
 import { defaultTicketQuantity } from "../data/details";
 import { paymentMethods } from "../data/payment";
-import { emptySelection, eventTickets, selectedTickets, totalPrice, validSeats, isSoldOut } from "../utils/tickets";
+import { totalPrice, validSeats, isSoldOut } from "../utils/tickets";
 import { toDate, toTime } from "../utils/dates";
 import { segmentStyle, buttonStyle, tagStyle } from "../utils/styles";
 
+import useEventDetails from "../hooks/useEventDetails";
+import useLoadingText from "../hooks/useLoadingText";
+import useMessage from "../hooks/useMessage";
+import useSeats from "../hooks/useSeats";
+
 import Reveal from "../components/ui/Reveal";
-import useLoadingText from "../components/ui/useLoadingText";
 import ConfirmModal from "../components/ui/ConfirmModal";
 import PictureSlider from "../components/events/PictureSlider";
 import EventField from "../components/events/EventField";
@@ -27,59 +29,30 @@ export default function EventView() {
   const { slug } = useParams();
   const { state } = useLocation();
   const navigate = useNavigate();
-  const { getEvent, getEventById } = useEvents();
+  const event = useEventDetails(slug);
   const { cartItems, addToCart, checkout } = useCart();
+  const { tickets, chosen, updateTicket } = useSeats(event?.ticketTypes, state?.cartItemIds ? cartItems.filter(({ id }) => state.cartItemIds.includes(id)) : cartItems);
   const { loading, runner, texter } = useLoadingText();
-
-  const [fetched, setFetched] = useState(null);
-
-  useEffect(() => {
-    if (!state?.eventId) return;
-
-    let active = true;
-
-    getEventById(state.eventId)
-      .then((data) => {
-        if (active) setFetched(data);
-      })
-      .catch(() => {});
-
-    return () => {
-      active = false;
-    };
-  }, [state?.eventId, getEventById]);
-
-  const event = fetched ?? getEvent(slug) ?? state?.event;
+  const { message, succeed, fail, closeMessage } = useMessage();
   const segments = state?.payment ? ["Payment"] : event?.status === "ACTIVE" && !state?.from && !isSoldOut(event) ? ["Details", "Seats"] : ["Details"];
 
   const [slide, setSlide] = useState(0);
   const [segment, setSegment] = useState(segments[0]);
-  const [selection, setSelection] = useState(emptySelection);
   const [method, setMethod] = useState(paymentMethods[0]);
   const [account, setAccount] = useState("");
-  const [message, setMessage] = useState(null);
   const [confirming, setConfirming] = useState(false);
   const [paying, setPaying] = useState(false);
 
   if (!event) return null;
 
-  const payingItems = state?.cartItemIds ? cartItems.filter(({ id }) => state.cartItemIds.includes(id)) : cartItems;
-  const tickets = eventTickets(event.ticketTypes, selection, payingItems);
-  const chosen = selectedTickets(tickets);
   const cartTotal = totalPrice(tickets, "carted");
-
-  const updateTicket = (name, change) => setSelection({ ...selection, [name]: { ...selection[name], ...change } });
-
-  const ticketFields = (getText) => tickets.map((ticket) => (
-    <EventField key={ticket.name} type="ticket" name={`${ticket.name}Info`} label={ticket.name} value={getText(ticket)} />
-  ));
 
   const handleAdd = () => runner(async () => {
     try {
       await addToCart(chosen.map(({ id, quantity }) => ({ ticketTypeId: id, quantity: Number(quantity) })));
-      setMessage({ type: "success", message: "Added to cart!" });
-    } catch {
-      setMessage({ type: "error", message: "Failed to add to cart!" });
+      succeed("Added to cart!");
+    } catch (error) {
+      fail("Failed to add to cart!", error);
     } finally {
       setConfirming(false);
     }
@@ -88,16 +61,16 @@ export default function EventView() {
   const handlePay = () => runner(async () => {
     try {
       await checkout({ paymentMethod: method.label, referenceNumber: account, cartItemIds: state.cartItemIds });
-      setMessage({ type: "success", message: "Payment successful!" });
+      succeed("Payment successful!");
     } catch (error) {
-      setMessage({ type: "error", message: typeof error.response?.data === "string" ? error.response.data : "Payment failed!" });
+      fail("Payment failed!", error);
     } finally {
       setPaying(false);
     }
   });
 
   const handleClose = () => {
-    setMessage(null);
+    closeMessage();
     if (message?.type === "success") navigate(state?.payment ? "/bookings" : "/events");
   };
 
@@ -115,7 +88,12 @@ export default function EventView() {
       </div>
       <Reveal variant="lazy" className="flex flex-col lg:flex-row bg-zinc-800 min-h-180 overflow-hidden rounded-xl mt-8">
         <div className="relative min-h-112 overflow-hidden lg:w-1/2">
-          <PictureSlider images={event.previewImages?.length ? event.previewImages.map(({ imageUrl }) => imageUrl) : [Placeholder]} index={slide} alt={event.title} onChange={setSlide} />
+          <PictureSlider
+            images={event.previewImages.length ? event.previewImages.map(({ imageUrl }) => imageUrl) : [Placeholder]}
+            index={slide}
+            alt={event.title}
+            onChange={setSlide}
+          />
         </div>
         <Reveal variant="right" className="relative flex flex-1 flex-col p-8">
           <div className="flex gap-6 border-b-4 border-zinc-900">
@@ -199,7 +177,9 @@ export default function EventView() {
                   onChange={(e) => setAccount(e.target.value)}
                 />
                 <div className="border-t border-zinc-700" />
-                {ticketFields(({ carted }) => carted)}
+                {tickets.map(({ name, carted }) => (
+                  <EventField key={name} type="ticket" name={`${name}Info`} label={name} value={carted} />
+                ))}
                 <EventField type="number" name="cartTotal" label="Total Price:" icon={IconCurrencyPeso} value={cartTotal} readOnly />
               </div>
             </div>
@@ -248,7 +228,7 @@ export default function EventView() {
           onClose={() => setPaying(false)}
         />
       )}
-      {message && <ConfirmModal type={message.type} message={message.message} onClose={handleClose} />}
+      {message && <ConfirmModal {...message} onClose={handleClose} />}
     </div>
   );
 }

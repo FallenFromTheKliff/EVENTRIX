@@ -1,132 +1,79 @@
 import { useState, useEffect } from "react";
-import { Link, useBlocker, useLocation, useNavigate, useParams } from "react-router";
-import { useForm, useFieldArray, useWatch } from "react-hook-form";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
+import { useForm, useWatch } from "react-hook-form";
 import { IconArrowLeft, IconPhoto, IconTrash, IconCategory, IconCalendar, IconClock, IconMapPin, IconFileText, IconTicket, IconCurrencyPeso, IconArchive } from "@tabler/icons-react";
 
-import { useEvents } from "../../context/EventContext";
+import { useEvents } from "../../store/useEvents";
 
-import { steps, categories, cities, defaultTicketPrice, defaultTicketQuantity } from "../../data/details";
+import { steps, categories, cities, defaultTicketPrice, defaultTicketQuantity, lockDays } from "../../data/details";
 import { backLabels } from "../../data/navbox";
+import { eventStatuses } from "../../data/statcheck";
 import { emptyEventValues, eventFormValues, filled } from "../../utils/events";
-import { selectedTickets as getSelectedTickets, ticketCount as getTicketCount, validTicketSetup } from "../../utils/tickets";
-import { dateInPast, dateTaken, doorsOpenAt, today } from "../../utils/dates";
+import { selectedTickets, ticketCount, validTicketSetup } from "../../utils/tickets";
+import { dateTaken, doorsOpenAt, startsWithin, today } from "../../utils/dates";
 import { buttonStyle, segmentStyle, removeStyle } from "../../utils/styles";
-import { statuses } from "../../utils/filters";
+
+import useEventDetails from "../../hooks/useEventDetails";
+import useEventPictures from "../../hooks/useEventPictures";
+import useLoadingText from "../../hooks/useLoadingText";
+import useMessage from "../../hooks/useMessage";
+import useUnsaved from "../../hooks/useUnsaved";
+import useVenueDates from "../../hooks/useVenueDates";
 
 import Reveal from "../../components/ui/Reveal";
 import PictureSlider from "../../components/events/PictureSlider";
 import EventField from "../../components/events/EventField";
-import useLoadingText from "../../components/ui/useLoadingText";
 import ConfirmModal from "../../components/ui/ConfirmModal";
 
 export default function EventEditor() {
   const { slug: id } = useParams();
   const navigate = useNavigate();
   const { state } = useLocation();
-  const { getEvent, getEventById, createEvent, updateEvent, getVenueDates } = useEvents();
+  const event = useEventDetails(id);
+  const { createEvent, updateEvent } = useEvents();
+  const { photo, pictures, changed, slide, setSlide, setImage, addPictures, removePicture } = useEventPictures(event);
   const { loading, runner, texter } = useLoadingText();
-
-  const [fetched, setFetched] = useState(null);
-
-  useEffect(() => {
-    if (!state?.eventId) return;
-
-    let active = true;
-
-    getEventById(state.eventId)
-      .then((data) => {
-        if (active) setFetched(data);
-      })
-      .catch(() => {});
-
-    return () => {
-      active = false;
-    };
-  }, [state?.eventId, getEventById]);
-
-  const event = fetched ?? getEvent(id);
-  const locked = ["CLOSING", "ARCHIVED"].includes(event?.status) || Boolean(state?.from);
-  const eventId = event?.eventId;
-
+  const { message, succeed, fail, closeMessage } = useMessage();
   const { register, handleSubmit, control, reset, setValue, formState: { isDirty } } = useForm({
-    defaultValues: emptyEventValues()
+    defaultValues: emptyEventValues
   });
-  const { fields } = useFieldArray({ control, name: "ticketTypes" });
   const values = useWatch({ control });
+  const takenDates = useVenueDates(values.location, event?.eventId);
 
   const [step, setStep] = useState(0);
-  const [image, setImage] = useState("");
-  const [editedPictures, setEditedPictures] = useState(null);
-  const [slide, setSlide] = useState(0);
-  const [message, setMessage] = useState(null);
   const [confirming, setConfirming] = useState(false);
-  const [takenDates, setTakenDates] = useState([]);
-  const [lastId, setLastId] = useState(id);
-  const pictures = editedPictures ?? event?.previewImages ?? [];
-  const photo = image || event?.thumbnailUrl;
 
-  if (id !== lastId) {
-    setLastId(id);
-    setStep(0);
-    setImage("");
-    setMessage(null);
-    setEditedPictures(null);
-    setSlide(0);
-  }
-
-  const tickets = getSelectedTickets(values.ticketTypes);
-  const totalTickets = getTicketCount(tickets);
-  const past = !id && dateInPast(values.dateTime, values.showTime);
-  const taken = dateTaken(values.dateTime, values.location ? takenDates : []);
+  const saved = id && event && eventFormValues(event);
+  const locked = Boolean(state?.from) || (event && event.status !== "ACTIVE");
+  const scheduleLocked = Boolean(saved) && startsWithin(saved.dateTime, saved.showTime, lockDays);
+  const moved = !saved || ["dateTime", "showTime", "location"].some((name) => values[name] !== saved[name]);
+  const early = moved && startsWithin(values.dateTime, values.showTime, id ? lockDays : 0);
+  const taken = dateTaken(values.dateTime, takenDates);
+  const tickets = selectedTickets(values.ticketTypes);
   const ready = [
     filled(values.title),
-    filled(values.location) && filled(values.dateTime) && filled(values.showTime) && !past && !taken,
-    validTicketSetup(tickets)
+    filled(values.location) && filled(values.dateTime) && filled(values.showTime) && !early && !taken,
+    id || validTicketSetup(tickets)
   ];
-
-  const unsaved = (isDirty || image !== "" || pictures.some(({ id }) => !id) || pictures.length !== (event?.previewImages?.length ?? 0)) && message?.type !== "success";
-  const blocker = useBlocker(unsaved);
+  const blocker = useUnsaved((isDirty || changed) && message?.type !== "success");
 
   useEffect(() => {
-    if (!unsaved) return;
-
-    const warn = (e) => e.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [unsaved]);
-
-  useEffect(() => {
-    if (!id) reset(emptyEventValues());
-    else if (event) reset(eventFormValues(event));
-  }, [id, event, reset]);
-
-  useEffect(() => {
-    if (values.location) getVenueDates(values.location, eventId).then(setTakenDates).catch(() => setTakenDates([]));
-  }, [values.location, getVenueDates, eventId]);
-
-  const handleError = (text) => setMessage({ type: "error", message: text });
-  const handlePictures = (added) => {
-    setEditedPictures([...pictures, ...added.map((imageUrl) => ({ imageUrl }))]);
-    setSlide(pictures.length);
-  };
-  const handleRemovePicture = () => {
-    setEditedPictures(pictures.filter((_, i) => i !== slide));
-    setSlide(Math.max(0, slide - 1));
-  };
+    if (event) reset(eventFormValues(event));
+  }, [event, reset]);
 
   const onSubmission = (data) => runner(async () => {
     try {
-      await (id ? updateEvent(eventId, data, photo, pictures) : createEvent(data, photo, pictures));
-      setMessage({ type: "success", message: id ? "Event updated!" : "Event added!" });
+      await (id ? updateEvent(event.eventId, data, pictures) : createEvent(data, photo, pictures));
+      succeed(id ? "Event updated!" : "Event added!");
     } catch (error) {
-      setMessage({ type: "error", message: typeof error.response?.data === "string" ? error.response.data : "Failed to save event!" });
+      fail("Failed to save event!", error);
     } finally {
       setConfirming(false);
     }
   });
   const handleClose = () => {
-    setMessage(null);
-    if (message.type === "success") navigate("/events");
+    closeMessage();
+    if (message?.type === "success") navigate("/events");
   };
 
   return (
@@ -161,7 +108,7 @@ export default function EventEditor() {
             </div>
           )}
         </div>
-        <Reveal variant="right" className="relative flex flex-1 flex-col px-8 pt-8 pb-8">
+        <Reveal variant="right" className="relative flex flex-1 flex-col p-8">
           <div className="flex gap-6 border-b-4 border-zinc-800">
             {steps.map((label, i) => (
               <button
@@ -177,7 +124,7 @@ export default function EventEditor() {
           </div>
           <form noValidate onSubmit={(e) => e.preventDefault()} className="mt-6 flex flex-1 flex-col">
             <fieldset disabled={locked} className="flex-1 min-w-0">
-              <div className={step === 0 ? "space-y-4" : "hidden"}>
+              <fieldset disabled={Boolean(id)} className={step === 0 ? "space-y-4" : "hidden"}>
                 <EventField
                   label="Event Title:"
                   icon={IconFileText}
@@ -198,9 +145,10 @@ export default function EventEditor() {
                   label="Description:"
                   icon={IconFileText}
                   placeholder="Enter a short description of the event"
+                  readOnly={Boolean(id)}
                   {...register("description")}
                 />
-              </div>
+              </fieldset>
               <div className={step === 1 ? "space-y-4" : "hidden"}>
                 <EventField
                   type="photo"
@@ -211,38 +159,37 @@ export default function EventEditor() {
                   count={pictures.length}
                   width={800}
                   height={800}
-                  onPick={handlePictures}
-                  onError={handleError}
+                  onPick={addPictures}
+                  onError={fail}
                 >
                   {pictures.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={handleRemovePicture}
-                      className={`${removeStyle} mt-2 ml-32`}
-                    >
+                    <button type="button" onClick={removePicture} className={`${removeStyle} mt-2 ml-32`}>
                       <IconTrash size={18} />
                       REMOVE PHOTO
                     </button>
                   )}
                 </EventField>
-                <EventField
-                  type="select"
-                  label="Location:"
-                  icon={IconMapPin}
-                  all="Select a location"
-                  options={cities}
-                  value={values.location}
-                  onSelect={(value) => setValue("location", value, { shouldDirty: true })}
-                />
-                <EventField
-                  type="date"
-                  label="Date:"
-                  icon={IconCalendar}
-                  min={id ? undefined : today()}
-                  error={past ? "Date cannot be earlier than now!" : taken ? "Location is unavailable on or beside that date!" : ""}
-                  {...register("dateTime")}
-                />
-                <EventField type="time" label="Show Time:" icon={IconClock} {...register("showTime")} />
+                <fieldset disabled={scheduleLocked} className="space-y-4">
+                  <EventField
+                    type="select"
+                    label="Location:"
+                    icon={IconMapPin}
+                    all="Select a location"
+                    options={cities}
+                    value={values.location}
+                    onSelect={(value) => setValue("location", value, { shouldDirty: true })}
+                  />
+                  <EventField
+                    type="date"
+                    label="Date:"
+                    icon={IconCalendar}
+                    hint={scheduleLocked && `The location, date and show time are locked within ${lockDays} days of the event.`}
+                    min={id ? undefined : today()}
+                    error={early ? id ? `The new date must be at least ${lockDays} days away!` : "Date cannot be earlier than now!" : taken ? "Location is unavailable on or beside that date!" : ""}
+                    {...register("dateTime")}
+                  />
+                  <EventField type="time" label="Show Time:" icon={IconClock} {...register("showTime")} />
+                </fieldset>
                 <EventField
                   type="time"
                   name="doorsOpen"
@@ -253,42 +200,41 @@ export default function EventEditor() {
                   readOnly
                 />
               </div>
-              <div className={step === 2 ? "space-y-4" : "hidden"}>
+              <fieldset disabled={Boolean(id)} className={step === 2 ? "space-y-4" : "hidden"}>
                 <div className="space-y-4">
-                  {fields.map((field, index) => {
-                    const enabled = values.ticketTypes[index].enabled;
-                    return (
-                      <div key={field.id} className="space-y-3">
+                  {values.ticketTypes.map(({ name, enabled }, index) => (
+                    <div key={name} className="space-y-3">
+                      <EventField
+                        type="toggle"
+                        label={name}
+                        enabled={enabled}
+                        onToggle={() => setValue(`ticketTypes.${index}.enabled`, !enabled, { shouldDirty: true })}
+                      />
+                      <div className="space-y-3">
                         <EventField
-                          type="toggle"
-                          label={field.name}
-                          enabled={enabled}
-                          onToggle={() => setValue(`ticketTypes.${index}.enabled`, !enabled, { shouldDirty: true })}
+                          type="number"
+                          label="Price:"
+                          icon={IconCurrencyPeso}
+                          placeholder={`Must be at least ${defaultTicketPrice}`}
+                          min={defaultTicketPrice}
+                          step="1"
+                          readOnly={Boolean(id)}
+                          disabled={!enabled}
+                          {...register(`ticketTypes.${index}.price`)}
                         />
-                        <div className="space-y-3">
-                          <EventField
-                            type="number"
-                            label="Price:"
-                            icon={IconCurrencyPeso}
-                            placeholder={`Must be at least ${defaultTicketPrice}`}
-                            min={defaultTicketPrice}
-                            step="1"
-                            disabled={!enabled}
-                            {...register(`ticketTypes.${index}.price`)}
-                          />
-                          <EventField
-                            type="number"
-                            label="Ticket Quantity:"
-                            placeholder={`Must be at least ${defaultTicketQuantity}`}
-                            min={defaultTicketQuantity}
-                            step="1"
-                            disabled={!enabled}
-                            {...register(`ticketTypes.${index}.availableQuantity`)}
-                          />
-                        </div>
+                        <EventField
+                          type="number"
+                          label="Ticket Quantity:"
+                          placeholder={`Must be at least ${defaultTicketQuantity}`}
+                          min={defaultTicketQuantity}
+                          step="1"
+                          readOnly={Boolean(id)}
+                          disabled={!enabled}
+                          {...register(`ticketTypes.${index}.availableQuantity`)}
+                        />
                       </div>
-                    );
-                  })}
+                    </div>
+                  ))}
                 </div>
                 <div className="border-t border-zinc-700" />
                 <EventField
@@ -296,10 +242,10 @@ export default function EventEditor() {
                   name="totalTickets"
                   label="No. Tickets:"
                   icon={IconTicket}
-                  value={totalTickets}
+                  value={ticketCount(tickets)}
                   readOnly
                 />
-              </div>
+              </fieldset>
               <div className={step === 3 ? "space-y-4" : "hidden"}>
                 <EventField
                   type="photo"
@@ -309,7 +255,7 @@ export default function EventEditor() {
                   width={720}
                   height={576}
                   onPick={([picture]) => setImage(picture)}
-                  onError={handleError}
+                  onError={fail}
                 >
                   {photo && <img src={photo} alt="Display Picture" className="aspect-5/4 h-40 mt-2 ml-32 object-cover rounded-md" />}
                 </EventField>
@@ -318,7 +264,7 @@ export default function EventEditor() {
                     type="select"
                     label="Status:"
                     icon={IconArchive}
-                    options={event?.status === "ARCHIVED" ? statuses.filter(({ value }) => value === "ARCHIVED") : statuses}
+                    options={eventStatuses.filter(({ value }) => value === event?.status || (value === "ARCHIVED" && event?.status === "ACTIVE"))}
                     value={values.status}
                     onSelect={(value) => setValue("status", value, { shouldDirty: true })}
                   />
@@ -365,7 +311,7 @@ export default function EventEditor() {
           onClose={() => setConfirming(false)}
         />
       )}
-      {message && <ConfirmModal type={message.type} message={message.message} onClose={handleClose} />}
+      {message && <ConfirmModal {...message} onClose={handleClose} />}
       {blocker.state === "blocked" && (
         <ConfirmModal
           message="Discard changes?"

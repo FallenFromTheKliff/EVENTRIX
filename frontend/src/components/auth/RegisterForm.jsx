@@ -3,33 +3,35 @@ import { Link, useNavigate } from "react-router";
 import { useForm } from "react-hook-form";
 import { IconBrandApple, IconBrandFacebook, IconBrandGoogle, IconEye, IconEyeOff } from "@tabler/icons-react";
 
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../store/useAuth";
 
-import useLoadingText from "../ui/useLoadingText";
-import ConfirmModal from "../ui/ConfirmModal";
-
+import { emailPattern, phonePattern } from "../../data/details";
 import { registerInputStyle } from "../../utils/styles";
+
+import useLoadingText from "../../hooks/useLoadingText";
+import useMessage from "../../hooks/useMessage";
+
+import ConfirmModal from "../ui/ConfirmModal";
 
 export default function RegisterForm() {
   const navigate = useNavigate();
-  const { register: registerUser } = useAuth();
+  const registerUser = useAuth((state) => state.register);
   const { loading, runner, texter } = useLoadingText();
+  const { message, succeed, fail, closeMessage } = useMessage();
   const { register, handleSubmit, formState: { errors } } = useForm();
-
   const [showPassword, setShowPassword] = useState(false);
-  const [message, setMessage] = useState(null);
 
   const onSubmission = (data) => runner(async () => {
     try {
       await registerUser(data);
-      setMessage({ type: "success", message: "Account created!" });
+      succeed("Account created!");
     } catch (error) {
-      setMessage({ type: "error", message: typeof error.response?.data === "string" ? error.response.data : "Failed to register account!" });
+      fail("Failed to register account!", error);
     }
   });
 
   const handleClose = () => {
-    setMessage(null);
+    closeMessage();
     if (message?.type === "success") navigate("/auth", { state: { mode: "login" }, replace: true });
   };
 
@@ -57,10 +59,7 @@ export default function RegisterForm() {
             className={`${registerInputStyle} mt-1`}
             {...register("email", {
               required: "Email is required!",
-              pattern: {
-                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                message: "Enter a valid email address!"
-              }
+              pattern: { value: emailPattern, message: "Enter a valid email address!" }
             })}
           />
           <p className="text-red-500 text-sm min-h-5 mt-1">{errors.email?.message}</p>
@@ -75,7 +74,7 @@ export default function RegisterForm() {
             className={`${registerInputStyle} mt-1`}
             {...register("phoneNumber", {
               required: "Phone number is required!",
-              pattern: { value: /^[0-9]{11}$/, message: "Phone number must be 11 digits!" },
+              pattern: { value: phonePattern, message: "Phone number must be 11 digits!" },
               onChange: (e) => { e.target.value = e.target.value.replace(/\D/g, ""); }
             })}
           />
@@ -91,10 +90,7 @@ export default function RegisterForm() {
               className={`${registerInputStyle} mt-1 pr-10`}
               {...register("password", {
                 required: "Password is required!",
-                minLength: {
-                  value: 8,
-                  message: "Password must be at least 8 characters!"
-                }
+                minLength: { value: 8, message: "Password must be at least 8 characters!" }
               })}
             />
             <button
@@ -134,7 +130,7 @@ export default function RegisterForm() {
           Login here.
         </Link>
       </p>
-      {message && <ConfirmModal type={message.type} message={message.message} onClose={handleClose} />}
+      {message && <ConfirmModal {...message} onClose={handleClose} />}
     </div>
   )
 }

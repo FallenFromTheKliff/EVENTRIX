@@ -1,14 +1,14 @@
 import { Link } from "react-router";
 
-import Header from "../components/layout/Header";
-import Reveal from "../components/ui/Reveal";
-import Footer from "../components/layout/Footer";
-
 import { contacts, faqs } from "../data/support";
 
-import PosterWeeknd from "../assets/images/Poster-Weeknd.png";
-import PosterTaylor from "../assets/images/Poster-Taylor.png";
-import PosterMJ from "../assets/images/Poster-MJ.png";
+import Header from "../components/layout/Header";
+import Footer from "../components/layout/Footer";
+import Reveal from "../components/ui/Reveal";
+
+import PosterWeeknd from "../assets/images/Poster-Weeknd.webp";
+import PosterTaylor from "../assets/images/Poster-Taylor.webp";
+import PosterMJ from "../assets/images/Poster-MJ.webp";
 
 export default function Landing() {
   return (

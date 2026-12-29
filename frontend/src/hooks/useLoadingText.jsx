@@ -13,7 +13,7 @@ export default function useLoadingText(delay = 1000) {
       setLoading(false);
     }
   };
-  
+
   const texter = (idle, busy) => loading ? (
     <span className="flex flex-row items-center justify-center gap-2">
       <IconLoader2 size={24} className="animate-spin" />
@@ -23,5 +23,5 @@ export default function useLoadingText(delay = 1000) {
     <span>{idle}</span>
   );
 
-  return { loading, runner, texter }
+  return { loading, runner, texter };
 }

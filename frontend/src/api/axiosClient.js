@@ -1,27 +1,21 @@
 import axios from "axios";
 
-const axiosClient = axios.create({
-  baseURL: "http://localhost:8080/api",
-  headers: { "Content-Type": "application/json" }
-});
+const axiosClient = axios.create({ baseURL: "http://localhost:8080/api" });
+
+const isAuthRequest = ({ url }) => url.startsWith("/auth/");
+const isOutdated = (config) => config && !isAuthRequest(config) && config.headers.Authorization !== `Bearer ${localStorage.getItem("token")}`;
 
 axiosClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem("token");
-  const isAuthRequest = config.url?.startsWith("/auth/");
-
-  if (token && !isAuthRequest) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-
+  if (!isAuthRequest(config)) config.headers.Authorization = `Bearer ${localStorage.getItem("token")}`;
   return config;
 });
 
 axiosClient.interceptors.response.use(
-  (response) => response,
+  (response) => isOutdated(response.config) ? new Promise(() => {}) : response,
   (error) => {
-    const isAuthRequest = error.config?.url?.startsWith("/auth/");
+    if (isOutdated(error.config)) return new Promise(() => {});
 
-    if (error.response?.status === 401 && !isAuthRequest) {
+    if (error.response?.status === 401 && !isAuthRequest(error.config)) {
       localStorage.removeItem("token");
       window.dispatchEvent(new Event("auth:unauthorized"));
     }

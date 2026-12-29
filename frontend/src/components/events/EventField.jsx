@@ -1,5 +1,4 @@
 import { useState } from "react";
-
 import { IconPhoto, IconCheck, IconPlus, IconEye, IconEyeOff } from "@tabler/icons-react";
 
 import { imageTypes, resizeImage } from "../../utils/images";
@@ -15,7 +14,7 @@ export default function EventField({ type = "text", label, icon: Icon, hint, err
   const fieldStyle = props.readOnly ? pillStyle : inputStyle;
 
   if (type === "toggle") {
-    const { color, icon: TicketIcon } = ticketBadges[label] ?? ticketBadges.STANDARD;
+    const { color, icon: TicketIcon } = ticketBadges[label];
     return (
       <button
         type="button"
@@ -38,7 +37,7 @@ export default function EventField({ type = "text", label, icon: Icon, hint, err
           options={options}
           all={all}
           icon={<Icon size={18} className="text-cyan-400" />}
-          className={`${inputStyle} w-full`}
+          className={inputStyle}
           onChange={onSelect}
         />
       </div>
@@ -89,13 +88,18 @@ export default function EventField({ type = "text", label, icon: Icon, hint, err
       <label htmlFor={props.name} className="text-sm">{label}</label>
       <div className="relative mt-1">
         <Icon size={18} className="absolute left-3 top-3 text-cyan-400" />
-        <textarea id={props.name} rows={5} className={`${fieldStyle} w-full pl-10 disabled:cursor-not-allowed`} {...props} />
+        <textarea
+          id={props.name}
+          rows={5}
+          className={`${fieldStyle} pl-10 disabled:cursor-not-allowed`}
+          {...props}
+        />
       </div>
     </div>
   );
 
   if (type === "ticket") {
-    const { color, icon: TicketIcon } = ticketBadges[label] ?? ticketBadges.STANDARD;
+    const { color, icon: TicketIcon } = ticketBadges[label];
     return (
       <div className="flex items-center gap-4">
         <p className={`flex w-28 shrink-0 items-center justify-center gap-1.5 rounded-md ${color} py-1 text-sm font-bold`}>
@@ -115,9 +119,18 @@ export default function EventField({ type = "text", label, icon: Icon, hint, err
         {label && <label htmlFor={props.name} className="w-28 text-sm">{label}</label>}
         <div className="relative flex-1">
           {Icon && <Icon size={18} className={iconStyle} />}
-          <input id={props.name} type={type === "password" && show ? "text" : type} className={`${fieldStyle} w-full disabled:cursor-not-allowed ${Icon ? "pl-10" : ""} ${type === "password" ? "pr-10" : ""}`} {...props} />
+          <input
+            id={props.name}
+            type={type === "password" && show ? "text" : type}
+            className={`${fieldStyle} disabled:cursor-not-allowed ${Icon ? "pl-10" : ""} ${type === "password" ? "pr-10" : ""}`}
+            {...props}
+          />
           {type === "password" && (
-            <button type="button" onClick={() => setShow(!show)} className="absolute inset-y-0 right-3 flex items-center text-gray-300 cursor-pointer transition-colors duration-200 hover:text-white">
+            <button
+              type="button"
+              onClick={() => setShow(!show)}
+              className="absolute inset-y-0 right-3 flex items-center text-gray-300 cursor-pointer transition-colors duration-200 hover:text-white"
+            >
               {show ? <IconEyeOff size={20} /> : <IconEye size={20} />}
             </button>
           )}
@@ -126,5 +139,5 @@ export default function EventField({ type = "text", label, icon: Icon, hint, err
       {hint && <p className="text-sm text-gray-400 mt-1 pl-32">{hint}</p>}
       {error && <p className="text-red-500 text-sm mt-1 pl-32">{error}</p>}
     </div>
-  )
+  );
 }
