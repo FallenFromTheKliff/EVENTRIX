@@ -100,7 +100,6 @@ public class UserService implements UserDetailsService {
         if (updatedUser.getPhoneNumber() != null) user.setPhoneNumber(updatedUser.getPhoneNumber());
         if (updatedUser.getNewPassword() != null && !updatedUser.getNewPassword().isEmpty()) user.setPassword(passwordEncoder.encode(updatedUser.getNewPassword()));
         if (updatedUser.getProfileImageUrl() != null) user.setProfileImageUrl(updatedUser.getProfileImageUrl());
-        if (updatedUser.getBannerImageUrl() != null) user.setBannerImageUrl(updatedUser.getBannerImageUrl());
         if (updatedUser.getGender() != null) user.setGender(updatedUser.getGender());
         if (updatedUser.getCity() != null) user.setCity(updatedUser.getCity());
         if (updatedUser.getAbout() != null) user.setAbout(updatedUser.getAbout());
@@ -148,7 +147,6 @@ public class UserService implements UserDetailsService {
         user.setRole("DELETED");
         user.setPhoneNumber(null);
         user.setProfileImageUrl(null);
-        user.setBannerImageUrl(null);
         user.setGender(null);
         user.setCity(null);
         user.setAbout(null);
@@ -200,7 +198,6 @@ public class UserService implements UserDetailsService {
                 .phoneNumber(user.getPhoneNumber())
                 .role(user.getRole())
                 .profileImageUrl(user.getProfileImageUrl())
-                .bannerImageUrl(user.getBannerImageUrl())
                 .gender(user.getGender())
                 .city(user.getCity())
                 .about(user.getAbout())

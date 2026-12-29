@@ -11,7 +11,6 @@ public class UserUpdateDTO {
     private String currentPassword;
     private String newPassword;
     private String profileImageUrl;
-    private String bannerImageUrl;
     private String gender;
     private String city;
     private String about;

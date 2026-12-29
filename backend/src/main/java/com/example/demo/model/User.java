@@ -44,9 +44,6 @@ public class User {
     @Column(name = "profile_image_url", columnDefinition = "text")
     private String profileImageUrl;
 
-    @Column(name = "banner_image_url", columnDefinition = "text")
-    private String bannerImageUrl;
-
     @Column
     private String gender;
 
