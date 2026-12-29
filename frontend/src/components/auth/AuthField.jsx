@@ -1,15 +1,20 @@
 import { useState } from "react";
+import * as m from "motion/react-m";
 import { IconEye, IconEyeOff } from "@tabler/icons-react";
 
+import { notice, shake } from "../../animations/presses";
 import { iconStyle } from "../../utils/styles";
+
+import useAnimated from "../../hooks/useAnimated";
 
 export default function AuthField({ type = "text", label, icon: Icon, error, className, ...props }) {
   const [show, setShow] = useState(false);
+  const animated = useAnimated("presses");
 
   return (
     <div>
       <label htmlFor={props.name} className="text-sm">{label}</label>
-      <div className="relative mt-1">
+      <m.div {...animated(shake(error))} className="relative mt-1">
         <Icon size={20} className={iconStyle} />
         <input
           id={props.name}
@@ -26,8 +31,8 @@ export default function AuthField({ type = "text", label, icon: Icon, error, cla
             {show ? <IconEyeOff size={20} /> : <IconEye size={20} />}
           </button>
         )}
-      </div>
-      <p className="min-h-5 text-sm text-red-500 mt-1">{error}</p>
+      </m.div>
+      <div className="min-h-5 text-sm text-red-500 mt-1">{error && <m.p {...animated(notice)}>{error}</m.p>}</div>
     </div>
   )
 }

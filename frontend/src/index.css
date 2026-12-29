@@ -13,6 +13,28 @@
   --background-image-stage: url("/src/assets/images/Background-USER.svg");
   --background-image-staff: url("/src/assets/images/Background-ADMIN.svg");
   --color-ink: #ffffff;
+  --color-bar: var(--color-zinc-500);
+  --color-rail: var(--color-slate-950);
+  --color-outline: #dbe1e8;
+  --text-color-gray-300: var(--color-gray-300);
+  --text-color-gray-400: var(--color-gray-400);
+  --text-color-gray-500: var(--color-gray-500);
+  --text-color-green-400: var(--color-green-400);
+  --text-color-green-500: var(--color-green-500);
+  --text-color-red-400: var(--color-red-400);
+  --text-color-red-500: var(--color-red-500);
+  --text-color-yellow-400: var(--color-yellow-400);
+  --text-color-yellow-500: var(--color-yellow-500);
+  --border-color-zinc-900: var(--color-zinc-900);
+  --border-color-gray-500: var(--color-gray-500);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-equalize: equalize 0.8s ease-in-out infinite;
+
+  @keyframes equalize {
+    50% {
+      scale: 1 0.3;
+    }
+  }
   --font-word: "Open Sans", sans-serif;
 }
 
@@ -28,91 +50,59 @@
   mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 16px 8px repeat-x, linear-gradient(#000 0 0) top / 100% calc(100% - 8px) no-repeat;
 }
 
-:root {
-  --scrollbar-thumb: var(--color-zinc-500);
-  --scrollbar-track: var(--color-slate-950);
+@utility outlined {
+  @variant light {
+    @apply ring-1 ring-outline;
+  }
 }
 
-:root:has(main.bg-stage) {
-  --scrollbar-track: var(--color-zinc-900);
+@layer theme {
+  :root {
+    @variant has-[main.bg-stage] {
+      --color-rail: var(--color-zinc-900);
+    }
+    @variant has-[main.bg-staff] {
+      --color-rail: var(--color-slate-900);
+    }
+    @variant light {
+      --background-image-stage: url("/src/assets/images/Background-USER-Light.svg");
+      --background-image-staff: url("/src/assets/images/Background-ADMIN-Light.svg");
+      --color-ink: #0f172a;
+      --color-bar: #cbd5e1;
+      --color-zinc-600: #cbd5e1;
+      --color-zinc-700: #e4e8ee;
+      --color-zinc-800: #ffffff;
+      --color-zinc-900: #ffffff;
+      --color-slate-900: #ffffff;
+      --color-slate-950: #ffffff;
+      --color-cyan-400: #0e7490;
+      --text-color-gray-300: #475569;
+      --text-color-gray-400: #64748b;
+      --text-color-gray-500: #64748b;
+      --text-color-green-400: #15803d;
+      --text-color-green-500: #15803d;
+      --text-color-red-400: #dc2626;
+      --text-color-red-500: #dc2626;
+      --text-color-yellow-400: #a16207;
+      --text-color-yellow-500: #a16207;
+      --border-color-zinc-900: #cbd5e1;
+      --border-color-gray-500: #cbd5e1;
+    }
+  }
 }
 
-:root:has(main.bg-staff) {
-  --scrollbar-track: var(--color-slate-900);
+@layer base {
+  * {
+    @apply scrollbar-thin scrollbar-thumb-bar scrollbar-track-rail;
+  }
 }
 
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
-}
-
-.light {
-  --background-image-stage: url("/src/assets/images/Background-USER-Light.svg");
-  --background-image-staff: url("/src/assets/images/Background-ADMIN-Light.svg");
-  --color-ink: #0f172a;
-  --color-zinc-600: #cbd5e1;
-  --color-zinc-700: #e4e8ee;
-  --color-zinc-800: #ffffff;
-  --color-zinc-900: #ffffff;
-  --color-slate-900: #ffffff;
-  --color-slate-950: #ffffff;
-  --color-cyan-400: #0e7490;
-}
-
-.light .bg-staff {
-  --color-zinc-800: #eef1f5;
-}
-
-.light .bg-staff .bg-stage {
-  --color-zinc-800: #ffffff;
-}
-
-.light .text-gray-300 {
-  color: #475569;
-}
-
-.light :is(.text-gray-400, .text-gray-500) {
-  color: #64748b;
-}
-
-.light :is(.text-green-400, .text-green-500) {
-  color: #15803d;
-}
-
-.light :is(.text-red-400, .text-red-500) {
-  color: #dc2626;
-}
-
-.light :is(.text-yellow-400, .text-yellow-500):not(.bg-blue-950) {
-  color: #a16207;
-}
-
-.light :is(.border-zinc-900, .border-gray-500) {
-  border-color: #cbd5e1;
-}
-
-.light .h-1.bg-zinc-900 {
-  background-color: #cbd5e1;
-}
-
-.light :is(.bg-cyan-500, .bg-yellow-500, .bg-green-500, .bg-red-500, .bg-gray-600) {
-  color: #ffffff;
-}
-
-.light main .rounded-xl:is(.bg-zinc-800, .bg-zinc-900):not(.ring-4) {
-  box-shadow: 0 0 0 1px #dbe1e8;
-}
-
-.light main .rounded-md:is(.bg-zinc-800, .bg-zinc-900) {
-  box-shadow: inset 0 0 0 1px #cbd5e1;
+@layer utilities {
+  .still * {
+    @apply transition-none! scale-none!;
+  }
 }
 
 @page {
   margin: 10mm;
-}
-
-@media print {
-  body:has(> .receipt) > :not(.receipt) {
-    display: none;
-  }
 }

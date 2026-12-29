@@ -13,6 +13,7 @@ import useNow from "../../hooks/useNow";
 
 import Avatar from "../ui/Avatar";
 import ConfirmModal from "../ui/ConfirmModal";
+import Popups from "../ui/Popups";
 
 export default function CommentForm({ eventId, attended, last }) {
   const profile = useAuth((state) => state.profile);
@@ -36,7 +37,7 @@ export default function CommentForm({ eventId, attended, last }) {
   };
 
   if (!attended) return (
-    <div className="flex items-center gap-4 bg-zinc-800 rounded-xl p-5">
+    <div className="flex items-center gap-4 bg-zinc-800 rounded-xl outlined p-5">
       <span className="flex size-12 shrink-0 items-center justify-center bg-zinc-700 rounded-full">
         <IconLock size={24} className="text-gray-300" />
       </span>
@@ -48,7 +49,7 @@ export default function CommentForm({ eventId, attended, last }) {
   );
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4 bg-zinc-800 rounded-xl p-5">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4 bg-zinc-800 rounded-xl outlined p-5">
       <div className="flex items-center gap-4">
         <Avatar name={profile?.name ?? "?"} image={profile?.profileImageUrl} />
         <label htmlFor="comment" className="text-lg font-bold">Share how it was</label>
@@ -66,11 +67,13 @@ export default function CommentForm({ eventId, attended, last }) {
         <IconClock size={18} className="text-cyan-400" />
         {wait > 0 ? `You can comment again in ${wait} minute(s)` : "One comment every hour"}
       </p>
-      <button type="submit" disabled={loading || wait > 0 || !content.trim()} className={`${actionStyle} bg-cyan-500`}>
+      <button type="submit" disabled={loading || wait > 0 || !content.trim()} className={`${actionStyle} bg-cyan-500 text-white`}>
         {!loading && <IconSend size={20} />}
         {texter("POST COMMENT", "POSTING")}
       </button>
-      {message && <ConfirmModal {...message} onClose={closeMessage} />}
+      <Popups>
+        {message && <ConfirmModal {...message} onClose={closeMessage} />}
+      </Popups>
     </form>
   )
 }

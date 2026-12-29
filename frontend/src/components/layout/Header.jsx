@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router";
+import * as m from "motion/react-m";
 import { IconBellFilled, IconChevronDown, IconChevronUp, IconHeartFilled, IconLogout, IconMenu2, IconShoppingCartFilled } from "@tabler/icons-react";
 
 import { useAuth } from "../../store/useAuth";
@@ -7,14 +8,19 @@ import { useEvents } from "../../store/useEvents";
 import { useCart } from "../../store/useCart";
 import { useNotifications } from "../../store/useNotifications";
 
+import { menu } from "../../animations/popups";
+import { beat } from "../../animations/presses";
+import { highlight } from "../../animations/transitions";
 import { sectionsss, menusss } from "../../data/navbox";
 
 import useActiveSection from "../../hooks/useActiveSection";
+import useAnimated from "../../hooks/useAnimated";
 import useDesktop from "../../hooks/useDesktop";
 import useLoadingText from "../../hooks/useLoadingText";
 
 import ConfirmModal from "../ui/ConfirmModal";
 import Logo from "../ui/Logo";
+import Popups from "../ui/Popups";
 import Notifications from "./Notifications";
 import Sidebar from "./Sidebar";
 
@@ -32,6 +38,9 @@ export default function Header({ role = "public" }) {
   const unseen = useNotifications(({ notifications }) => notifications.some(({ seen }) => !seen));
   const { loading, runner, texter } = useLoadingText();
   const { pathname } = useLocation();
+  const popped = useAnimated("popups");
+  const moved = useAnimated("transitions");
+  const pressed = useAnimated("presses");
 
   const [sideStep, setSideStep] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -48,7 +57,7 @@ export default function Header({ role = "public" }) {
 
   return (
     <>
-      <nav className={`fixed inset-x-0 top-0 z-100 ${colors[role]} ${role === "ADMIN" ? "" : "light:border-b light:border-zinc-700"}`}>
+      <m.nav layoutRoot layoutScroll className={`fixed inset-x-0 top-0 z-100 ${colors[role]} ${role === "ADMIN" ? "" : "light:border-b light:border-zinc-700"}`}>
         <div className={`flex justify-between items-center h-20 ${role === "public" ? "px-6 lg:px-16" : ""}`}>
           {role === "public" ? (
             <>
@@ -59,9 +68,10 @@ export default function Header({ role = "public" }) {
                     key={id}
                     href={`#${id}`}
                     onClick={() => handleSection(id)}
-                    className={`text-xl transition-colors duration-200 hover:text-cyan-400 ${activeSection === id ? "underline underline-offset-8" : ""}`}
+                    className="relative text-xl transition-colors duration-200 hover:text-cyan-400"
                   >
                     {label}
+                    {activeSection === id && <m.span {...moved(highlight("section", id))} className="absolute inset-x-0 -bottom-1 h-0.5 bg-current" />}
                   </a>
                 ))}
                 <span className="text-xl text-gray-500">|</span>
@@ -86,15 +96,15 @@ export default function Header({ role = "public" }) {
                   <>
                     {pathname === "/events" && (
                       <button onClick={toggleFavoritesOnly} className={`cursor-pointer transition duration-200 hover:brightness-50 ${favoritesOnly ? "text-red-500" : ""}`}>
-                        <IconHeartFilled size={32} />
+                        <m.span {...pressed(beat(favoritesOnly))} className="block"><IconHeartFilled size={32} /></m.span>
                       </button>
                     )}
                     <Link to="/cart" className={`relative transition duration-200 hover:brightness-50 ${pathname === "/cart" ? "text-cyan-500" : ""}`}>
                       <IconShoppingCartFilled size={32} />
                       {cartCount > 0 && (
-                        <span className={`absolute -top-2 -right-3 flex items-center justify-center ${pathname === "/cart" ? "bg-red-500" : "bg-cyan-500"} text-xs font-bold text-white h-5 min-w-5 rounded-full px-1 ring-2 ring-zinc-800`}>
+                        <m.span key={cartCount} {...pressed(beat(true))} className={`absolute -top-2 -right-3 flex items-center justify-center ${pathname === "/cart" ? "bg-red-500 text-white" : "bg-cyan-500 text-white"} text-xs font-bold text-white h-5 min-w-5 rounded-full px-1 ring-2 ring-zinc-800`}>
                           {cartCount}
-                        </span>
+                        </m.span>
                       )}
                     </Link>
                   </>
@@ -115,38 +125,42 @@ export default function Header({ role = "public" }) {
                     <img src={photo || Placeholder} alt="Gojo" className="size-14 rounded-full object-cover" />
                     {menuOpen ? <IconChevronUp size={24} /> : <IconChevronDown size={24} />}
                   </button>
-                  {menuOpen && (
-                    <div className="absolute right-0 top-full bg-zinc-900 text-ink mt-3 w-48 overflow-hidden rounded-md border border-zinc-700 shadow-lg shadow-black/50 transition duration-200 starting:opacity-0 starting:-translate-y-2">
-                      {menusss.map(({ to, label, icon: Icon }) => (
-                        <Link
-                          key={to}
-                          to={to}
-                          onClick={() => setMenuOpen(false)}
-                          className={`flex items-center gap-3 px-4 py-3 transition-colors duration-200 hover:bg-cyan-600 hover:text-white ${pathname === to ? "bg-cyan-500" : ""}`}
+                  <Popups>
+                    {menuOpen && (
+                      <m.div {...popped(menu)} className="absolute right-0 top-full origin-top-right bg-zinc-900 text-ink mt-3 w-48 overflow-hidden rounded-md border border-zinc-700 shadow-lg shadow-black/50">
+                        {menusss.map(({ to, label, icon: Icon }) => (
+                          <Link
+                            key={to}
+                            to={to}
+                            onClick={() => setMenuOpen(false)}
+                            className={`flex items-center gap-3 px-4 py-3 transition-colors duration-200 hover:bg-cyan-600 hover:text-white ${pathname === to ? "bg-cyan-500 text-white" : ""}`}
+                          >
+                            <Icon size={20} />
+                            {label}
+                          </Link>
+                        ))}
+                        <div className="h-px w-full bg-zinc-700" />
+                        <button
+                          onClick={() => {
+                            setMenuOpen(false);
+                            setConfirming(true);
+                          }}
+                          className="flex w-full items-center gap-3 px-4 py-3 cursor-pointer transition-colors duration-200 hover:bg-red-600 hover:text-white"
                         >
-                          <Icon size={20} />
-                          {label}
-                        </Link>
-                      ))}
-                      <div className="h-px w-full bg-zinc-700" />
-                      <button
-                        onClick={() => {
-                          setMenuOpen(false);
-                          setConfirming(true);
-                        }}
-                        className="flex w-full items-center gap-3 px-4 py-3 cursor-pointer transition-colors duration-200 hover:bg-red-600 hover:text-white"
-                      >
-                        <IconLogout size={20} />
-                        Logout
-                      </button>
-                    </div>
-                  )}
+                          <IconLogout size={20} />
+                          Logout
+                        </button>
+                      </m.div>
+                    )}
+                  </Popups>
                 </div>
               </div>
             </>
           )}
         </div>
-        {bellOpen && <Notifications onClose={() => setBellOpen(false)} />}
+        <Popups>
+          {bellOpen && <Notifications onClose={() => setBellOpen(false)} />}
+        </Popups>
         <Sidebar
           mobile
           role={role}
@@ -155,17 +169,19 @@ export default function Header({ role = "public" }) {
           activeSection={activeSection}
           onSectionClick={handleSection}
         />
-      </nav>
-      {confirming && (
-        <ConfirmModal
-          message="Log out?"
-          description="You will need to sign in again to access your account."
-          confirmText={texter("LOGOUT", "LOGGING OUT")}
-          loading={loading}
-          onConfirm={handleLogout}
-          onClose={() => setConfirming(false)}
-        />
-      )}
+      </m.nav>
+      <Popups>
+        {confirming && (
+          <ConfirmModal
+            message="Log out?"
+            description="You will need to sign in again to access your account."
+            confirmText={texter("LOGOUT", "LOGGING OUT")}
+            loading={loading}
+            onConfirm={handleLogout}
+            onClose={() => setConfirming(false)}
+          />
+        )}
+      </Popups>
     </>
   )
 }

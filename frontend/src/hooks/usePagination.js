@@ -9,5 +9,5 @@ export default function usePagination(items, size = 8) {
   const current = Math.min(page, last);
   const shown = Math.min(useDebouncing(current), last);
 
-  return { page: current, pages, setPage, items: items.slice((shown - 1) * size, shown * size) };
+  return { page: current, shown, pages, setPage, items: items.slice((shown - 1) * size, shown * size) };
 }

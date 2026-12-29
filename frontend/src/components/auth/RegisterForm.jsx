@@ -11,6 +11,7 @@ import useLoadingText from "../../hooks/useLoadingText";
 import useMessage from "../../hooks/useMessage";
 
 import ConfirmModal from "../ui/ConfirmModal";
+import Popups from "../ui/Popups";
 import AuthField from "./AuthField";
 import SocialButtons from "./SocialButtons";
 
@@ -84,7 +85,7 @@ export default function RegisterForm() {
             minLength: { value: 8, message: "Password must be at least 8 characters!" }
           })}
         />
-        <button type="submit" disabled={loading} className={`${actionStyle} w-full bg-yellow-500`}>
+        <button type="submit" disabled={loading} className={`${actionStyle} w-full bg-yellow-500 text-white`}>
           {texter("SIGN UP", "SIGNING UP")}
         </button>
       </form>
@@ -95,7 +96,9 @@ export default function RegisterForm() {
           Login here.
         </Link>
       </p>
-      {message && <ConfirmModal {...message} onClose={handleClose} />}
+      <Popups>
+        {message && <ConfirmModal {...message} onClose={handleClose} />}
+      </Popups>
     </div>
   )
 }

@@ -1,21 +1,27 @@
 import { useState, useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import * as m from "motion/react-m";
 import { IconArrowLeft, IconCake, IconCalendarPlus, IconFileText, IconLock, IconMail, IconMapPin, IconPhone, IconTrash, IconUser } from "@tabler/icons-react";
 
 import { useAuth } from "../../store/useAuth";
 
+import { segment as moveSegment } from "../../animations/transitions";
 import { genders, cities, phonePattern, profileSegments } from "../../data/details";
-import { buttonStyle, segmentRow, segmentStyle, removeStyle, titleStyle } from "../../utils/styles";
+import { buttonStyle, removeStyle, titleStyle } from "../../utils/styles";
 import { today, toDate } from "../../utils/dates";
 
+import useAnimated from "../../hooks/useAnimated";
 import useLoadingText from "../../hooks/useLoadingText";
 import useMessage from "../../hooks/useMessage";
+import useSide from "../../hooks/useSide";
 import useUnsaved from "../../hooks/useUnsaved";
 
 import Reveal from "../ui/Reveal";
 import EventField from "../events/EventField";
 import CalendarModal from "../ui/CalendarModal";
 import ConfirmModal from "../ui/ConfirmModal";
+import Popups from "../ui/Popups";
+import Segments from "../ui/Segments";
 import Toggle from "../ui/Toggle";
 
 import Placeholder from "../../assets/images/EVENTRIX-Placeholder.webp";
@@ -48,10 +54,15 @@ export default function ProfileEditor({ onExit }) {
   });
   const values = useWatch({ control });
 
+  const segments = profileSegments.filter((label) => user.role === "USER" || label !== "Additional Details");
   const [segment, setSegment] = useState(profileSegments[0]);
   const [confirming, setConfirming] = useState(false);
   const [discarding, setDiscarding] = useState(false);
   const [picking, setPicking] = useState(false);
+
+  const side = useSide(segments.indexOf(segment));
+  const animated = useAnimated("transitions");
+  const slide = (label) => moveSegment(segment === label, side);
 
   const unsaved = isDirty && message?.type !== "success";
   const blocker = useUnsaved(unsaved);
@@ -109,9 +120,9 @@ export default function ProfileEditor({ onExit }) {
           </h2>
         </div>
       </section>
-      <Reveal variant="lazy" className={`flex flex-col lg:flex-row ${colors[user.role]} min-h-180 overflow-hidden rounded-xl mt-8`}>
+      <Reveal className={`flex flex-col lg:flex-row ${colors[user.role]} min-h-180 overflow-hidden rounded-xl outlined mt-8`}>
         <div className="flex shrink-0 items-center justify-center bg-linear-to-b from-cyan-500 to-blue-950 p-5 sm:p-8 lg:w-2/5 light:to-blue-600">
-          <div className={`flex w-full max-w-88 flex-col items-center gap-4 ${colors[user.role]} text-center rounded-xl px-8 pt-5 pb-6 lg:gap-5 lg:pb-8`}>
+          <div className={`flex w-full max-w-88 flex-col items-center gap-4 ${colors[user.role]} text-center rounded-xl outlined px-8 pt-5 pb-6 lg:gap-5 lg:pb-8`}>
             <span className="h-3 w-20 bg-cyan-500 rounded-full" />
             <img src={values.profileImageUrl || Placeholder} alt="Profile Picture" className="size-36 rounded-full object-cover lg:size-64" />
             <div>
@@ -122,23 +133,17 @@ export default function ProfileEditor({ onExit }) {
           </div>
         </div>
         <Reveal variant="right" className="flex min-w-0 flex-1 flex-col p-5 sm:p-8">
-          <div className={`${segmentRow} ${lines[user.role]} ${user.role === "USER" ? "max-sm:text-xs" : ""}`}>
-            {profileSegments.filter((label) => user.role === "USER" || label !== "Additional Details").map((label) => (
-              <button
-                key={label}
-                type="button"
-                onClick={() => setSegment(label)}
-                disabled={loading}
-                className={`${segmentStyle} ${label === segment ? "border-cyan-500 text-ink" : "border-transparent text-gray-500"}`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          <Segments
+            labels={segments}
+            active={segments.indexOf(segment)}
+            disabled={loading}
+            className={`${lines[user.role]} ${user.role === "USER" ? "max-sm:text-xs" : ""}`}
+            onPick={(i) => setSegment(segments[i])}
+          />
           <form onSubmit={handleSubmit(() => setConfirming(true), handleInvalid)} noValidate className="mt-6 flex flex-1 flex-col">
             <fieldset disabled={loading} className="flex flex-1 min-w-0 flex-col">
               <div className="flex-1">
-                <div className={segment === "Introduction" ? "space-y-4" : "hidden"}>
+                <m.div {...animated(slide("Introduction"))} className={segment === "Introduction" ? "space-y-4" : "hidden"}>
                   <EventField
                     label="Full Name:"
                     icon={IconUser}
@@ -174,8 +179,8 @@ export default function ProfileEditor({ onExit }) {
                     value={toDate(profile.createdAt, "long")}
                     readOnly
                   />
-                </div>
-                <div className={segment === "Aesthetics" ? "space-y-4" : "hidden"}>
+                </m.div>
+                <m.div {...animated(slide("Aesthetics"))} className={segment === "Aesthetics" ? "space-y-4" : "hidden"}>
                   <EventField
                     type="photo"
                     label="Profile Picture:"
@@ -199,9 +204,9 @@ export default function ProfileEditor({ onExit }) {
                       </button>
                     )}
                   </EventField>
-                </div>
+                </m.div>
                 {user.role === "USER" && (
-                  <div className={segment === "Additional Details" ? "space-y-4" : "hidden"}>
+                  <m.div {...animated(slide("Additional Details"))} className={segment === "Additional Details" ? "space-y-4" : "hidden"}>
                     <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-4">
                       <p className="text-sm sm:w-28 sm:shrink-0">Gender:</p>
                       <div className="flex flex-1 gap-3">
@@ -242,9 +247,9 @@ export default function ProfileEditor({ onExit }) {
                       placeholder="Tell us a little about yourself"
                       {...register("about")}
                     />
-                  </div>
+                  </m.div>
                 )}
-                <div className={segment === "Security" ? "space-y-4" : "hidden"}>
+                <m.div {...animated(slide("Security"))} className={segment === "Security" ? "space-y-4" : "hidden"}>
                   {user.role === "USER" && (
                     <>
                       <div>
@@ -285,10 +290,10 @@ export default function ProfileEditor({ onExit }) {
                     error={errors.confirmPassword?.message}
                     {...register("confirmPassword", { validate: (value) => value === values.newPassword || "Passwords do not match!" })}
                   />
-                </div>
+                </m.div>
               </div>
               <div className="flex pt-6">
-                <button type="submit" disabled={!isDirty} className={`${buttonStyle} bg-green-500`}>
+                <button type="submit" disabled={!isDirty} className={`${buttonStyle} bg-green-500 text-white`}>
                   {texter("SAVE CHANGES", "SAVING")}
                 </button>
               </div>
@@ -296,37 +301,39 @@ export default function ProfileEditor({ onExit }) {
           </form>
         </Reveal>
       </Reveal>
-      {picking && (
-        <CalendarModal
-          value={values.birthday}
-          max={today()}
-          onPick={(date) => {
-            setValue("birthday", date, { shouldDirty: true });
-            setPicking(false);
-          }}
-          onClose={() => setPicking(false)}
-        />
-      )}
-      {message && <ConfirmModal {...message} onClose={handleClose} />}
-      {confirming && (
-        <ConfirmModal
-          message="Save changes?"
-          description="This will update your profile with your changes."
-          confirmText={texter("SAVE", "SAVING")}
-          loading={loading}
-          onConfirm={handleSubmit(onSubmission)}
-          onClose={() => setConfirming(false)}
-        />
-      )}
-      {(discarding || blocker.state === "blocked") && (
-        <ConfirmModal
-          message="Discard changes?"
-          description="Your unsaved changes will be lost."
-          confirmText="DISCARD"
-          onConfirm={discarding ? handleDiscard : blocker.proceed}
-          onClose={discarding ? () => setDiscarding(false) : blocker.reset}
-        />
-      )}
+      <Popups>
+        {picking && (
+          <CalendarModal
+            value={values.birthday}
+            max={today()}
+            onPick={(date) => {
+              setValue("birthday", date, { shouldDirty: true });
+              setPicking(false);
+            }}
+            onClose={() => setPicking(false)}
+          />
+        )}
+        {message && <ConfirmModal {...message} onClose={handleClose} />}
+        {confirming && (
+          <ConfirmModal
+            message="Save changes?"
+            description="This will update your profile with your changes."
+            confirmText={texter("SAVE", "SAVING")}
+            loading={loading}
+            onConfirm={handleSubmit(onSubmission)}
+            onClose={() => setConfirming(false)}
+          />
+        )}
+        {(discarding || blocker.state === "blocked") && (
+          <ConfirmModal
+            message="Discard changes?"
+            description="Your unsaved changes will be lost."
+            confirmText="DISCARD"
+            onConfirm={discarding ? handleDiscard : blocker.proceed}
+            onClose={discarding ? () => setDiscarding(false) : blocker.reset}
+          />
+        )}
+      </Popups>
     </>
   )
 }

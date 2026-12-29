@@ -1,9 +1,13 @@
 import { useState } from "react";
+import * as m from "motion/react-m";
 import { IconPhoto, IconEye, IconEyeOff } from "@tabler/icons-react";
 
+import { notice, shake } from "../../animations/presses";
 import { imageTypes, pickImages } from "../../utils/images";
 import { inputStyle, pillStyle, iconStyle } from "../../utils/styles";
 import { ticketBadges } from "../../data/statcheck";
+
+import useAnimated from "../../hooks/useAnimated";
 
 import DroppingDown from "../ui/DroppingDown";
 
@@ -12,6 +16,7 @@ const stackedStyle = "flex flex-col gap-1";
 
 export default function EventField({ type = "text", label, note, icon: Icon, hint, error, children, options, all, onSelect, text, width, height, onPick, onError, loading, stacked, ...props }) {
   const [show, setShow] = useState(false);
+  const animated = useAnimated("presses");
   const fieldStyle = props.readOnly ? pillStyle : inputStyle;
   const layoutStyle = stacked ? stackedStyle : rowStyle;
   const labelStyle = stacked ? "flex justify-between gap-3 text-sm" : "text-sm sm:w-28 sm:shrink-0";
@@ -47,7 +52,7 @@ export default function EventField({ type = "text", label, note, icon: Icon, hin
         </button>
       </div>
       {hint && <p className="text-sm text-gray-400 mt-1 sm:pl-32">{hint}</p>}
-      {error && <p className="text-red-500 text-sm mt-1 sm:pl-32">{error}</p>}
+      {error && <m.p {...animated(notice)} className="text-red-500 text-sm mt-1 sm:pl-32">{error}</m.p>}
     </div>
   );
 
@@ -106,7 +111,7 @@ export default function EventField({ type = "text", label, note, icon: Icon, hin
     <div>
       <div className={layoutStyle}>
         {label && <label htmlFor={props.name} className={labelStyle}>{label}{note && <span className="text-gray-400">{note}</span>}</label>}
-        <div className="relative w-full min-w-0 sm:flex-1">
+        <m.div {...animated(shake(error))} className="relative w-full min-w-0 sm:flex-1">
           {Icon && <Icon size={18} className={iconStyle} />}
           <input
             id={props.name}
@@ -123,10 +128,10 @@ export default function EventField({ type = "text", label, note, icon: Icon, hin
               {show ? <IconEyeOff size={20} /> : <IconEye size={20} />}
             </button>
           )}
-        </div>
+        </m.div>
       </div>
       {hint && <p className={`text-sm text-gray-400 mt-1 ${indent}`}>{hint}</p>}
-      {error && <p className={`text-red-500 text-sm mt-1 ${indent}`}>{error}</p>}
+      {error && <m.p {...animated(notice)} className={`text-red-500 text-sm mt-1 ${indent}`}>{error}</m.p>}
     </div>
   );
 }

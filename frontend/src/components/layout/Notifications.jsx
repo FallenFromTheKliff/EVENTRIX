@@ -1,19 +1,23 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import * as m from "motion/react-m";
 
 import { useNotifications } from "../../store/useNotifications";
 import { useTransactions } from "../../store/useTransactions";
 
+import { menu } from "../../animations/popups";
 import { notificationTypes } from "../../data/statcheck";
 import { timeAgo } from "../../utils/dates";
 import { toSlug } from "../../utils/events";
 import { emptyStyle, quietStyle } from "../../utils/styles";
 
+import useAnimated from "../../hooks/useAnimated";
 import useLoadingText from "../../hooks/useLoadingText";
 import useMessage from "../../hooks/useMessage";
 import useNow from "../../hooks/useNow";
 
 import ConfirmModal from "../ui/ConfirmModal";
+import Popups from "../ui/Popups";
 
 export default function Notifications({ onClose }) {
   const { notifications, notificationsLoading, notificationsError, refreshNotifications, markAllRead } = useNotifications();
@@ -21,6 +25,7 @@ export default function Notifications({ onClose }) {
   const { loading, runner, texter } = useLoadingText();
   const { message, succeed, fail, closeMessage } = useMessage();
   const now = useNow();
+  const animated = useAnimated("popups");
   const [refunding, setRefunding] = useState(null);
 
   const handleRefund = () => runner(async () => {
@@ -37,7 +42,7 @@ export default function Notifications({ onClose }) {
 
   return (
     <>
-      <section className="absolute inset-x-3 top-full z-20 bg-zinc-900 text-ink mt-1 overflow-hidden rounded-md border border-zinc-700 shadow-lg shadow-black/50 transition duration-200 starting:opacity-0 starting:-translate-y-2 sm:left-auto sm:w-110 lg:right-10">
+      <m.section {...animated(menu)} className="absolute inset-x-3 top-full z-20 origin-top-right bg-zinc-900 text-ink mt-1 overflow-hidden rounded-md border border-zinc-700 shadow-lg shadow-black/50 sm:left-auto sm:w-110 lg:right-10">
         <div className="flex items-center justify-between px-5 py-4">
           <h2 className="text-xl font-bold">Notifications</h2>
           {notifications.some(({ seen }) => !seen) && (
@@ -66,14 +71,14 @@ export default function Notifications({ onClose }) {
                   <div className="flex items-center justify-between gap-4 pt-1">
                     <p className="text-xs text-gray-400">{timeAgo(createdAt, now)}</p>
                     {type === "EVENT_CLOSING" && (
-                      <button type="button" onClick={() => setRefunding(bookingId)} className={`${quietStyle} bg-green-500`}>ACCEPT REFUND</button>
+                      <button type="button" onClick={() => setRefunding(bookingId)} className={`${quietStyle} bg-green-500 text-white`}>ACCEPT REFUND</button>
                     )}
                     {label && (
                       <Link
                         to={to ?? `/events/${toSlug(title.replace("New event: ", ""))}`}
                         state={to ? null : { eventId }}
                         onClick={onClose}
-                        className={`${quietStyle} bg-cyan-500 hover:brightness-50`}
+                        className={`${quietStyle} bg-cyan-500 text-white hover:brightness-50`}
                       >
                         {label}
                       </Link>
@@ -84,18 +89,20 @@ export default function Notifications({ onClose }) {
             );
           })}
         </ul>
-      </section>
-      {refunding && (
-        <ConfirmModal
-          message="Accept refund?"
-          description="Your booking ends here and its tickets go back to the event."
-          confirmText={texter("REFUND", "REFUNDING")}
-          loading={loading}
-          onConfirm={handleRefund}
-          onClose={() => setRefunding(null)}
-        />
-      )}
-      {message && <ConfirmModal {...message} onClose={closeMessage} />}
+      </m.section>
+      <Popups>
+        {refunding && (
+          <ConfirmModal
+            message="Accept refund?"
+            description="Your booking ends here and its tickets go back to the event."
+            confirmText={texter("REFUND", "REFUNDING")}
+            loading={loading}
+            onConfirm={handleRefund}
+            onClose={() => setRefunding(null)}
+          />
+        )}
+        {message && <ConfirmModal {...message} onClose={closeMessage} />}
+      </Popups>
     </>
   )
 }

@@ -1,9 +1,12 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useLayoutEffect } from "react";
 import { createBrowserRouter, createRoutesFromElements, Outlet, Route, useLocation } from "react-router";
 import { RouterProvider } from "react-router/dom";
+import { LazyMotion } from "motion/react";
 
 import AppLayout from "./components/layout/AppLayout";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
+
+const loadFeatures = () => import("./animations/features").then((features) => features.default);
 
 const Landing = lazy(() => import("./pages/Landing"));
 const Auth = lazy(() => import("./pages/Auth"));
@@ -24,7 +27,7 @@ const Cart = lazy(() => import("./pages/Cart"));
 function ScrollToTop() {
   const { pathname } = useLocation();
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
 
@@ -66,5 +69,9 @@ const router = createBrowserRouter(createRoutesFromElements(
 ));
 
 export default function App() {
-  return <RouterProvider router={router} />;
+  return (
+    <LazyMotion features={loadFeatures}>
+      <RouterProvider router={router} />
+    </LazyMotion>
+  );
 }

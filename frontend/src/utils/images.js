@@ -9,11 +9,12 @@ const resizeImage = (file, width, height) => new Promise((resolve, reject) => {
     canvas.width = width;
     canvas.height = height;
     const context = canvas.getContext("2d");
+    context.imageSmoothingQuality = "high";
     context.fillStyle = "white";
     context.fillRect(0, 0, width, height);
     context.drawImage(img, (width - img.width * scale) / 2, (height - img.height * scale) / 2, img.width * scale, img.height * scale);
     URL.revokeObjectURL(url);
-    resolve(canvas.toDataURL("image/jpeg", 0.85));
+    resolve(canvas.toDataURL("image/jpeg", 0.92));
   };
   img.onerror = () => {
     URL.revokeObjectURL(url);

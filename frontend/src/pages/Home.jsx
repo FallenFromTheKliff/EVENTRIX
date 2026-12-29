@@ -13,8 +13,10 @@ import useLoadingText from "../hooks/useLoadingText";
 import useMessage from "../hooks/useMessage";
 import useSuggestions from "../hooks/useSuggestions";
 
+import Loading from "../components/ui/Loading";
 import Reveal from "../components/ui/Reveal";
 import ConfirmModal from "../components/ui/ConfirmModal";
+import Popups from "../components/ui/Popups";
 import TodayTicket from "../components/transactions/TodayTicket";
 
 import Placeholder from "../assets/images/EVENTRIX-Placeholder.webp";
@@ -60,13 +62,13 @@ export default function Home() {
             <Reveal variant="type">Today's Booking(s)</Reveal>
           </h2>
           <p className="text-gray-300 max-md:order-2 max-md:w-full max-md:pt-3 md:ml-auto md:pb-3">{toDate(now)}</p>
-          <div className="order-1 h-1 w-full bg-zinc-900" />
+          <div className="order-1 h-1 w-full bg-zinc-900 light:bg-zinc-600" />
         </div>
         <Reveal className="mt-6 flex gap-1.5 sm:gap-3">
           {week.map((day) => (
             <div
               key={day}
-              className={`flex flex-1 flex-col items-center gap-1 rounded-md py-3 ${isSameDay(day, now) ? "bg-cyan-500" : "bg-zinc-800"}`}
+              className={`flex flex-1 flex-col items-center gap-1 rounded-md py-3 ${isSameDay(day, now) ? "bg-cyan-500 text-white" : "bg-zinc-800 light:ring-1 light:ring-inset light:ring-zinc-600"}`}
             >
               <span className="text-xs sm:text-sm">{weekdays[day.getDay()]}</span>
               <span className="text-xl font-bold sm:text-2xl">{day.getDate()}</span>
@@ -76,7 +78,7 @@ export default function Home() {
         </Reveal>
         <div className="mt-6 flex flex-col gap-6">
           {bookingsLoading && !bookings.length ? (
-            <p className={messageStyle}>Loading bookings...</p>
+            <Loading>bookings</Loading>
           ) : bookingsError ? (
             <p className={messageStyle}>{bookingsError}</p>
           ) : todays.length ? (
@@ -86,10 +88,10 @@ export default function Home() {
               </Reveal>
             ))
           ) : (
-            <Reveal className="flex flex-col items-center gap-4 bg-zinc-800 text-center rounded-xl px-5 py-12">
+            <Reveal className="flex flex-col items-center gap-4 bg-zinc-800 text-center rounded-xl outlined px-5 py-12">
               <IconTicket size={64} className="text-cyan-400" />
               <p className="text-xl font-bold">Nothing booked for today</p>
-              <Link to="/events" className={`${actionStyle} bg-cyan-500`}>BROWSE EVENTS</Link>
+              <Link to="/events" className={`${actionStyle} bg-cyan-500 text-white`}>BROWSE EVENTS</Link>
             </Reveal>
           )}
         </div>
@@ -107,9 +109,9 @@ export default function Home() {
           </div>
           {suggestions.length ? (
             <div className="mt-6 grid gap-6 sm:grid-cols-2">
-              {suggestions.map((event) => (
-                <Reveal key={event.eventId} className="h-full">
-                  <div className="flex h-full bg-zinc-800 overflow-hidden rounded-xl">
+              {suggestions.map((event, i) => (
+                <Reveal key={event.eventId} order={i} className="h-full">
+                  <div className="flex h-full bg-zinc-800 overflow-hidden rounded-xl outlined">
                     <img src={event.thumbnailUrl || Placeholder} alt={event.title} className="w-28 object-cover md:w-36 2xl:w-52" />
                     <div className="flex min-w-0 flex-1 flex-col gap-3 p-4 md:p-5">
                       <p className="flex items-center gap-2 text-sm text-gray-300">
@@ -124,7 +126,7 @@ export default function Home() {
                       </p>
                       <div className="mt-auto flex items-center justify-between gap-3">
                         <p className="font-semibold text-cyan-400">₱{event.price}</p>
-                        <Link to={`/events/${toSlug(event.title)}`} state={{ eventId: event.eventId }} className={`${actionStyle} bg-cyan-500 py-2!`}>
+                        <Link to={`/events/${toSlug(event.title)}`} state={{ eventId: event.eventId }} className={`${actionStyle} bg-cyan-500 text-white py-2!`}>
                           VIEW
                         </Link>
                       </div>
@@ -143,10 +145,10 @@ export default function Home() {
               <Reveal variant="type">Later This Week</Reveal>
             </h2>
           </div>
-          <Reveal className="mt-6 flex flex-1 flex-col gap-5 bg-zinc-800 rounded-xl p-5 sm:p-6">
+          <Reveal className="mt-6 flex flex-1 flex-col gap-5 bg-zinc-800 rounded-xl outlined p-5 sm:p-6">
             {later.map((booking) => (
               <div key={booking.bookingId} className="flex gap-4">
-                <div className="flex h-20 w-18 shrink-0 flex-col items-center justify-center bg-cyan-500 rounded-md">
+                <div className="flex h-20 w-18 shrink-0 flex-col items-center justify-center bg-cyan-500 text-white rounded-md">
                   <span className="text-sm">{weekdays[new Date(startOf(booking)).getDay()]}</span>
                   <span className="text-3xl font-bold">{new Date(startOf(booking)).getDate()}</span>
                 </div>
@@ -161,24 +163,26 @@ export default function Home() {
               </div>
             ))}
             {!later.length && <p className={emptyStyle}>Nothing else booked this week...</p>}
-            <Link to="/bookings" className={`${actionStyle} mt-auto bg-yellow-500`}>
+            <Link to="/bookings" className={`${actionStyle} mt-auto bg-yellow-500 text-white`}>
               <IconTicket size={20} />
               MY BOOKINGS
             </Link>
           </Reveal>
         </section>
       </div>
-      {attending && (
-        <ConfirmModal
-          message="Did you attend?"
-          description="This marks your booking as Completed, so you can review and comment on the event."
-          confirmText={texter("I ATTENDED", "SAVING")}
-          loading={loading}
-          onConfirm={handleAttend}
-          onClose={() => setAttending(null)}
-        />
-      )}
-      {message && <ConfirmModal {...message} onClose={closeMessage} />}
+      <Popups>
+        {attending && (
+          <ConfirmModal
+            message="Did you attend?"
+            description="This marks your booking as Completed, so you can review and comment on the event."
+            confirmText={texter("I ATTENDED", "SAVING")}
+            loading={loading}
+            onConfirm={handleAttend}
+            onClose={() => setAttending(null)}
+          />
+        )}
+        {message && <ConfirmModal {...message} onClose={closeMessage} />}
+      </Popups>
     </div>
   )
 }

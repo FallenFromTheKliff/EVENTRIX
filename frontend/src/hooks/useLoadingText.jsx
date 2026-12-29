@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { IconLoader2 } from "@tabler/icons-react";
+
+import Equalizer from "../components/ui/Equalizer";
 
 export default function useLoadingText(delay = 1000) {
   const [loading, setLoading] = useState(false);
@@ -16,7 +17,7 @@ export default function useLoadingText(delay = 1000) {
 
   const texter = (idle, busy) => loading ? (
     <span className="flex flex-row items-center justify-center gap-2">
-      <IconLoader2 size={24} className="animate-spin" />
+      <Equalizer />
       {busy}
     </span>
   ) : (

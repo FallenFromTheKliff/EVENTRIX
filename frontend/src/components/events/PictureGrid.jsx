@@ -1,16 +1,22 @@
+import * as m from "motion/react-m";
 import { IconPhoto, IconPlus, IconTrash } from "@tabler/icons-react";
 
+import { pop } from "../../animations/presses";
 import { imageTypes, pickImages } from "../../utils/images";
+
+import useAnimated from "../../hooks/useAnimated";
 
 const tileStyle = "flex aspect-square w-full items-center justify-center rounded-md";
 
 export default function PictureGrid({ pictures, slide, limit, onSlide, onPick, onRemove, onError }) {
+  const animated = useAnimated("presses");
+
   return (
     <div>
       <p className="flex justify-between text-sm">Event Pictures:<span className="text-gray-400">{pictures.length} / {limit}</span></p>
       <div className="mt-1 grid grid-cols-4 gap-3">
         {pictures.map(({ imageUrl }, i) => (
-          <div key={i} className="relative">
+          <m.div key={i} {...animated(pop())} className="relative">
             <button
               type="button"
               title={`Show picture ${i + 1}`}
@@ -23,11 +29,11 @@ export default function PictureGrid({ pictures, slide, limit, onSlide, onPick, o
               type="button"
               title={`Remove picture ${i + 1}`}
               onClick={() => onRemove(i)}
-              className="absolute top-1.5 right-1.5 flex size-8 items-center justify-center bg-red-500 rounded-md transition duration-200 enabled:cursor-pointer enabled:hover:brightness-50 disabled:hidden"
+              className="absolute top-1.5 right-1.5 flex size-8 items-center justify-center bg-red-500 text-white rounded-md transition duration-200 enabled:cursor-pointer enabled:hover:brightness-50 disabled:hidden"
             >
               <IconTrash size={18} />
             </button>
-          </div>
+          </m.div>
         ))}
         {pictures.length < limit && (
           <label className={`${tileStyle} flex-col gap-1 bg-gray-300 text-sm font-bold text-black transition duration-200 has-enabled:cursor-pointer has-enabled:hover:brightness-50 has-disabled:cursor-not-allowed`}>

@@ -15,6 +15,7 @@ import Comments from "../../components/comments/Comments";
 import EventField from "../../components/events/EventField";
 import Avatar from "../../components/ui/Avatar";
 import ConfirmModal from "../../components/ui/ConfirmModal";
+import Popups from "../../components/ui/Popups";
 import Pagination from "../../components/ui/Pagination";
 import Reveal from "../../components/ui/Reveal";
 import Stars from "../../components/ui/Stars";
@@ -56,7 +57,7 @@ export default function Reception() {
             <Reveal variant="type">Event Reception</Reveal>
           </h2>
           <p className="text-gray-300 max-md:order-2 max-md:w-full max-md:pt-3 md:ml-auto md:pb-3">{reviews.filter((item) => !item.reply).length} Review(s) waiting for a reply</p>
-          <div className="order-1 h-1 w-full bg-zinc-900" />
+          <div className="order-1 h-1 w-full bg-zinc-900 light:bg-zinc-600" />
         </div>
         {reviewsError ? (
           <p className={messageStyle}>{reviewsError}</p>
@@ -65,12 +66,12 @@ export default function Reception() {
         ) : (
           <div className="mt-8 grid items-start gap-6 xl:grid-cols-5 xl:gap-8">
             <div className="flex flex-col gap-4 xl:col-span-2">
-              {items.map((item) => (
-                <Reveal key={item.id}>
+              {items.map((item, i) => (
+                <Reveal key={item.id} order={i}>
                   <button
                     type="button"
                     onClick={handleChoose(item.id)}
-                    className={`flex w-full items-center gap-4 bg-zinc-900 text-left rounded-xl p-4 cursor-pointer transition duration-200 hover:brightness-75 ${item.id === review.id ? "ring-4 ring-cyan-500" : ""}`}
+                    className={`flex w-full items-center gap-4 bg-zinc-900 text-left rounded-xl p-4 cursor-pointer transition duration-200 hover:brightness-75 ${item.id === review.id ? "ring-4 ring-cyan-500" : "outlined"}`}
                   >
                     <Avatar name={item.userName} className="size-14" />
                     <span className="min-w-0 flex-1 space-y-2">
@@ -86,7 +87,7 @@ export default function Reception() {
               ))}
               <Pagination page={page} pages={pages} onChange={setPage} className="pt-2" />
             </div>
-            <Reveal key={review.id} variant="right" className="flex flex-col gap-6 bg-zinc-900 rounded-xl p-5 sm:p-8 xl:col-span-3">
+            <Reveal key={review.id} variant="right" className="flex flex-col gap-6 bg-zinc-900 rounded-xl outlined p-5 sm:p-8 xl:col-span-3">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                   <p className="text-gray-300">{review.userName}, {toDate(review.createdAt, "long")}</p>
@@ -113,7 +114,7 @@ export default function Reception() {
                     The first ADMIN to reply closes this Review
                   </p>
                   {!review.reply && (
-                    <button type="button" onClick={handleReply} disabled={loading || !reply.trim()} className={`${actionStyle} bg-green-500`}>
+                    <button type="button" onClick={handleReply} disabled={loading || !reply.trim()} className={`${actionStyle} bg-green-500 text-white`}>
                       {!loading && <IconSend size={20} />}
                       {texter("SEND REPLY", "SENDING")}
                     </button>
@@ -125,7 +126,9 @@ export default function Reception() {
         )}
       </section>
       <Comments />
-      {message && <ConfirmModal {...message} onClose={closeMessage} />}
+      <Popups>
+        {message && <ConfirmModal {...message} onClose={closeMessage} />}
+      </Popups>
     </div>
   )
 }

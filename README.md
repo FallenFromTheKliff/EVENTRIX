@@ -56,6 +56,7 @@ EVENTRIX/
 └── frontend/
     ├── public/
     └── src/
+        ├── animations/                            # Motion animations, one file per kind
         ├── api/                                   # axios client and data loading
         ├── assets/
         │   ├── fonts/
@@ -120,8 +121,8 @@ jwt.secret=<your-own-secret-of-at-least-32-characters>
 
 ```bash
 cd backend
-./gradlew bootRun        # macOS/Linux
-gradlew.bat bootRun      # Windows
+./gradlew bootRun        # macOS, Linux, and Windows PowerShell
+gradlew.bat bootRun      # Windows Command Prompt only
 ```
 
 The API runs on `http://localhost:8080/api` by default, and the tables are created on the first run.

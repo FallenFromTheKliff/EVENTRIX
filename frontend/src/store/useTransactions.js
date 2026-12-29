@@ -1,7 +1,7 @@
 import { create } from "zustand";
 
 import axiosClient from "../api/axiosClient";
-import load from "../api/load";
+import load from "../api/loadTime";
 import { useAuth, resetWithUser } from "./useAuth";
 
 export const useTransactions = create((set, get) => {

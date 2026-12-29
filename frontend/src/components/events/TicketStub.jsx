@@ -1,13 +1,17 @@
+import { tilt } from "../../animations/presses";
 import { ticketBadges } from "../../data/statcheck";
 
-const colors = { USER: "bg-zinc-700", ADMIN: "bg-zinc-800" };
+import useAnimated from "../../hooks/useAnimated";
+
+const colors = { USER: "bg-zinc-700", ADMIN: "bg-zinc-800 outlined" };
 
 export default function TicketStub({ name, role, muted, children }) {
+  const animated = useAnimated("presses");
   const { color, icon: TicketIcon } = ticketBadges[name];
 
   return (
-    <div className="@container">
-      <div className={`flex flex-col ${colors[role]} overflow-hidden rounded-xl [--cut:9rem] [--low:calc(100%-3.25rem)] @max-lg:notch-y @lg:flex-row @lg:notch-x`}>
+    <div {...animated(tilt)} className="@container">
+      <div className={`flex flex-col ${colors[role]} overflow-hidden rounded-xl transition-transform duration-200 [--cut:9rem] [--low:calc(100%-3.25rem)] @max-lg:notch-y @lg:flex-row @lg:notch-x`}>
         <div className={`flex h-13 shrink-0 items-center justify-center gap-3 ${color} @lg:h-auto @lg:w-36 @lg:flex-col ${muted ? "opacity-50" : ""}`}>
           <TicketIcon className="size-7 @lg:size-12" />
           <p className="text-lg font-bold">{name}</p>

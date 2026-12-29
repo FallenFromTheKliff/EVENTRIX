@@ -1,56 +1,60 @@
 import { useState, useEffect, useRef } from "react";
+import { useInView } from "motion/react";
+import * as m from "motion/react-m";
 
-const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#$%&@";
-const hiddenStyles = { up: "opacity-0 translate-y-10", right: "opacity-0 translate-x-10", slide: "opacity-0 translate-x-32", reappear: "opacity-0" };
-const scramble = (text, solved) => [...text].map((char, i) => i < solved || char === " " ? char : letters[Math.floor(Math.random() * letters.length)]).join("");
+import { useAnimations } from "../../store/useAnimations";
 
-export default function Reveal({ children, className = "", variant = "up", ready = true }) {
+import { enter, leave } from "../../animations/entrances";
+import { rollDelay, rolls, scramble } from "../../animations/texts";
+
+import useAnimated from "../../hooks/useAnimated";
+
+function Type({ children }) {
   const ref = useRef(null);
-  const [inView, setInView] = useState(false);
+  const on = useAnimations((state) => state.texts);
+  const inView = useInView(ref, { once: true });
+
+  useEffect(() => {
+    if (!on || !inView) return;
+    const text = ref.current;
+    let roll = 0;
+    const timer = setInterval(() => {
+      roll++;
+      text.style.visibility = "visible";
+      text.textContent = scramble(children, Math.ceil(children.length * roll / rolls));
+      if (roll === rolls) clearInterval(timer);
+    }, rollDelay);
+    return () => clearInterval(timer);
+  }, [on, inView, children]);
+
+  return <span ref={ref} className={on ? "invisible" : ""}>{children}</span>;
+}
+
+function Lazy({ children, className, ready }) {
   const [waited, setWaited] = useState(false);
-  const [text, setText] = useState("");
-  const shown = inView && (ready || waited);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        setInView(true);
-        observer.disconnect();
-      }
-    }, { threshold: 0.1 });
-    observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!inView) return;
     const timer = setTimeout(() => setWaited(true), 500);
     return () => clearTimeout(timer);
-  }, [inView]);
+  }, []);
 
-  useEffect(() => {
-    if (variant !== "type" || !shown) return;
-    let step = 0;
-    const timer = setInterval(() => {
-      step++;
-      setText(scramble(children, Math.ceil(children.length * step / 5)));
-      if (step === 5) clearInterval(timer);
-    }, 80);
-    return () => clearInterval(timer);
-  }, [variant, shown, children]);
-
-  if (variant === "type") return <span ref={ref} className={`transition-opacity duration-300 ${text === children ? "" : "opacity-70"} ${text ? "" : "invisible"}`}>{text || children}</span>;
-
-  if (variant === "lazy") return (
-    <div ref={ref} className={`relative ${className}`}>
-      {!shown && <div className="absolute inset-0 z-10 animate-pulse bg-zinc-700" />}
+  return (
+    <div className={`relative ${className}`}>
+      {!ready && !waited && <div className="absolute inset-0 z-10 animate-pulse bg-zinc-700" />}
       {children}
     </div>
   );
+}
+
+export default function Reveal({ children, ref, className = "", variant = "up", order = 0, among, ready = true }) {
+  const animated = useAnimated("entrances");
+
+  if (variant === "type") return <Type>{children}</Type>;
+  if (variant === "lazy") return <Lazy className={className} ready={ready}>{children}</Lazy>;
 
   return (
-    <div ref={ref} className={`${className} transition duration-500 ${shown ? "" : hiddenStyles[variant]}`}>
+    <m.div ref={ref} {...animated(enter(variant, order))} {...animated(among === undefined ? {} : leave(among))} className={className}>
       {children}
-    </div>
+    </m.div>
   )
 }

@@ -8,6 +8,7 @@ import useMessage from "../../hooks/useMessage";
 
 import EventField from "../events/EventField";
 import ConfirmModal from "../ui/ConfirmModal";
+import Popups from "../ui/Popups";
 
 export default function SettingsForm({ fields, text, busy, success, failure, children, onSave }) {
   const { register, handleSubmit, reset, getValues, formState: { errors } } = useForm();
@@ -37,12 +38,14 @@ export default function SettingsForm({ fields, text, busy, success, failure, chi
         />
       ))}
       <div className="flex justify-end">
-        <button type="submit" disabled={loading} className={`${actionStyle} bg-green-500 max-sm:w-full`}>
+        <button type="submit" disabled={loading} className={`${actionStyle} bg-green-500 text-white max-sm:w-full`}>
           {!loading && <IconCheck size={20} />}
           {texter(text, busy)}
         </button>
       </div>
-      {message && <ConfirmModal {...message} onClose={closeMessage} />}
+      <Popups>
+        {message && <ConfirmModal {...message} onClose={closeMessage} />}
+      </Popups>
     </form>
   )
 }

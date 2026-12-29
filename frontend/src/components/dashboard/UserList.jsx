@@ -1,13 +1,17 @@
 import { useNavigate } from "react-router";
+import * as m from "motion/react-m";
 import { IconArrowUpRight } from "@tabler/icons-react";
 
 import { useDashboard } from "../../store/useDashboard";
 
+import { enter } from "../../animations/entrances";
 import { toDate } from "../../utils/dates";
 import { emptyStyle, messageStyle } from "../../utils/styles";
 
+import useAnimated from "../../hooks/useAnimated";
 import usePagination from "../../hooks/usePagination";
 
+import Loading from "../ui/Loading";
 import Avatar from "../ui/Avatar";
 import Pagination from "../ui/Pagination";
 import Reveal from "../ui/Reveal";
@@ -19,15 +23,16 @@ const visitStyle = "inline-flex size-10 shrink-0 items-center justify-center bg-
 export default function UserList() {
   const navigate = useNavigate();
   const { users, usersLoading, usersError } = useDashboard();
+  const animated = useAnimated("entrances");
   const { page, pages, setPage, items } = usePagination(users);
 
   if (usersError) return <p className={messageStyle}>{usersError}</p>;
-  if (usersLoading) return <p className={messageStyle}>Loading USERS...</p>;
+  if (usersLoading) return <Loading>USERS</Loading>;
   if (!users.length) return <p className={emptyStyle}>No one has registered yet...</p>;
 
   return (
     <>
-      <Reveal className="mt-8 hidden bg-zinc-900 rounded-xl p-2 md:block">
+      <Reveal className="mt-8 hidden bg-zinc-900 rounded-xl outlined p-2 md:block">
         <table className="w-full">
           <thead>
             <tr>
@@ -37,8 +42,8 @@ export default function UserList() {
             </tr>
           </thead>
           <tbody>
-            {items.map(({ userId, name, email, profileImageUrl, city, createdAt, phoneNumber, totalBookings }) => (
-              <tr key={userId} onClick={() => navigate(`/profile/${userId}`)} className="cursor-pointer transition-colors duration-200 hover:bg-cyan-500/20">
+            {items.map(({ userId, name, email, profileImageUrl, city, createdAt, phoneNumber, totalBookings }, i) => (
+              <m.tr key={userId} {...animated(enter("up", i))} onClick={() => navigate(`/profile/${userId}`)} className="cursor-pointer transition-colors duration-200 hover:bg-cyan-500/20">
                 <td className={cellStyle}>
                   <div className="flex items-center gap-4 text-left">
                     <Avatar name={name} image={profileImageUrl} className="size-10" />
@@ -57,15 +62,15 @@ export default function UserList() {
                     <IconArrowUpRight size={22} />
                   </button>
                 </td>
-              </tr>
+              </m.tr>
             ))}
           </tbody>
         </table>
       </Reveal>
       <div className="mt-8 flex flex-col gap-4 md:hidden">
-        {items.map(({ userId, name, email, profileImageUrl, city, createdAt, phoneNumber, totalBookings }) => (
-          <Reveal key={userId}>
-            <div onClick={() => navigate(`/profile/${userId}`)} className="bg-zinc-900 rounded-xl p-5 cursor-pointer">
+        {items.map(({ userId, name, email, profileImageUrl, city, createdAt, phoneNumber, totalBookings }, i) => (
+          <Reveal key={userId} order={i}>
+            <div onClick={() => navigate(`/profile/${userId}`)} className="bg-zinc-900 rounded-xl outlined p-5 cursor-pointer">
               <div className="flex items-center gap-4">
                 <Avatar name={name} image={profileImageUrl} className="size-10" />
                 <div className="min-w-0 flex-1">

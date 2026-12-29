@@ -26,8 +26,8 @@ export default function SupportFAQs() {
         </div>
         <div className="mt-8 grid gap-4 sm:gap-6 md:grid-cols-2">
           {faqs.map(({ question, answer }, i) => (
-            <Reveal key={question} className="flex gap-4 bg-zinc-800 rounded-xl p-5 sm:gap-5 sm:p-6">
-              <span className="flex size-10 shrink-0 items-center justify-center bg-cyan-500 font-bold rounded-full">{i + 1}</span>
+            <Reveal key={question} className="flex gap-4 bg-zinc-800 rounded-xl outlined p-5 sm:gap-5 sm:p-6">
+              <span className="flex size-10 shrink-0 items-center justify-center bg-cyan-500 text-white font-bold rounded-full">{i + 1}</span>
               <div>
                 <h3 className="text-lg leading-snug font-bold">{question}</h3>
                 <p className="mt-1 text-gray-300">{answer}</p>

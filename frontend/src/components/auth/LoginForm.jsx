@@ -11,6 +11,7 @@ import useLoadingText from "../../hooks/useLoadingText";
 import useMessage from "../../hooks/useMessage";
 
 import ConfirmModal from "../ui/ConfirmModal";
+import Popups from "../ui/Popups";
 import AuthField from "./AuthField";
 import SocialButtons from "./SocialButtons";
 
@@ -55,7 +56,7 @@ export default function LoginForm() {
           error={errors.password?.message}
           {...register("password", { required: "Password is required!" })}
         />
-        <button type="submit" disabled={loading} className={`${actionStyle} w-full bg-cyan-500`}>
+        <button type="submit" disabled={loading} className={`${actionStyle} w-full bg-cyan-500 text-white`}>
           {texter("SIGN IN", "SIGNING IN")}
         </button>
         <label className="flex min-h-6 items-center gap-2 text-sm">
@@ -70,7 +71,9 @@ export default function LoginForm() {
           Register here.
         </Link>
       </p>
-      {message && <ConfirmModal {...message} onClose={closeMessage} />}
+      <Popups>
+        {message && <ConfirmModal {...message} onClose={closeMessage} />}
+      </Popups>
     </div>
   )
 }

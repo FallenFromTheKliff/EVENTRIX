@@ -1,22 +1,27 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { useForm, useWatch } from "react-hook-form";
+import * as m from "motion/react-m";
 import { IconArrowLeft, IconArmchair, IconCheck, IconLock, IconPencil, IconPlus, IconTrash, IconX, IconCalendar, IconCategory, IconMapPin, IconFileText, IconTicket, IconCurrencyPeso, IconArchive } from "@tabler/icons-react";
 
 import { useEvents } from "../../store/useEvents";
 
+import { grow } from "../../animations/entrances";
+import { segment } from "../../animations/transitions";
 import { steps, categories, cities, defaultTicketPrice, defaultTicketQuantity, descriptionLimit, lockDays, seatingWords } from "../../data/details";
 import { backLabels } from "../../data/navbox";
 import { eventStatuses } from "../../data/statcheck";
 import { emptyEventValues, eventFormValues, filled } from "../../utils/events";
 import { countWords, findTicket, priceRange, selectedTickets, ticketCount, toPeso, totalPrice, validTicketSetup } from "../../utils/tickets";
 import { dateTaken, doorsOpenAt, startsWithin, toDate, toTime } from "../../utils/dates";
-import { actionStyle, buttonStyle, segmentRow, segmentStyle, titleStyle } from "../../utils/styles";
+import { actionStyle, buttonStyle, titleStyle } from "../../utils/styles";
 
+import useAnimated from "../../hooks/useAnimated";
 import useEventDetails from "../../hooks/useEventDetails";
 import useEventPictures from "../../hooks/useEventPictures";
 import useLoadingText from "../../hooks/useLoadingText";
 import useMessage from "../../hooks/useMessage";
+import useSide from "../../hooks/useSide";
 import useTicketSales from "../../hooks/useTicketSales";
 import useUnsaved from "../../hooks/useUnsaved";
 import useVenueDates from "../../hooks/useVenueDates";
@@ -29,7 +34,9 @@ import PictureGrid from "../../components/events/PictureGrid";
 import Schedule from "../../components/events/Schedule";
 import TicketStub from "../../components/events/TicketStub";
 import CalendarModal from "../../components/ui/CalendarModal";
+import Segments from "../../components/ui/Segments";
 import ConfirmModal from "../../components/ui/ConfirmModal";
+import Popups from "../../components/ui/Popups";
 import Comments from "../../components/comments/Comments";
 
 const lockStyle = "flex items-center gap-2 text-sm text-gray-300";
@@ -41,7 +48,7 @@ export default function EventEditor() {
   const { state } = useLocation();
   const event = useEventDetails(id);
   const { createEvent, updateEvent } = useEvents();
-  const { photo, pictures, changed, slide, setSlide, setImage, addPictures, removePicture } = useEventPictures(event);
+  const { photo, pictures, first, changed, slide, setSlide, setImage, addPictures, removePicture } = useEventPictures(event);
   const { loading, runner, texter } = useLoadingText();
   const { message, succeed, fail, closeMessage } = useMessage();
   const { register, handleSubmit, control, reset, setValue, formState: { isDirty } } = useForm({
@@ -54,6 +61,9 @@ export default function EventEditor() {
   const [step, setStep] = useState(0);
   const [confirming, setConfirming] = useState(false);
   const [picking, setPicking] = useState(false);
+  const side = useSide(step);
+  const animated = useAnimated("transitions");
+  const entered = useAnimated("entrances");
 
   const saved = id && event && eventFormValues(event);
   const locked = Boolean(state?.from) || (event && event.status !== "ACTIVE");
@@ -117,9 +127,9 @@ export default function EventEditor() {
           ) : <Reveal variant="type">Add Event</Reveal>}
         </h2>
       </div>
-      <Reveal variant="lazy" ready={!id || Boolean(event)} className="flex flex-col lg:flex-row bg-zinc-900 overflow-hidden rounded-xl mt-8 lg:min-h-180">
+      <Reveal variant="lazy" ready={!id || Boolean(event)} className="flex flex-col lg:flex-row bg-zinc-900 overflow-hidden rounded-xl outlined mt-8 lg:min-h-180">
         {step === 3 ? (
-          <div className="flex shrink-0 items-center justify-center bg-zinc-700 bg-stage p-6 lg:w-1/2">
+          <div className="flex shrink-0 items-center justify-center bg-zinc-700 bg-stage p-6 light:[--color-zinc-800:#ffffff] lg:w-1/2">
             <div inert className="w-full max-w-88">
               <EventCard event={card} role="USER" />
             </div>
@@ -127,6 +137,8 @@ export default function EventEditor() {
         ) : (
           <EventPreview
             {...card}
+            eventId={event?.eventId}
+            photo={photo}
             images={pictures.map(({ imageUrl }) => imageUrl)}
             index={slide}
             category={values.category}
@@ -135,22 +147,16 @@ export default function EventEditor() {
           />
         )}
         <Reveal variant="right" className="flex min-w-0 flex-1 flex-col p-5 sm:p-8">
-          <div className={`${segmentRow} border-zinc-800 max-sm:text-xs lg:max-xl:gap-2 lg:max-xl:text-xs`}>
-            {steps.map((label, i) => (
-              <button
-                key={label}
-                type="button"
-                onClick={() => setStep(i)}
-                disabled={!id || loading}
-                className={`${segmentStyle} ${i === step ? "border-cyan-500 text-ink" : "border-transparent text-gray-500"}`}
-              >
-                {i + 1}. {label}
-              </button>
-            ))}
-          </div>
+          <Segments
+            labels={steps.map((label, i) => `${i + 1}. ${label}`)}
+            active={step}
+            disabled={!id || loading}
+            className="border-zinc-800 max-sm:text-xs lg:max-xl:gap-2 lg:max-xl:text-xs"
+            onPick={setStep}
+          />
           <form noValidate onSubmit={(e) => e.preventDefault()} className="mt-6 flex flex-1 flex-col">
             <fieldset disabled={locked} className="flex min-w-0 flex-1 flex-col">
-              <fieldset disabled={Boolean(id)} className={step === 0 ? "space-y-5" : "hidden"}>
+              <m.fieldset {...animated(segment(step === 0, side))} disabled={Boolean(id)} className={step === 0 ? "space-y-5" : "hidden"}>
                 <EventField
                   stacked
                   label="Event Title:"
@@ -178,13 +184,13 @@ export default function EventEditor() {
                   readOnly={Boolean(id)}
                   {...register("description")}
                 />
-              </fieldset>
-              <div className={step === 1 ? "space-y-5" : "hidden"}>
+              </m.fieldset>
+              <m.div {...animated(segment(step === 1, side))} className={step === 1 ? "space-y-5" : "hidden"}>
                 <PictureGrid
                   pictures={pictures}
-                  slide={slide}
+                  slide={slide - first}
                   limit={4}
-                  onSlide={setSlide}
+                  onSlide={(index) => setSlide(index + first)}
                   onPick={addPictures}
                   onRemove={removePicture}
                   onError={fail}
@@ -204,7 +210,7 @@ export default function EventEditor() {
                     <p className="mb-1 text-sm">Schedule:</p>
                     <Schedule role="ADMIN" dateTime={card.dateTime} doorsOpen={doorsOpenAt(values.dateTime, values.showTime)} showTime={card.showTime}>
                       <p>{card.dateTime ? toDate(card.dateTime).replace(/, \d+$/, "") : "No date yet"}</p>
-                      <button type="button" onClick={() => setPicking(true)} className={`${actionStyle} bg-cyan-500 px-4 py-2.5 text-sm`}>
+                      <button type="button" onClick={() => setPicking(true)} className={`${actionStyle} bg-cyan-500 text-white px-4 py-2.5 text-sm`}>
                         <IconCalendar size={20} />
                         {card.dateTime ? "CHANGE" : "SET DATE"}
                       </button>
@@ -217,8 +223,8 @@ export default function EventEditor() {
                     {scheduleLocked && <p className={`${lockStyle} mt-1.5`}><IconLock size={18} className="shrink-0 text-yellow-500" />The location, date and show time are locked within {lockDays} days of the event.</p>}
                   </div>
                 </fieldset>
-              </div>
-              <div className={step === 2 ? "flex flex-1 flex-col gap-5" : "hidden"}>
+              </m.div>
+              <m.div {...animated(segment(step === 2, side))} className={step === 2 ? "flex flex-1 flex-col gap-5" : "hidden"}>
                 {id ? (
                   <>
                     <p className={lockStyle}><IconLock size={18} className="shrink-0 text-yellow-500" />Tickets can't change after an event is added.</p>
@@ -238,7 +244,7 @@ export default function EventEditor() {
                               <p className="text-sm font-bold">{percent}%</p>
                             </div>
                             <div className="mt-2 h-3 bg-white/15 overflow-hidden rounded-sm light:bg-slate-300">
-                              <div style={{ width: `${percent}%` }} className="h-full bg-cyan-500 transition-[width] duration-500" />
+                              <m.div {...entered(grow(0))} className="h-full origin-left bg-cyan-500" style={{ width: `${percent}%` }} />
                             </div>
                           </div>
                         </TicketStub>
@@ -284,7 +290,7 @@ export default function EventEditor() {
                       type="button"
                       title={`${enabled ? "Remove" : "Add"} ${name}`}
                       onClick={() => setValue(`ticketTypes.${index}.enabled`, !enabled, { shouldDirty: true })}
-                      className={`${actionStyle} shrink-0 ${enabled ? "self-start bg-red-500 px-3 @lg:self-center" : "bg-cyan-500"}`}
+                      className={`${actionStyle} shrink-0 ${enabled ? "self-start bg-red-500 text-white px-3 @lg:self-center" : "bg-cyan-500 text-white"}`}
                     >
                       {enabled ? <IconTrash size={20} /> : <><IconPlus size={20} />ADD</>}
                     </button>
@@ -302,8 +308,8 @@ export default function EventEditor() {
                     </p>
                   </div>
                 </div>
-              </div>
-              <div className={step === 3 ? "space-y-5" : "hidden"}>
+              </m.div>
+              <m.div {...animated(segment(step === 3, side))} className={step === 3 ? "space-y-5" : "hidden"}>
                 {id ? (
                   <>
                     <EventField
@@ -338,15 +344,15 @@ export default function EventEditor() {
                           `${toDate(card.dateTime, "long")} at ${toTime(card.showTime)} in ${values.location}, ${pictures.length} picture${pictures.length === 1 ? "" : "s"}`,
                           tickets.map(({ name, availableQuantity }) => `${availableQuantity} ${name}`).join(", ")
                         ].map((summary, i) => (
-                          <li key={steps[i]} className="flex items-center gap-4 bg-zinc-800 rounded-xl p-4">
-                            <span className={`flex size-9 shrink-0 items-center justify-center text-white rounded-md ${ready[i] ? "bg-green-500" : "bg-red-500"}`}>
+                          <li key={steps[i]} className="flex items-center gap-4 bg-zinc-800 rounded-xl outlined p-4">
+                            <span className={`flex size-9 shrink-0 items-center justify-center text-white rounded-md ${ready[i] ? "bg-green-500 text-white" : "bg-red-500 text-white"}`}>
                               {ready[i] ? <IconCheck size={20} /> : <IconX size={20} />}
                             </span>
                             <div className="min-w-0 flex-1">
                               <p className="font-bold">{steps[i]}</p>
                               <p className="text-sm text-gray-300 wrap-break-word">{summary}</p>
                             </div>
-                            <button type="button" onClick={() => setStep(i)} className={`${actionStyle} shrink-0 bg-yellow-500 px-3 py-2 text-sm`}>
+                            <button type="button" onClick={() => setStep(i)} className={`${actionStyle} shrink-0 bg-yellow-500 text-white px-3 py-2 text-sm`}>
                               <IconPencil size={20} />
                               EDIT
                             </button>
@@ -356,7 +362,7 @@ export default function EventEditor() {
                     </div>
                   </>
                 )}
-              </div>
+              </m.div>
             </fieldset>
             <div className="flex flex-wrap gap-3 pt-6 sm:gap-6">
               {step > 0 && (
@@ -369,7 +375,7 @@ export default function EventEditor() {
                   type="button"
                   onClick={() => setStep(step + 1)}
                   disabled={!locked && !ready[step]}
-                  className={`${buttonStyle} bg-cyan-500`}
+                  className={`${buttonStyle} bg-cyan-500 text-white`}
                 >
                   NEXT
                 </button>
@@ -379,7 +385,7 @@ export default function EventEditor() {
                   type="button"
                   onClick={() => setConfirming(true)}
                   disabled={!ready.every(Boolean)}
-                  className={`${buttonStyle} bg-green-500 ${id ? "max-sm:basis-full lg:max-xl:basis-full" : ""}`}
+                  className={`${buttonStyle} bg-green-500 text-white ${id ? "max-sm:basis-full lg:max-xl:basis-full" : ""}`}
                 >
                   {id ? "SAVE CHANGES" : "ADD EVENT"}
                 </button>
@@ -389,41 +395,43 @@ export default function EventEditor() {
         </Reveal>
       </Reveal>
       {id && event && <div className="mt-12"><Comments eventId={event.eventId} /></div>}
-      {picking && (
-        <CalendarModal
-          value={values.dateTime}
-          time={values.showTime}
-          days={id ? lockDays : 0}
-          takenDates={takenDates}
-          city={values.location}
-          onPick={(date, time) => {
-            setValue("dateTime", date, { shouldDirty: true });
-            setValue("showTime", time, { shouldDirty: true });
-            setPicking(false);
-          }}
-          onClose={() => setPicking(false)}
-        />
-      )}
-      {confirming && (
-        <ConfirmModal
-          message={id ? "Save changes?" : "Add event?"}
-          description={id ? "This will update the event with your changes." : "This will publish the event and notify the USERs."}
-          confirmText={texter(id ? "SAVE" : "ADD", id ? "SAVING" : "ADDING")}
-          loading={loading}
-          onConfirm={handleSubmit(onSubmission)}
-          onClose={() => setConfirming(false)}
-        />
-      )}
-      {message && <ConfirmModal {...message} onClose={handleClose} />}
-      {blocker.state === "blocked" && (
-        <ConfirmModal
-          message="Discard changes?"
-          description="Your unsaved changes will be lost."
-          confirmText="DISCARD"
-          onConfirm={blocker.proceed}
-          onClose={blocker.reset}
-        />
-      )}
+      <Popups>
+        {picking && (
+          <CalendarModal
+            value={values.dateTime}
+            time={values.showTime}
+            days={id ? lockDays : 0}
+            takenDates={takenDates}
+            city={values.location}
+            onPick={(date, time) => {
+              setValue("dateTime", date, { shouldDirty: true });
+              setValue("showTime", time, { shouldDirty: true });
+              setPicking(false);
+            }}
+            onClose={() => setPicking(false)}
+          />
+        )}
+        {confirming && (
+          <ConfirmModal
+            message={id ? "Save changes?" : "Add event?"}
+            description={id ? "This will update the event with your changes." : "This will publish the event and notify the USERs."}
+            confirmText={texter(id ? "SAVE" : "ADD", id ? "SAVING" : "ADDING")}
+            loading={loading}
+            onConfirm={handleSubmit(onSubmission)}
+            onClose={() => setConfirming(false)}
+          />
+        )}
+        {message && <ConfirmModal {...message} onClose={handleClose} />}
+        {blocker.state === "blocked" && (
+          <ConfirmModal
+            message="Discard changes?"
+            description="Your unsaved changes will be lost."
+            confirmText="DISCARD"
+            onConfirm={blocker.proceed}
+            onClose={blocker.reset}
+          />
+        )}
+      </Popups>
     </div>
   )
 }

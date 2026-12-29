@@ -17,7 +17,7 @@ export const eventStatuses = [
 
 export const ticketBadges = {
   STANDARD: { color: "bg-cyan-500 text-white", icon: IconTicket },
-  VIP: { color: "bg-blue-950 text-yellow-400", icon: IconCrown }
+  VIP: { color: "bg-blue-950 text-(--color-yellow-400)", icon: IconCrown }
 };
 
 export const categoryIcons = { Concert: IconMicrophone2, Festival: IconConfetti };

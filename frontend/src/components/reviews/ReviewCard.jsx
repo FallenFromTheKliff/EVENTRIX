@@ -10,7 +10,7 @@ import Placeholder from "../../assets/images/EVENTRIX-Placeholder.webp";
 
 export default function ReviewCard({ review, image, onEdit }) {
   return (
-    <div className="flex h-full flex-col gap-5 bg-zinc-800 rounded-xl p-5 sm:p-6">
+    <div className="flex h-full flex-col gap-5 bg-zinc-800 rounded-xl outlined p-5 sm:p-6">
       <div className="flex items-center gap-4 sm:gap-5">
         <img src={image || Placeholder} alt={review.eventTitle} className="size-20 rounded-md object-cover" />
         <div className="min-w-0 flex-1 space-y-2">
@@ -36,7 +36,7 @@ export default function ReviewCard({ review, image, onEdit }) {
       ) : onEdit && (
         <div className="flex items-center justify-between gap-4 border-t border-zinc-700 pt-5">
           <p className="text-sm text-gray-400">No reply yet, so you can still edit this</p>
-          <button type="button" onClick={onEdit} className={`${actionStyle} bg-yellow-500 !py-2`}>
+          <button type="button" onClick={onEdit} className={`${actionStyle} bg-yellow-500 text-white !py-2`}>
             <IconPencil size={20} />
             EDIT
           </button>

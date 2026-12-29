@@ -8,8 +8,10 @@ import { emptyStyle, messageStyle, titleStyle } from "../utils/styles";
 import useMessage from "../hooks/useMessage";
 import usePagination from "../hooks/usePagination";
 
+import Loading from "../components/ui/Loading";
 import Reveal from "../components/ui/Reveal";
 import ConfirmModal from "../components/ui/ConfirmModal";
+import Popups from "../components/ui/Popups";
 import Pagination from "../components/ui/Pagination";
 import ReviewCard from "../components/reviews/ReviewCard";
 import ReviewForm from "../components/reviews/ReviewForm";
@@ -43,7 +45,7 @@ export default function Reviews() {
   };
 
   if (reviewsError || bookingsError) return <p className={messageStyle}>{reviewsError ?? bookingsError}</p>;
-  if ((reviewsLoading && !reviews.length) || (bookingsLoading && !bookings.length)) return <p className={messageStyle}>Loading Reviews...</p>;
+  if ((reviewsLoading && !reviews.length) || (bookingsLoading && !bookings.length)) return <Loading>Reviews</Loading>;
 
   return (
     <div className="flex flex-1 flex-col gap-12">
@@ -54,13 +56,13 @@ export default function Reviews() {
             <Reveal variant="type">My Event Reviews</Reveal>
           </h2>
           <p className="text-gray-300 max-md:order-2 max-md:w-full max-md:pt-3 md:ml-auto md:pb-3">{waiting.length ? `${waiting.length} event(s) waiting for your Review` : "One Review per completed event"}</p>
-          <div className="order-1 h-1 w-full bg-zinc-900" />
+          <div className="order-1 h-1 w-full bg-zinc-900 light:bg-zinc-600" />
         </div>
         <Reveal key={editing?.id ?? booking?.eventId} className="mt-8">
           {booking ? (
             <ReviewForm booking={booking} review={editing} onSave={handleSave} onCancel={() => setEditing(null)} />
           ) : (
-            <p className="bg-zinc-800 text-center text-gray-300 rounded-xl px-5 py-12">Attend an event first, then you can review it here.</p>
+            <p className="bg-zinc-800 text-center text-gray-300 rounded-xl outlined px-5 py-12">Attend an event first, then you can review it here.</p>
           )}
         </Reveal>
       </section>
@@ -73,8 +75,8 @@ export default function Reviews() {
         </div>
         {reviews.length ? (
           <div className="mt-8 grid gap-6 md:grid-cols-2 xl:gap-8">
-            {items.map((review) => (
-              <Reveal key={review.id} className="h-full">
+            {items.map((review, i) => (
+              <Reveal key={review.id} order={i} className="h-full">
                 <ReviewCard
                   review={review}
                   image={bookings.find(({ eventId }) => eventId === review.eventId)?.eventImageUrl}
@@ -88,7 +90,9 @@ export default function Reviews() {
         )}
         <Pagination page={page} pages={pages} onChange={setPage} className="pt-8" />
       </section>
-      {message && <ConfirmModal {...message} onClose={closeMessage} />}
+      <Popups>
+        {message && <ConfirmModal {...message} onClose={closeMessage} />}
+      </Popups>
     </div>
   )
 }

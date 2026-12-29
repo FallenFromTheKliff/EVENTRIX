@@ -1,14 +1,14 @@
 const inputBase = "w-full bg-white/15 rounded-md p-3 focus:outline-2 light:bg-white light:ring-1 light:ring-inset light:ring-zinc-600";
-const pressStyle = "transition duration-200 enabled:cursor-pointer enabled:hover:brightness-50 disabled:opacity-50";
+const pressStyle = "transition duration-200 enabled:cursor-pointer enabled:hover:brightness-50 enabled:active:scale-95 disabled:opacity-50";
 
 export const inputStyle = `${inputBase} focus:outline-cyan-500`;
 export const registerInputStyle = `${inputBase} focus:outline-yellow-500`;
-export const segmentStyle = "-mb-1 border-b-4 pb-3 whitespace-nowrap transition duration-300 enabled:cursor-pointer enabled:hover:brightness-50";
+export const segmentStyle = "relative -mb-1 border-b-4 border-transparent pb-3 whitespace-nowrap transition duration-300 enabled:cursor-pointer enabled:hover:brightness-50";
 export const segmentRow = "flex justify-between gap-2 border-b-4 text-sm sm:justify-start sm:gap-6 sm:text-base";
 export const buttonStyle = `flex-1 font-bold rounded-md py-3 text-center whitespace-nowrap ${pressStyle}`;
 export const actionStyle = "flex items-center justify-center gap-2 text-center font-bold rounded-md px-5 py-3 cursor-pointer transition duration-200 hover:brightness-50 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100";
 export const quietStyle = `flex h-10 items-center justify-center gap-1.5 text-xs font-bold rounded-md px-2.5 sm:h-8 ${pressStyle}`;
-export const removeStyle = `flex items-center gap-2 bg-red-500 text-sm font-bold rounded-md px-3 py-2 ${pressStyle}`;
+export const removeStyle = `flex items-center gap-2 bg-red-500 text-white text-sm font-bold rounded-md px-3 py-2 ${pressStyle}`;
 export const bookingButton = `flex min-h-11 w-full items-center justify-center rounded-md py-2 text-center text-sm font-bold md:min-h-0 ${pressStyle}`;
 export const pillStyle = "w-full bg-white/5 text-gray-300 rounded-md p-3 cursor-default resize-none focus:outline-none light:bg-slate-100 light:ring-1 light:ring-inset light:ring-zinc-700";
 export const iconStyle = "absolute left-3 top-1/2 -translate-y-1/2 text-cyan-400";

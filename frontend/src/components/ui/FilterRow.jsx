@@ -1,6 +1,6 @@
 import DroppingDown from "./DroppingDown";
 
-const wrapStyle = "relative bg-zinc-900 rounded-md";
+const wrapStyle = "relative bg-zinc-900 rounded-md light:ring-1 light:ring-inset light:ring-zinc-600";
 const iconStyle = "absolute left-3 top-1/2 -translate-y-1/2 text-gray-400";
 const filterStyle = "bg-transparent rounded-md py-2 focus:outline-2 focus:outline-cyan-500";
 

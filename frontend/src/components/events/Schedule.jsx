@@ -2,7 +2,7 @@ import { IconChevronRight } from "@tabler/icons-react";
 
 import { toDate, toTime } from "../../utils/dates";
 
-const colors = { USER: "bg-zinc-700", ADMIN: "bg-zinc-800" };
+const colors = { USER: "bg-zinc-700", ADMIN: "bg-zinc-800 outlined" };
 const timeStyle = "text-lg font-bold whitespace-nowrap @md:text-2xl";
 
 export default function Schedule({ role, dateTime, doorsOpen, showTime, children }) {

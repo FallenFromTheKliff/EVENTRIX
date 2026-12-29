@@ -13,6 +13,7 @@ import useMessage from "../../hooks/useMessage";
 
 import EventField from "../events/EventField";
 import ConfirmModal from "../ui/ConfirmModal";
+import Popups from "../ui/Popups";
 import Stars from "../ui/Stars";
 
 const traitStyle = "min-h-11 border-2 text-sm font-bold rounded-full px-4 py-2 cursor-pointer transition duration-200 hover:brightness-50";
@@ -41,7 +42,7 @@ export default function ReviewForm({ booking, review, onSave, onCancel }) {
   });
 
   return (
-    <div className="flex flex-col bg-zinc-800 overflow-hidden rounded-xl md:flex-row">
+    <div className="flex flex-col bg-zinc-800 overflow-hidden rounded-xl outlined md:flex-row">
       <div className="flex shrink-0 flex-col items-center justify-center gap-5 bg-linear-to-b from-cyan-500 to-blue-950 text-center text-white p-6 md:w-72 xl:w-100 xl:p-8 light:to-blue-600">
         <Icon size={80} />
         <div>
@@ -78,15 +79,17 @@ export default function ReviewForm({ booking, review, onSave, onCancel }) {
         <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
           <p className="text-sm text-gray-400">You can edit this until an ADMIN replies.</p>
           <div className="flex gap-3">
-            {review && <button type="button" onClick={onCancel} disabled={loading} className={`${actionStyle} flex-1 bg-gray-600`}>CANCEL</button>}
-            <button type="button" onClick={handleSubmit} disabled={loading || !stars || !trait} className={`${actionStyle} flex-1 bg-green-500 whitespace-nowrap`}>
+            {review && <button type="button" onClick={onCancel} disabled={loading} className={`${actionStyle} flex-1 bg-gray-600 text-white`}>CANCEL</button>}
+            <button type="button" onClick={handleSubmit} disabled={loading || !stars || !trait} className={`${actionStyle} flex-1 bg-green-500 text-white whitespace-nowrap`}>
               {!loading && <IconSend size={20} />}
               {review ? texter("SAVE REVIEW", "SAVING") : texter("SUBMIT REVIEW", "SUBMITTING")}
             </button>
           </div>
         </div>
       </div>
-      {message && <ConfirmModal {...message} onClose={closeMessage} />}
+      <Popups>
+        {message && <ConfirmModal {...message} onClose={closeMessage} />}
+      </Popups>
     </div>
   )
 }
