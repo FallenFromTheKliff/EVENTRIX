@@ -12,10 +12,17 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class NotificationService {
+    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("MMMM d", Locale.ENGLISH);
+    private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH);
+
     @Autowired private NotificationRepo notificationRepository;
     @Autowired private UserRepo userRepository;
 
@@ -37,6 +44,45 @@ public class NotificationService {
 
     public void notifyBooker(Booking booking, NotificationType type, String title, String message) {
         send(booking.getUser(), type, booking.getEvent(), booking.getBookingId(), title, message);
+    }
+
+    public void notifyChange(User user, Event event, LocalDateTime oldStart, String oldLocation, boolean picturesChanged) {
+        Notification notification = notificationRepository
+                .findFirstByUserUserIdAndEventIdAndTypeAndSeenFalse(user.getUserId(), event.getEventId(), NotificationType.EVENT_CHANGED)
+                .orElseGet(Notification::new);
+        if (notification.getId() == null) {
+            notification.setUser(user);
+            notification.setType(NotificationType.EVENT_CHANGED);
+            notification.setEventId(event.getEventId());
+            notification.setTitle(event.getTitle() + " has changed");
+            notification.setOldStart(oldStart);
+            notification.setOldLocation(oldLocation);
+        }
+        notification.setPicturesChanged(notification.isPicturesChanged() || picturesChanged);
+        notification.setMessage(describeChange(notification, event));
+        notification.setCreatedAt(LocalDateTime.now());
+        if (!notification.getMessage().isEmpty()) {
+            notificationRepository.save(notification);
+        } else if (notification.getId() != null) {
+            notificationRepository.delete(notification);
+        }
+    }
+
+    private String describeChange(Notification notification, Event event) {
+        LocalDateTime oldStart = notification.getOldStart();
+        LocalDateTime start = event.startsAt();
+        List<String> changes = new ArrayList<>();
+        boolean moved = !oldStart.toLocalDate().equals(start.toLocalDate()) || !event.getLocation().equals(notification.getOldLocation());
+        if (moved) {
+            changes.add(event.getTitle() + " moved from " + oldStart.format(DATE_FORMAT) + " in " + notification.getOldLocation() +
+                    " to " + start.format(DATE_FORMAT) + " in " + event.getLocation() + ".");
+        }
+        if (!oldStart.toLocalTime().equals(start.toLocalTime())) {
+            changes.add("The show now starts at " + start.format(TIME_FORMAT) + " instead of " + oldStart.format(TIME_FORMAT) + ".");
+        }
+        if (notification.isPicturesChanged()) changes.add("The event has new pictures.");
+        if (moved) changes.add("You can get a refund in My Bookings any time before it starts.");
+        return String.join(" ", changes);
     }
 
     public void notifyAdmins(NotificationType type, Event event, Long bookingId, String title, String message) {

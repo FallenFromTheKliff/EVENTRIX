@@ -9,9 +9,12 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 public interface NotificationRepo extends JpaRepository<Notification, Long> {
     List<Notification> findTop50ByUserUserIdOrderByCreatedAtDescIdDesc(Long userId);
+
+    Optional<Notification> findFirstByUserUserIdAndEventIdAndTypeAndSeenFalse(Long userId, Long eventId, NotificationType type);
 
     boolean existsByEventIdAndType(Long eventId, NotificationType type);
 

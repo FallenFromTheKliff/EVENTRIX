@@ -21,10 +21,12 @@ public class BookingResponseDTO {
     private Long eventId;
     private String eventImageUrl;
     private LocalDateTime eventDateTime;
+    private LocalDateTime eventShowTime;
     private String eventLocation;
     private String eventCategory;
     private EventStatus eventStatus;
     private LocalDateTime closingDeadline;
+    private boolean refundable;
     private String ticketName;
     private String userName;
     private String userEmail;

@@ -45,7 +45,7 @@ export default function EventEditor() {
   }, [state?.eventId, getEventById]);
 
   const event = fetched ?? getEvent(id);
-  const locked = event?.status === "ARCHIVED" || Boolean(state?.from);
+  const locked = ["CLOSING", "ARCHIVED"].includes(event?.status) || Boolean(state?.from);
   const eventId = event?.eventId;
 
   const { register, handleSubmit, control, reset, setValue, formState: { isDirty } } = useForm({
@@ -182,6 +182,7 @@ export default function EventEditor() {
                   label="Event Title:"
                   icon={IconFileText}
                   placeholder="Enter the event title"
+                  readOnly={Boolean(id)}
                   {...register("title")}
                 />
                 <EventField

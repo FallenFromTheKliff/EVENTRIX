@@ -31,6 +31,7 @@ import java.util.stream.Collectors;
 @Service
 public class EventService {
     private static final int CLOSING_DAYS = 3;
+    private static final int LOCK_DAYS = 3;
 
     @Autowired private EventRepo eventRepository;
     @Autowired private EventLikeRepo eventLikeRepository;
@@ -109,21 +110,45 @@ public class EventService {
             throw new IllegalStateException("Only active events can be edited.");
         }
         checkDetails(eventDetails);
-        checkTicketTypes(eventDetails.getTicketTypes());
         checkVenue(eventDetails, id);
-        event.setDescription(eventDetails.getDescription());
+        LocalDateTime oldStart = event.startsAt();
+        String oldLocation = event.getLocation();
+        boolean picturesChanged = event.getPreviewImages().size() != eventDetails.getPreviewImages().size() ||
+                eventDetails.getPreviewImages().stream().anyMatch(image -> image.getId() == null);
+        checkSchedule(event, eventDetails);
         event.setDateTime(eventDetails.getDateTime());
         event.setLocation(eventDetails.getLocation());
-        event.setPrice(eventDetails.getPrice());
-        event.setTotalTickets(eventDetails.getTotalTickets());
         event.setDoorsOpen(eventDetails.getDoorsOpen());
         event.setShowTime(eventDetails.getShowTime());
-        event.setCategory(eventDetails.getCategory());
-        event.setImageUrl(eventDetails.getImageUrl());
-        syncTicketTypes(event, eventDetails.getTicketTypes());
         syncPreviewImages(event, eventDetails.getPreviewImages());
         Event saved = eventRepository.save(event);
+        announceChanges(saved, oldStart, oldLocation, picturesChanged);
         return eventDetails.getStatus() == null || eventDetails.getStatus() == EventStatus.ACTIVE ? saved : archiveEvent(id);
+    }
+
+    private void checkSchedule(Event event, Event eventDetails) {
+        if (event.startsAt().equals(eventDetails.startsAt()) && eventDetails.getLocation().equals(event.getLocation())) return;
+        LocalDateTime limit = LocalDateTime.now().plusDays(LOCK_DAYS);
+        if (event.startsAt().isBefore(limit)) {
+            throw new IllegalStateException("The date, show time and city are locked within 3 days of the event.");
+        }
+        if (eventDetails.startsAt().isBefore(limit)) {
+            throw new IllegalStateException("The new date must be at least 3 days away.");
+        }
+    }
+
+    private void announceChanges(Event event, LocalDateTime oldStart, String oldLocation, boolean picturesChanged) {
+        boolean cityChanged = !event.getLocation().equals(oldLocation);
+        if (oldStart.equals(event.startsAt()) && !cityChanged && !picturesChanged) return;
+        List<Booking> bookings = bookingRepository.findByEventAndStatusIn(event, BookingStatus.HOLDING);
+        if (cityChanged || !oldStart.toLocalDate().equals(event.startsAt().toLocalDate())) {
+            bookings.forEach(booking -> booking.setRefundable(true));
+        }
+        bookings.stream()
+                .map(Booking::getUser)
+                .collect(Collectors.toMap(User::getUserId, user -> user, (first, second) -> first))
+                .values()
+                .forEach(user -> notificationService.notifyChange(user, event, oldStart, oldLocation, picturesChanged));
     }
 
     private void checkTicketTypes(List<TicketType> ticketTypes) {
@@ -134,27 +159,6 @@ public class EventService {
                 throw new RuntimeException("Ticket types must be unique and either STANDARD or VIP.");
             }
             ticketType.setName(name);
-        }
-    }
-
-    private void syncTicketTypes(Event event, List<TicketType> incoming) {
-        Set<Long> keptIds = incoming.stream().map(TicketType::getId).filter(Objects::nonNull).collect(Collectors.toSet());
-        event.getTicketTypes().removeIf(existing -> !keptIds.contains(existing.getId()));
-        for (TicketType details : incoming) {
-            if (details.getId() == null) {
-                details.setEvent(event);
-                event.getTicketTypes().add(details);
-            } else {
-                event.getTicketTypes().stream()
-                        .filter(existing -> existing.getId().equals(details.getId()))
-                        .findFirst()
-                        .ifPresent(existing -> {
-                            existing.setName(details.getName());
-                            existing.setPrice(details.getPrice());
-                            existing.setAvailableQuantity(details.getAvailableQuantity());
-                            existing.setDescription(details.getDescription());
-                        });
-            }
         }
     }
 

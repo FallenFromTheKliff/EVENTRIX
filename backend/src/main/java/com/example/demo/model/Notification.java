@@ -35,6 +35,15 @@ public class Notification {
     @Column(name = "booking_id")
     private Long bookingId;
 
+    @Column(name = "old_start")
+    private LocalDateTime oldStart;
+
+    @Column(name = "old_location")
+    private String oldLocation;
+
+    @Column(name = "pictures_changed", columnDefinition = "boolean default false")
+    private boolean picturesChanged;
+
     @Column(nullable = false)
     private boolean seen;
 

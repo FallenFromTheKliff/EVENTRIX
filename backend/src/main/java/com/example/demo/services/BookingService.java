@@ -45,6 +45,9 @@ public class BookingService {
         if (booking.getStatus() != BookingStatus.PAID) {
             throw new IllegalStateException("Only paid bookings can be marked as completed.");
         }
+        if (booking.getEvent().startsAt().isAfter(LocalDateTime.now())) {
+            throw new IllegalStateException("Bookings can only be completed after the event starts.");
+        }
         booking.setStatus(BookingStatus.COMPLETED);
         return toDTO(bookingRepository.save(booking));
     }
@@ -52,8 +55,11 @@ public class BookingService {
     @Transactional
     public void cancelBooking(Long bookingId, String userEmail) {
         Booking booking = findOwnedBooking(bookingId, userEmail);
-        if (!booking.getEvent().getDateTime().isAfter(LocalDateTime.now())) {
-            throw new IllegalStateException("Bookings can only be cancelled before the event date");
+        if (booking.getStatus() != BookingStatus.PAID) {
+            throw new IllegalStateException("Only paid bookings can be cancelled.");
+        }
+        if (!booking.getEvent().startsAt().isAfter(LocalDateTime.now())) {
+            throw new IllegalStateException("Bookings can only be cancelled before the event starts.");
         }
         booking.setStatus(BookingStatus.PROCESSING);
         booking.setAdminNotes("Cancellation requested by user");
@@ -86,7 +92,7 @@ public class BookingService {
     @Transactional
     public BookingResponseDTO acceptRefund(Long bookingId, String userEmail) {
         Booking booking = findOwnedBooking(bookingId, userEmail);
-        if (booking.getEvent().getStatus() != EventStatus.CLOSING || !BookingStatus.HOLDING.contains(booking.getStatus())) {
+        if (!canRefund(booking)) {
             throw new IllegalStateException("This booking has no refund to accept.");
         }
         refund(booking);
@@ -115,6 +121,12 @@ public class BookingService {
                         "Doors open on " + doorsOpen.format(OPENING_FORMAT) + " in " + event.getLocation() + ".");
             }
         }
+    }
+
+    private boolean canRefund(Booking booking) {
+        Event event = booking.getEvent();
+        return BookingStatus.HOLDING.contains(booking.getStatus()) &&
+                (event.getStatus() == EventStatus.CLOSING || booking.isRefundable() && event.startsAt().isAfter(LocalDateTime.now()));
     }
 
     private void returnTickets(Booking booking) {
@@ -147,10 +159,12 @@ public class BookingService {
                 .eventId(booking.getEvent().getEventId())
                 .eventImageUrl(booking.getEvent().getImageUrl())
                 .eventDateTime(booking.getEvent().getDateTime())
+                .eventShowTime(booking.getEvent().getShowTime())
                 .eventLocation(booking.getEvent().getLocation())
                 .eventCategory(booking.getEvent().getCategory())
                 .eventStatus(booking.getEvent().getStatus())
                 .closingDeadline(booking.getEvent().getClosingDeadline())
+                .refundable(canRefund(booking))
                 .ticketName(booking.getTicketType() != null ? booking.getTicketType().getName() : null)
                 .userName(booking.getUser().getName())
                 .userEmail(booking.getUser().getEmail())

@@ -43,7 +43,7 @@ public class EventCommentService {
         Event event = eventRepository.findById(eventId)
                 .orElseThrow(() -> new RuntimeException("Event not found"));
         User user = userRepository.getByEmail(userEmail);
-        if (!bookingRepository.existsByUserAndEventAndStatus(user, event, BookingStatus.COMPLETED)) {
+        if (event.startsAt().isAfter(LocalDateTime.now()) || !bookingRepository.existsByUserAndEventAndStatus(user, event, BookingStatus.COMPLETED)) {
             throw new RuntimeException("You can only comment on events you have a completed booking for.");
         }
         commentRepository.findFirstByUserAndEventOrderByCreatedAtDesc(user, event)

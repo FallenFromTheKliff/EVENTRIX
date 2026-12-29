@@ -44,6 +44,9 @@ public class Booking {
     @Column(nullable = false)
     private BookingStatus status;
 
+    @Column(columnDefinition = "boolean default false")
+    private boolean refundable;
+
     @Column(name = "admin_notes", columnDefinition = "TEXT")
     private String adminNotes;
 

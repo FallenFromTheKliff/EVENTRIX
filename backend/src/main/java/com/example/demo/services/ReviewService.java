@@ -48,7 +48,7 @@ public class ReviewService {
         Event event = eventRepository.findById(eventId)
                 .orElseThrow(() -> new RuntimeException("Event not found"));
         User user = userRepository.getByEmail(userEmail);
-        if (!bookingRepository.existsByUserAndEventAndStatus(user, event, BookingStatus.COMPLETED)) {
+        if (event.startsAt().isAfter(LocalDateTime.now()) || !bookingRepository.existsByUserAndEventAndStatus(user, event, BookingStatus.COMPLETED)) {
             throw new RuntimeException("You can only review events you have a completed booking for.");
         }
         if (reviewRepository.findByUserUserIdAndEventEventId(user.getUserId(), eventId).isPresent()) {
