@@ -1,4 +1,5 @@
 import { ticketNames, defaultTicketPrice, defaultTicketQuantity } from "../data/details";
+import { isUpcoming } from "./dates";
 
 export const findTicket = (ticketTypes = [], name) => ticketTypes.find((ticket) => ticket.name === name);
 export const selectedTickets = (tickets) => tickets.filter(({ enabled }) => enabled);
@@ -16,6 +17,7 @@ export const priceRange = (ticketTypes) => ticketNames
   .filter(Boolean)
   .map(({ price }) => `₱${price}`)
   .join(" - ");
+export const isClosed = ({ status, showTime, dateTime }) => status !== "ACTIVE" || !isUpcoming(showTime ?? dateTime);
 export const isSoldOut = ({ status, ticketTypes }) => status === "ACTIVE" && ticketTypes.length > 0 && ticketTypes.every(({ availableQuantity }) => availableQuantity < 1);
 
 export const emptySelection = Object.fromEntries(ticketNames.map((name) => [name, { enabled: false, quantity: String(defaultTicketQuantity) }]));
@@ -41,3 +43,4 @@ export const toBooking = ({ id, ticketType, quantity, ...item }) => ({
   totalAmount: ticketType.price * quantity,
   status: "PENDING"
 });
+export const toPeso = (value) => `₱${Number(value).toLocaleString("en-US", { minimumFractionDigits: 2 })}`;

@@ -1,8 +1,10 @@
+import { IconClock, IconMail, IconMapPin, IconPhone } from "@tabler/icons-react";
+
 export const contacts = [
-  { label: "Email:", value: "info@eventrix.com" },
-  { label: "Hotline:", value: "+63 912 354 6789 (Philippines)" },
-  { label: "Office Address:", value: "EVENTRIX Tower, Makati City, Philippines" },
-  { label: "Operating Hours:", value: "Monday - Friday, 9:00 AM - 6:00 PM (UTC+8)" }
+  { label: "Email", value: "info@eventrix.com", icon: IconMail },
+  { label: "Hotline", value: "+63 912 354 6789 (Philippines)", icon: IconPhone },
+  { label: "Office Address", value: "EVENTRIX Tower, Makati City, Philippines", icon: IconMapPin },
+  { label: "Operating Hours", value: "Monday - Friday, 9:00 AM - 6:00 PM (UTC+8)", icon: IconClock }
 ]
 
 export const faqs = [

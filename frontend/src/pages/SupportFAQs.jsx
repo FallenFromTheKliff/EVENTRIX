@@ -1,5 +1,7 @@
 import { contacts, faqs } from "../data/support";
+import { titleStyle } from "../utils/styles";
 
+import ContactStrip from "../components/ui/ContactStrip";
 import Reveal from "../components/ui/Reveal";
 
 export default function SupportFAQs() {
@@ -8,33 +10,31 @@ export default function SupportFAQs() {
       <title>Support | EVENTRIX</title>
       <section>
         <div className="flex border-b-4 border-zinc-900">
-          <h2 className="-mb-1 border-b-4 border-cyan-500 pb-3 text-3xl font-bold">
+          <h2 className={titleStyle}>
             <Reveal variant="type">Support</Reveal>
           </h2>
         </div>
-        <Reveal className="mt-8 space-y-4 text-xl text-gray-300">
-          {contacts.map(({ label, value }) => (
-            <p key={label}>
-              <strong className="text-white">{label}</strong>{" "}
-              {value}
-            </p>
-          ))}
+        <Reveal className="mt-8">
+          <ContactStrip contacts={contacts} className="bg-zinc-800" />
         </Reveal>
       </section>
       <section>
         <div className="flex border-b-4 border-zinc-900">
-          <h2 className="-mb-1 border-b-4 border-cyan-500 pb-3 text-3xl font-bold">
+          <h2 className={titleStyle}>
             <Reveal variant="type">FAQs</Reveal>
           </h2>
         </div>
-        <Reveal className="mt-8 space-y-8 text-lg text-gray-300">
+        <div className="mt-8 grid gap-4 sm:gap-6 md:grid-cols-2">
           {faqs.map(({ question, answer }, i) => (
-            <div key={question} className="space-y-2">
-              <p><strong className="text-xl text-white">Q{i + 1}: {question}</strong></p>
-              <p>{answer}</p>
-            </div>
+            <Reveal key={question} className="flex gap-4 bg-zinc-800 rounded-xl p-5 sm:gap-5 sm:p-6">
+              <span className="flex size-10 shrink-0 items-center justify-center bg-cyan-500 font-bold rounded-full">{i + 1}</span>
+              <div>
+                <h3 className="text-lg leading-snug font-bold">{question}</h3>
+                <p className="mt-1 text-gray-300">{answer}</p>
+              </div>
+            </Reveal>
           ))}
-        </Reveal>
+        </div>
       </section>
     </div>
   )

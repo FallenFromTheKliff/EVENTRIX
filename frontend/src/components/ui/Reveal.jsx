@@ -33,9 +33,9 @@ export default function Reveal({ children, className = "", variant = "up", ready
     let step = 0;
     const timer = setInterval(() => {
       step++;
-      setText(scramble(children, Math.ceil(children.length * step / 10)));
-      if (step === 10) clearInterval(timer);
-    }, 50);
+      setText(scramble(children, Math.ceil(children.length * step / 5)));
+      if (step === 5) clearInterval(timer);
+    }, 80);
     return () => clearInterval(timer);
   }, [variant, shown, children]);
 

@@ -6,10 +6,13 @@ import { toDate } from "../../utils/dates";
 import { adminColumns, bookingButton, bookingColumns } from "../../utils/styles";
 import { bookingStatuses, ticketBadges } from "../../data/statcheck";
 
-import Placeholder from "../../assets/images/EVENTRIX-Placeholder.jpeg";
+import Receipt from "./Receipt";
+
+import Placeholder from "../../assets/images/EVENTRIX-Placeholder.webp";
 
 export default function BookingCard({ booking, children, admin = false }) {
   const [open, setOpen] = useState(false);
+  const [receipt, setReceipt] = useState(false);
   const { label, color } = bookingStatuses[booking.status] ?? bookingStatuses.PENDING;
   const { color: ticketColor, icon: TicketIcon } = ticketBadges[booking.ticketName] ?? ticketBadges.STANDARD;
   const { pathname } = useLocation();
@@ -17,7 +20,7 @@ export default function BookingCard({ booking, children, admin = false }) {
   return (
     <>
       <div className={`overflow-hidden rounded-xl ${admin ? "bg-zinc-900" : "bg-zinc-800"}`}>
-        <div className={`grid items-center gap-3 px-5 py-4 ${admin ? `${adminColumns} text-sm` : `${bookingColumns} gap-4 px-6`}`}>
+        <div className={`hidden items-center gap-3 px-5 py-4 md:grid ${admin ? `${adminColumns} text-sm` : `${bookingColumns} gap-4 px-6`}`}>
           {admin && (
             <p className="truncate" title={booking.userEmail || booking.userName}>
               {booking.userName || booking.userEmail || "—"}
@@ -31,17 +34,38 @@ export default function BookingCard({ booking, children, admin = false }) {
           </p>
           <button
             type="button"
-            onClick={() => setOpen((current) => !current)}
-            aria-expanded={open}
+            onClick={() => setOpen(!open)}
             className="w-full rounded-md bg-yellow-500 py-2 text-xs font-bold transition duration-200 cursor-pointer hover:brightness-50"
           >
+            {open ? "COLLAPSE" : "VIEW DETAILS"}
+          </button>
+        </div>
+        <div className="p-4 md:hidden">
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <h3 className="text-lg leading-tight font-bold">{booking.eventTitle}</h3>
+              {admin && <p className="mt-1 text-sm text-gray-300">{booking.userName || booking.userEmail}</p>}
+            </div>
+            <p className={`shrink-0 pt-0.5 text-right text-sm ${color}`}>{label}</p>
+          </div>
+          <div className="mt-3 flex justify-between gap-4 text-sm">
+            <div>
+              <p className="text-gray-400">Tickets</p>
+              <p className="font-bold">{booking.quantity}</p>
+            </div>
+            <div className="text-right">
+              <p className="text-gray-400">Reference ID</p>
+              <p className="font-bold">{booking.bookingReference || "—"}</p>
+            </div>
+          </div>
+          <button type="button" onClick={() => setOpen(!open)} className={`${bookingButton} mt-4 bg-yellow-500`}>
             {open ? "COLLAPSE" : "VIEW DETAILS"}
           </button>
         </div>
         <div className={`grid transition-all duration-300 ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
           <div className="overflow-hidden">
             <div className={`border-t ${admin ? "border-zinc-600" : "border-zinc-700"}`}>
-              <div className="flex flex-col gap-6 px-6 pt-5 pb-6 lg:flex-row lg:items-stretch">
+              <div className="flex flex-col gap-6 px-4 pt-5 pb-6 md:px-6 lg:flex-row lg:items-stretch">
                 <img
                   src={booking.eventImageUrl || Placeholder}
                   alt={booking.eventTitle || "Event"}
@@ -76,6 +100,11 @@ export default function BookingCard({ booking, children, admin = false }) {
                   </div>
                   <div className="flex w-full flex-col justify-center gap-2 md:w-60 md:shrink-0">
                     {children}
+                    {["PAID", "COMPLETED"].includes(booking.status) && (
+                      <button type="button" onClick={() => setReceipt(true)} className={`${bookingButton} bg-cyan-500`}>
+                        RECEIPT
+                      </button>
+                    )}
                     {!booking.cartItemId && (
                       <Link
                         to={`${admin ? "/edit-event" : "/events"}/${toSlug(booking.eventTitle)}`}
@@ -92,6 +121,7 @@ export default function BookingCard({ booking, children, admin = false }) {
           </div>
         </div>
       </div>
+      {receipt && <Receipt bookingId={booking.bookingId} onClose={() => setReceipt(false)} />}
     </>
   );
 }

@@ -6,6 +6,7 @@ import { useAuth, resetWithUser } from "./useAuth";
 
 import { toSlug, eventChanges, eventPayload } from "../utils/events";
 import { emptyEventFilters, months } from "../utils/filters";
+import { today } from "../utils/dates";
 
 const getUrl = () => useAuth.getState().user.role === "ADMIN" ? "/admin/events" : "/events";
 const toParams = ({ name, category, date, status }) => {
@@ -19,6 +20,7 @@ export const useEvents = create((set, get) => ({
   eventsError: null,
   filters: emptyEventFilters,
   favoritesOnly: false,
+  favorites: [],
 
   handleFilter: ({ target: { name, value } }) => set({ filters: { ...get().filters, [name]: value } }),
   toggleFavoritesOnly: () => set({ favoritesOnly: !get().favoritesOnly }),
@@ -30,12 +32,15 @@ export const useEvents = create((set, get) => ({
     if (filters === get().filters) set(loaded);
   },
   getEventById: async (id) => (await axiosClient.get(`/events/${id}`)).data,
-  getEventBySlug: async (slug) => (await axiosClient.get(getUrl())).data.find(({ title }) => toSlug(title) === slug),
+  getAllEvents: async () => (await axiosClient.get(getUrl())).data,
+  getEventBySlug: async (slug) => (await get().getAllEvents()).find(({ title }) => toSlug(title) === slug),
+  getPastEvents: async () => (await axiosClient.get("/admin/events", { params: { status: "ACTIVE", endDate: `${today()}T00:00:00`, startDate: "2000-01-01T00:00:00" } })).data,
 
-  getFavorites: async () => (await axiosClient.get("/events/favorites")).data,
+  refreshFavorites: async () => set({ favorites: (await axiosClient.get("/events/favorites")).data }),
   toggleFavorite: async (id) => {
     const liked = (await axiosClient.post(`/user/events/${id}/like`)).data === "LIKED";
-    set({ events: get().events.map((event) => event.eventId === id ? { ...event, liked, likeCount: event.likeCount + (liked ? 1 : -1) } : event) });
+    const update = (event) => event.eventId === id ? { ...event, liked } : event;
+    set({ events: get().events.map(update), favorites: get().favorites.map(update) });
   },
 
   getVenueDates: async (location, excludeId) => (await axiosClient.get("/admin/events/venue-dates", { params: { location, excludeId } })).data,

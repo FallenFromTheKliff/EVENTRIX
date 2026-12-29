@@ -10,8 +10,8 @@ import { backLabels } from "../../data/navbox";
 import { eventStatuses } from "../../data/statcheck";
 import { emptyEventValues, eventFormValues, filled } from "../../utils/events";
 import { selectedTickets, ticketCount, validTicketSetup } from "../../utils/tickets";
-import { dateTaken, doorsOpenAt, startsWithin, today } from "../../utils/dates";
-import { buttonStyle, segmentStyle, removeStyle } from "../../utils/styles";
+import { dateTaken, doorsOpenAt, startsWithin, toDate, toTime } from "../../utils/dates";
+import { buttonStyle, segmentRow, segmentStyle, removeStyle, titleStyle } from "../../utils/styles";
 
 import useEventDetails from "../../hooks/useEventDetails";
 import useEventPictures from "../../hooks/useEventPictures";
@@ -23,7 +23,9 @@ import useVenueDates from "../../hooks/useVenueDates";
 import Reveal from "../../components/ui/Reveal";
 import PictureSlider from "../../components/events/PictureSlider";
 import EventField from "../../components/events/EventField";
+import CalendarModal from "../../components/ui/CalendarModal";
 import ConfirmModal from "../../components/ui/ConfirmModal";
+import Comments from "../../components/comments/Comments";
 
 export default function EventEditor() {
   const { slug: id } = useParams();
@@ -42,6 +44,7 @@ export default function EventEditor() {
 
   const [step, setStep] = useState(0);
   const [confirming, setConfirming] = useState(false);
+  const [picking, setPicking] = useState(false);
 
   const saved = id && event && eventFormValues(event);
   const locked = Boolean(state?.from) || (event && event.status !== "ACTIVE");
@@ -80,7 +83,7 @@ export default function EventEditor() {
     <div>
       <title>{id ? event && `${event.title} | EVENTRIX` : "Add Event | EVENTRIX"}</title>
       <div className="flex border-b-4 border-zinc-900">
-        <h2 className="flex items-center gap-3 -mb-1 border-b-4 border-cyan-500 pb-3 text-3xl font-bold">
+        <h2 className={`flex flex-wrap items-center gap-x-3 ${titleStyle}`}>
           {id ? (
             <>
               <Link
@@ -96,8 +99,8 @@ export default function EventEditor() {
           ) : <Reveal variant="type">Add Event</Reveal>}
         </h2>
       </div>
-      <Reveal variant="lazy" ready={!id || Boolean(event)} className="flex flex-col lg:flex-row bg-zinc-900 overflow-hidden rounded-xl mt-8">
-        <div className="relative flex flex-col items-center justify-center bg-gray-100 text-gray-400 min-h-180 overflow-hidden lg:w-1/2">
+      <Reveal variant="lazy" ready={!id || Boolean(event)} className="flex flex-col lg:flex-row bg-zinc-900 overflow-hidden rounded-xl mt-8 lg:min-h-180">
+        <div className="relative flex h-80 shrink-0 flex-col items-center justify-center bg-gray-100 text-gray-400 overflow-hidden sm:h-112 lg:h-auto lg:w-1/2">
           {pictures.length ? (
             <PictureSlider images={pictures.map(({ imageUrl }) => imageUrl)} index={slide} alt="Event" onChange={setSlide} />
           ) : (
@@ -108,15 +111,15 @@ export default function EventEditor() {
             </div>
           )}
         </div>
-        <Reveal variant="right" className="relative flex flex-1 flex-col p-8">
-          <div className="flex gap-6 border-b-4 border-zinc-800">
+        <Reveal variant="right" className="flex min-w-0 flex-1 flex-col p-5 sm:p-8">
+          <div className={`${segmentRow} border-zinc-800 max-sm:text-xs`}>
             {steps.map((label, i) => (
               <button
                 key={label}
                 type="button"
                 onClick={() => setStep(i)}
                 disabled={!id || loading}
-                className={`${segmentStyle} ${i === step ? "border-cyan-500 text-white" : "border-transparent text-gray-500"} ${id ? "enabled:cursor-pointer enabled:hover:brightness-50" : ""}`}
+                className={`${segmentStyle} ${i === step ? "border-cyan-500 text-ink" : "border-transparent text-gray-500"}`}
               >
                 {i + 1}. {label}
               </button>
@@ -163,7 +166,7 @@ export default function EventEditor() {
                   onError={fail}
                 >
                   {pictures.length > 0 && (
-                    <button type="button" onClick={removePicture} className={`${removeStyle} mt-2 ml-32`}>
+                    <button type="button" onClick={removePicture} className={`${removeStyle} mt-2 sm:ml-32`}>
                       <IconTrash size={18} />
                       REMOVE PHOTO
                     </button>
@@ -180,23 +183,30 @@ export default function EventEditor() {
                     onSelect={(value) => setValue("location", value, { shouldDirty: true })}
                   />
                   <EventField
-                    type="date"
+                    type="calendar"
                     label="Date:"
                     icon={IconCalendar}
+                    placeholder="Choose the date"
+                    text={values.dateTime && toDate(`${values.dateTime}T00:00`)}
                     hint={scheduleLocked && `The location, date and show time are locked within ${lockDays} days of the event.`}
-                    min={id ? undefined : today()}
                     error={early ? id ? `The new date must be at least ${lockDays} days away!` : "Date cannot be earlier than now!" : taken ? "Location is unavailable on or beside that date!" : ""}
-                    {...register("dateTime")}
+                    onSelect={() => setPicking(true)}
                   />
-                  <EventField type="time" label="Show Time:" icon={IconClock} {...register("showTime")} />
+                  <EventField
+                    type="calendar"
+                    label="Show Time:"
+                    icon={IconClock}
+                    placeholder="Choose the show time"
+                    text={values.showTime && toTime(`${values.dateTime}T${values.showTime}`)}
+                    onSelect={() => setPicking(true)}
+                  />
                 </fieldset>
                 <EventField
-                  type="time"
                   name="doorsOpen"
                   label="Doors Open:"
                   icon={IconClock}
                   hint="Doors open 2 hours before the show time."
-                  value={doorsOpenAt(values.dateTime, values.showTime).slice(11, 16)}
+                  value={values.showTime ? toTime(doorsOpenAt(values.dateTime, values.showTime)) : "—"}
                   readOnly
                 />
               </div>
@@ -257,7 +267,7 @@ export default function EventEditor() {
                   onPick={([picture]) => setImage(picture)}
                   onError={fail}
                 >
-                  {photo && <img src={photo} alt="Display Picture" className="aspect-5/4 h-40 mt-2 ml-32 object-cover rounded-md" />}
+                  {photo && <img src={photo} alt="Display Picture" className="aspect-5/4 h-40 mt-2 object-cover sm:ml-32 rounded-md" />}
                 </EventField>
                 {id && (
                   <EventField
@@ -271,7 +281,7 @@ export default function EventEditor() {
                 )}
               </div>
             </fieldset>
-            <div className="flex gap-6 pt-4">
+            <div className="flex flex-wrap gap-3 pt-6 sm:gap-6">
               {step > 0 && (
                 <button type="button" onClick={() => setStep(step - 1)} className={`${buttonStyle} bg-gray-300 text-black`}>
                   BACK
@@ -292,7 +302,7 @@ export default function EventEditor() {
                   type="button"
                   onClick={() => setConfirming(true)}
                   disabled={!ready.every(Boolean)}
-                  className={`${buttonStyle} bg-green-500`}
+                  className={`${buttonStyle} bg-green-500 ${id ? "max-sm:basis-full" : ""}`}
                 >
                   {id ? "SAVE CHANGES" : "ADD EVENT"}
                 </button>
@@ -301,6 +311,22 @@ export default function EventEditor() {
           </form>
         </Reveal>
       </Reveal>
+      {id && event && <div className="mt-12"><Comments eventId={event.eventId} /></div>}
+      {picking && (
+        <CalendarModal
+          value={values.dateTime}
+          time={values.showTime}
+          days={id ? lockDays : 0}
+          takenDates={takenDates}
+          city={values.location}
+          onPick={(date, time) => {
+            setValue("dateTime", date, { shouldDirty: true });
+            setValue("showTime", time, { shouldDirty: true });
+            setPicking(false);
+          }}
+          onClose={() => setPicking(false)}
+        />
+      )}
       {confirming && (
         <ConfirmModal
           message={id ? "Save changes?" : "Add event?"}

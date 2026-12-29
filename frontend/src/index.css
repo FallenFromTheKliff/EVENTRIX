@@ -6,12 +6,96 @@
   font-display: swap;
 }
 
+@custom-variant light (&:where(.light, .light *));
+
 @theme {
   --background-image-landing: url("/src/assets/images/EVENTRIX-Landing.webp");
+  --background-image-stage: url("/src/assets/images/Background-USER.svg");
+  --background-image-staff: url("/src/assets/images/Background-ADMIN.svg");
+  --color-ink: #ffffff;
   --font-word: "Open Sans", sans-serif;
+}
+
+@utility notch-x {
+  mask: radial-gradient(circle 14px at var(--cut) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 14px at var(--cut) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+}
+
+@utility notch-y {
+  mask: radial-gradient(circle 14px at 0 calc(100% - var(--low)), #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 14px at 100% calc(100% - var(--low)), #0000 98%, #000) right / 51% 100% no-repeat;
+}
+
+@utility torn {
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 16px 8px repeat-x, linear-gradient(#000 0 0) top / 100% calc(100% - 8px) no-repeat;
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--color-zinc-700) var(--color-zinc-900);
+  scrollbar-color: var(--color-zinc-600) transparent;
+}
+
+.light {
+  --background-image-stage: url("/src/assets/images/Background-USER-Light.svg");
+  --background-image-staff: url("/src/assets/images/Background-ADMIN-Light.svg");
+  --color-ink: #0f172a;
+  --color-zinc-600: #cbd5e1;
+  --color-zinc-700: #e4e8ee;
+  --color-zinc-800: #ffffff;
+  --color-zinc-900: #ffffff;
+  --color-slate-900: #ffffff;
+  --color-slate-950: #ffffff;
+  --color-cyan-400: #0e7490;
+}
+
+.light .bg-staff {
+  --color-zinc-800: #eef1f5;
+}
+
+.light .text-gray-300 {
+  color: #475569;
+}
+
+.light :is(.text-gray-400, .text-gray-500) {
+  color: #64748b;
+}
+
+.light :is(.text-green-400, .text-green-500) {
+  color: #15803d;
+}
+
+.light :is(.text-red-400, .text-red-500) {
+  color: #dc2626;
+}
+
+.light :is(.text-yellow-400, .text-yellow-500):not(.bg-blue-950) {
+  color: #a16207;
+}
+
+.light :is(.border-zinc-900, .border-gray-500) {
+  border-color: #cbd5e1;
+}
+
+.light .h-1.bg-zinc-900 {
+  background-color: #cbd5e1;
+}
+
+.light :is(.bg-cyan-500, .bg-yellow-500, .bg-green-500, .bg-red-500, .bg-gray-600) {
+  color: #ffffff;
+}
+
+.light main .rounded-xl:is(.bg-zinc-800, .bg-zinc-900):not(.ring-4) {
+  box-shadow: 0 0 0 1px #dbe1e8;
+}
+
+.light main .rounded-md:is(.bg-zinc-800, .bg-zinc-900) {
+  box-shadow: inset 0 0 0 1px #cbd5e1;
+}
+
+@page {
+  margin: 10mm;
+}
+
+@media print {
+  body:has(> .receipt) > :not(.receipt) {
+    display: none;
+  }
 }

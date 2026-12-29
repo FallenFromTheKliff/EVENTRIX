@@ -1,16 +1,52 @@
+import { useState, useEffect } from "react";
+import { useLocation } from "react-router";
+import { IconChartBar, IconUsers } from "@tabler/icons-react";
+
+import { useDashboard } from "../../store/useDashboard";
+
+import { titleStyle } from "../../utils/styles";
+
+import Overview from "../../components/dashboard/Overview";
+import UserList from "../../components/dashboard/UserList";
 import Reveal from "../../components/ui/Reveal";
 
+const tabs = [
+  { label: "OVERVIEW", icon: IconChartBar },
+  { label: "USERS", icon: IconUsers }
+];
+
 export default function Dashboard() {
+  const { state } = useLocation();
+  const refreshUsers = useDashboard((store) => store.refreshUsers);
+  const [tab, setTab] = useState(state?.tab ?? "OVERVIEW");
+
+  useEffect(() => {
+    refreshUsers();
+  }, [refreshUsers]);
+
   return (
-    <div>
+    <div className="flex flex-1 flex-col">
       <title>Dashboard | EVENTRIX</title>
-      <section>
-        <div className="flex border-b-4 border-zinc-900">
-          <h2 className="-mb-1 border-b-4 border-cyan-500 pb-3 text-3xl font-bold">
-            <Reveal variant="type">Dashboard</Reveal>
-          </h2>
+      <div className="flex flex-wrap items-end justify-between gap-x-4">
+        <h2 className={`relative ${titleStyle}`}>
+          <Reveal variant="type">Dashboard</Reveal>
+        </h2>
+        <div className="flex gap-3 max-md:order-2 max-md:mt-3 max-md:w-full md:mb-3">
+          {tabs.map(({ label, icon: Icon }) => (
+            <button
+              key={label}
+              type="button"
+              onClick={() => setTab(label)}
+              className={`flex min-h-11 items-center justify-center gap-2 ${tab === label ? "bg-cyan-500" : "bg-zinc-900"} font-bold rounded-md px-5 py-2 cursor-pointer transition duration-200 hover:brightness-50 max-md:flex-1`}
+            >
+              <Icon size={20} />
+              {label}
+            </button>
+          ))}
         </div>
-      </section>
+        <div className="order-1 h-1 w-full bg-zinc-900" />
+      </div>
+      {tab === "OVERVIEW" ? <Overview /> : <UserList />}
     </div>
   )
 }

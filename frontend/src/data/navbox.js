@@ -1,10 +1,10 @@
-import { IconCalendarEvent, IconCalendarPlus, IconHelpCircle, IconHome, IconLayoutDashboard, IconReceipt, IconSettings, IconTicket, IconUser, IconMessageStar } from "@tabler/icons-react";
+import { IconCalendarEvent, IconCalendarPlus, IconHelpCircle, IconHome, IconLayoutDashboard, IconReceipt, IconSettings, IconTicket, IconUser, IconMessageStar, IconInfoCircle, IconLifebuoy, IconMessageQuestion } from "@tabler/icons-react";
 
 export const sectionsss = [
-  { id: "home", label: "Home" },
-  { id: "about", label: "About" },
-  { id: "support", label: "Support" },
-  { id: "questions", label: "FAQs" }
+  { id: "home", label: "Home", icon: IconHome },
+  { id: "about", label: "About", icon: IconInfoCircle },
+  { id: "support", label: "Support", icon: IconLifebuoy },
+  { id: "questions", label: "FAQs", icon: IconMessageQuestion }
 ]
 
 export const rolesss = {
@@ -52,5 +52,6 @@ export const menusss = [
 export const backLabels = {
   "/bookings": "My Bookings",
   "/cart": "My Cart",
-  "/transactions": "Transaction History"
+  "/transactions": "Transaction History",
+  "/home": "Home"
 }

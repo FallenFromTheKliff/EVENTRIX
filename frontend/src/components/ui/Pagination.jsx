@@ -2,7 +2,7 @@ import { IconChevronsLeft, IconChevronsRight } from "@tabler/icons-react";
 
 import Reveal from "./Reveal";
 
-const buttonStyle = "flex size-9 items-center justify-center rounded-md text-sm transition duration-200 cursor-pointer hover:brightness-50";
+const buttonStyle = "flex size-11 items-center justify-center rounded-md text-sm transition duration-200 cursor-pointer hover:brightness-50 sm:size-9";
 
 export default function Pagination({ page, pages, onChange, className = "" }) {
   if (!pages) return null;

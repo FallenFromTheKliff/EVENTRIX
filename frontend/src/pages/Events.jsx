@@ -3,8 +3,9 @@ import { useEffect } from "react";
 import { useAuth } from "../store/useAuth";
 import { useEvents } from "../store/useEvents";
 
-import { emptyStyle, messageStyle } from "../utils/styles";
+import { emptyStyle, messageStyle, titleStyle } from "../utils/styles";
 import { adminEventFilters, eventFilters, eventOptions } from "../utils/filters";
+import { isClosed } from "../utils/tickets";
 
 import useDebouncing from "../hooks/useDebouncing";
 import usePagination from "../hooks/usePagination";
@@ -19,7 +20,8 @@ export default function Events() {
   const { events, eventsLoading, eventsError, filters, handleFilter, favoritesOnly, refreshEvents } = useEvents();
   const debouncedFilters = useDebouncing(filters);
   const debouncedFavorites = useDebouncing(favoritesOnly);
-  const { page, pages, setPage, items } = usePagination(debouncedFavorites ? events.filter(({ liked }) => liked) : events);
+  const sortedEvents = role === "ADMIN" ? events : events.toSorted((a, b) => isClosed(a) - isClosed(b));
+  const { page, pages, setPage, items } = usePagination(debouncedFavorites ? sortedEvents.filter(({ liked }) => liked) : sortedEvents);
   const fields = role === "ADMIN" ? adminEventFilters : eventFilters;
 
   useEffect(() => {
@@ -35,14 +37,14 @@ export default function Events() {
     <div className="flex flex-1 flex-col">
       <title>Events | EVENTRIX</title>
       <div className="flex flex-wrap items-end gap-x-4">
-        <h2 className="relative -mb-1 border-b-4 border-cyan-500 pb-3 text-3xl font-bold">
+        <h2 className={`relative ${titleStyle}`}>
           <Reveal variant="type">{role === "ADMIN" ? "Manage Events" : "Events"}</Reveal>
         </h2>
-        <Reveal variant="slide" className="ml-auto">
+        <Reveal variant="slide" className="ml-auto max-sm:order-2 max-sm:mt-3 max-sm:w-full">
           <FilterRow fields={fields.filter(({ type }) => type === "search")} filters={filters} options={eventOptions} onChange={handleChange} />
         </Reveal>
-        <div className="bg-zinc-900 order-1 2xl:order-2 h-1 w-full" />
-        <Reveal variant="slide" className="order-2 2xl:order-1 mt-3 2xl:mt-0">
+        <div className="order-1 h-1 w-full bg-zinc-900 2xl:order-2" />
+        <Reveal variant="slide" className="order-2 w-full sm:mt-3 2xl:order-1 2xl:mt-0 2xl:w-auto">
           <FilterRow fields={fields.filter(({ type }) => type !== "search")} filters={filters} options={eventOptions} onChange={handleChange} />
         </Reveal>
       </div>

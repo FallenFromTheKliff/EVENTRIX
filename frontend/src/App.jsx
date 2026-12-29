@@ -53,6 +53,7 @@ const router = createBrowserRouter(createRoutesFromElements(
           <Route path="/cart" element={<Cart />} />
         </Route>
         <Route element={<ProtectedRoute roles={["ADMIN"]} />}>
+          <Route path="/profile/:id" element={<Profile />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/reception" element={<Reception />} />
           <Route path="/transactions" element={<Transactions />} />

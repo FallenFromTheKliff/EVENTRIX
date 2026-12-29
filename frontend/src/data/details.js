@@ -57,6 +57,7 @@ export const traits = {
   Positive: ["Unforgettable", "Great Vibes", "Well Organized"],
   Negative: ["Overpriced", "Overcrowded", "Disorganized", "Underwhelming"]
 };
+export const traitStyle = (trait) => traits.Positive.includes(trait) ? "bg-green-500/20 text-green-400" : "bg-red-500/20 text-red-400";
 
 export const ticketNames = ["STANDARD", "VIP"];
 export const ticketTypes = ticketNames.map((name) => ({ value: name, label: name }));
@@ -64,6 +65,8 @@ export const defaultTicketPrice = 200;
 export const defaultTicketQuantity = 1;
 
 export const lockDays = 3;
+export const times = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
+export const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const phonePattern = /^[0-9]{11}$/;

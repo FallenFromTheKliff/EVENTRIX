@@ -23,8 +23,11 @@ export const cartFilters = [
   { name: "date", type: "select", all: "All Dates", icon: IconCalendar }
 ];
 
+export const transactionFilters = [eventFilters[0], ...cartFilters.slice(1)];
+
 export const bookingFilters = [
-  ...cartFilters,
+  { ...cartFilters[0], placeholder: "Search bookings..." },
+  ...cartFilters.slice(1),
   { name: "status", type: "select", all: "All Statuses", icon: IconArchive }
 ];
 

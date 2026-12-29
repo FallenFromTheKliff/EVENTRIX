@@ -7,9 +7,9 @@ import { useCart } from "../store/useCart";
 import { backLabels } from "../data/navbox";
 import { defaultTicketQuantity } from "../data/details";
 import { paymentMethods } from "../data/payment";
-import { totalPrice, validSeats, isSoldOut } from "../utils/tickets";
+import { totalPrice, validSeats, isClosed, isSoldOut } from "../utils/tickets";
 import { toDate, toTime } from "../utils/dates";
-import { segmentStyle, buttonStyle, tagStyle } from "../utils/styles";
+import { segmentRow, segmentStyle, buttonStyle, tagStyle, titleStyle } from "../utils/styles";
 
 import useEventDetails from "../hooks/useEventDetails";
 import useLoadingText from "../hooks/useLoadingText";
@@ -20,8 +20,9 @@ import Reveal from "../components/ui/Reveal";
 import ConfirmModal from "../components/ui/ConfirmModal";
 import PictureSlider from "../components/events/PictureSlider";
 import EventField from "../components/events/EventField";
+import Comments from "../components/comments/Comments";
 
-import Placeholder from "../assets/images/EVENTRIX-Placeholder.jpeg";
+import Placeholder from "../assets/images/EVENTRIX-Placeholder.webp";
 
 const methodStyle = "flex flex-1 items-center justify-center bg-white rounded-md py-3 cursor-pointer transition-colors duration-200 hover:bg-gray-300";
 
@@ -34,7 +35,7 @@ export default function EventView() {
   const { tickets, chosen, updateTicket } = useSeats(event?.ticketTypes, state?.cartItemIds ? cartItems.filter(({ id }) => state.cartItemIds.includes(id)) : cartItems);
   const { loading, runner, texter } = useLoadingText();
   const { message, succeed, fail, closeMessage } = useMessage();
-  const segments = state?.payment ? ["Payment"] : event?.status === "ACTIVE" && !state?.from && !isSoldOut(event) ? ["Details", "Seats"] : ["Details"];
+  const segments = state?.payment ? ["Payment"] : event && !state?.from && !isClosed(event) && !isSoldOut(event) ? ["Details", "Seats"] : ["Details"];
 
   const [slide, setSlide] = useState(0);
   const [segment, setSegment] = useState(segments[0]);
@@ -78,7 +79,7 @@ export default function EventView() {
     <div>
       <title>{`${event.title} | EVENTRIX`}</title>
       <div className="flex border-b-4 border-zinc-900">
-        <h2 className="flex items-center gap-3 -mb-1 border-b-4 border-cyan-500 pb-3 text-3xl font-bold">
+        <h2 className={`flex flex-wrap items-center gap-x-3 ${titleStyle}`}>
           <Link to={state?.from ?? "/events"} className="flex items-center gap-3 transition duration-200 hover:brightness-50">
             <IconArrowLeft size={32} />
             <Reveal variant="type">{backLabels[state?.from] ?? "Events"}</Reveal>
@@ -86,8 +87,8 @@ export default function EventView() {
           <span>/ <Reveal variant="type">{event.title}</Reveal></span>
         </h2>
       </div>
-      <Reveal variant="lazy" className="flex flex-col lg:flex-row bg-zinc-800 min-h-180 overflow-hidden rounded-xl mt-8">
-        <div className="relative min-h-112 overflow-hidden lg:w-1/2">
+      <Reveal variant="lazy" className="flex flex-col lg:flex-row bg-zinc-800 overflow-hidden rounded-xl mt-8 lg:min-h-180">
+        <div className="relative h-80 shrink-0 overflow-hidden sm:h-112 lg:h-auto lg:w-1/2">
           <PictureSlider
             images={event.previewImages.length ? event.previewImages.map(({ imageUrl }) => imageUrl) : [Placeholder]}
             index={slide}
@@ -95,15 +96,15 @@ export default function EventView() {
             onChange={setSlide}
           />
         </div>
-        <Reveal variant="right" className="relative flex flex-1 flex-col p-8">
-          <div className="flex gap-6 border-b-4 border-zinc-900">
+        <Reveal variant="right" className="flex min-w-0 flex-1 flex-col p-5 sm:p-8">
+          <div className={`${segmentRow} border-zinc-900`}>
             {segments.map((label) => (
               <button
                 key={label}
                 type="button"
                 onClick={() => setSegment(label)}
                 disabled={loading}
-                className={`${segmentStyle} ${label === segment ? "border-cyan-500 text-white" : "border-transparent text-gray-500"} enabled:cursor-pointer enabled:hover:brightness-50`}
+                className={`${segmentStyle} ${label === segment ? "border-cyan-500 text-ink" : "border-transparent text-gray-500"}`}
               >
                 {label}
               </button>
@@ -120,7 +121,7 @@ export default function EventView() {
                 <p className="-mb-3 text-sm">Additional Details:</p>
                 <EventField name="eventDate" icon={IconCalendarEvent} value={toDate(event.dateTime)} readOnly />
                 <EventField name="eventLocation" icon={IconMapPin} value={event.location} readOnly />
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid gap-4 sm:grid-cols-2">
                   <EventField name="doorsOpen" icon={IconClock} value={`Doors Open: ${toTime(event.doorsOpen)}`} readOnly />
                   <EventField name="showTime" icon={IconClock} value={`Show Time: ${toTime(event.showTime)}`} readOnly />
                 </div>
@@ -183,7 +184,7 @@ export default function EventView() {
                 <EventField type="number" name="cartTotal" label="Total Price:" icon={IconCurrencyPeso} value={cartTotal} readOnly />
               </div>
             </div>
-            <div className="flex gap-6 pt-4">
+            <div className="flex gap-3 pt-6 sm:gap-6">
               {segment === "Details" && segments.length > 1 && (
                 <button type="button" onClick={() => setSegment("Seats")} className={`${buttonStyle} bg-cyan-500`}>
                   NEXT
@@ -200,7 +201,12 @@ export default function EventView() {
                 </>
               )}
               {segment === "Payment" && (
-                <button type="button" onClick={() => setPaying(true)} disabled={cartTotal === 0 || !method.pattern.test(account)} className={`${buttonStyle} bg-green-500`}>
+                <button
+                  type="button"
+                  onClick={() => setPaying(true)}
+                  disabled={cartTotal === 0 || !method.pattern.test(account)}
+                  className={`${buttonStyle} bg-green-500`}
+                >
                   PAY
                 </button>
               )}
@@ -208,6 +214,7 @@ export default function EventView() {
           </fieldset>
         </Reveal>
       </Reveal>
+      {!state?.payment && <div className="mt-12"><Comments eventId={event.eventId} /></div>}
       {confirming && (
         <ConfirmModal
           message="Add to cart?"

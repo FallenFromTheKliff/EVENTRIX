@@ -18,7 +18,7 @@ export default function DroppingDown({ value, options = [], all, icon, className
         {open ? <IconChevronUp size={24} /> : <IconChevronDown size={24} />}
       </button>
       {open && (
-        <div className="absolute left-0 top-full z-20 bg-zinc-900 mt-3 min-w-full max-h-60 overflow-y-auto rounded-md border border-zinc-700 shadow-lg shadow-black transition duration-200 starting:opacity-0 starting:-translate-y-2">
+        <div className="absolute left-0 top-full z-20 bg-zinc-900 mt-3 min-w-full max-h-60 overflow-y-auto rounded-md border border-zinc-700 shadow-lg shadow-black/50 transition duration-200 starting:opacity-0 starting:-translate-y-2">
           {items.map((item) => (
             <button
               key={item.value}
@@ -27,7 +27,7 @@ export default function DroppingDown({ value, options = [], all, icon, className
                 onChange(item.value);
                 setOpen(false);
               }}
-              className="block w-full px-4 py-3 text-left whitespace-nowrap cursor-pointer transition-colors duration-200 hover:bg-cyan-600"
+              className="block w-full px-4 py-3 text-left whitespace-nowrap cursor-pointer transition-colors duration-200 hover:bg-cyan-600 hover:text-white"
             >
               {item.label}
             </button>

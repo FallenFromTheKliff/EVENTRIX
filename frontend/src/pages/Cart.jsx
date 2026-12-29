@@ -5,7 +5,7 @@ import { useCart } from "../store/useCart";
 
 import { toSlug } from "../utils/events";
 import { toBooking } from "../utils/tickets";
-import { bookingButton, emptyStyle, messageStyle } from "../utils/styles";
+import { bookingButton, emptyStyle, messageStyle, titleStyle } from "../utils/styles";
 import { bookingOptions, cartFilters } from "../utils/filters";
 
 import useFilters from "../hooks/useFilters";
@@ -41,14 +41,14 @@ export default function Cart() {
       <title>Cart | EVENTRIX</title>
       <section className="flex flex-1 flex-col">
         <div className="flex flex-wrap items-end gap-x-4">
-          <h2 className="relative -mb-1 border-b-4 border-cyan-500 pb-3 text-3xl font-bold">
+          <h2 className={`relative ${titleStyle}`}>
             <Reveal variant="type">My Cart</Reveal>
           </h2>
-          <Reveal variant="slide" className="ml-auto">
+          <Reveal variant="slide" className="ml-auto max-sm:order-2 max-sm:mt-3 max-sm:w-full">
             <FilterRow fields={cartFilters.filter(({ type }) => type === "search")} filters={filters} options={bookingOptions} onChange={handleFilter} />
           </Reveal>
-          <div className="bg-zinc-900 order-1 2xl:order-2 h-1 w-full" />
-          <Reveal variant="slide" className="order-2 2xl:order-1 mt-3 2xl:mt-0">
+          <div className="order-1 h-1 w-full bg-zinc-900 2xl:order-2" />
+          <Reveal variant="slide" className="order-2 w-full sm:mt-3 2xl:order-1 2xl:mt-0 2xl:w-auto">
             <FilterRow fields={cartFilters.filter(({ type }) => type !== "search")} filters={filters} options={bookingOptions} onChange={handleFilter} />
           </Reveal>
         </div>

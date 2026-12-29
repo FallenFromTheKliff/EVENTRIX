@@ -2,27 +2,36 @@ import { useState, useEffect } from "react";
 
 import { useAuth } from "../store/useAuth";
 import { useEvents } from "../store/useEvents";
+import { useReviews } from "../store/useReviews";
 
-export default function useProfileDetails(role) {
-  const [details, setDetails] = useState({ stats: null, favorites: [], error: null });
+export default function useProfileDetails(id) {
+  const role = useAuth(({ user }) => user.role);
+  const { profile, profileError } = useAuth();
+  const favorites = useEvents((state) => state.favorites);
+  const review = useReviews(({ reviews }) => reviews[0]);
+  const [view, setView] = useState({});
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (role !== "USER") return;
+    if (!id && role !== "USER") return;
 
     let active = true;
+    const { getStats, getProfileView } = useAuth.getState();
 
-    Promise.all([useAuth.getState().getStats(), useEvents.getState().getFavorites()])
-      .then(([stats, favorites]) => {
-        if (active) setDetails({ stats, favorites, error: null });
+    (id ? getProfileView(id) : Promise.all([getStats(), useEvents.getState().refreshFavorites(), useReviews.getState().refreshReviews()]).then(([stats]) => ({ stats })))
+      .then((data) => {
+        if (active) setView(data);
       })
       .catch(() => {
-        if (active) setDetails({ stats: null, favorites: [], error: "Sorry, we couldn't load your profile... Try refreshing the page!" });
+        if (active) setError("Sorry, we couldn't load this profile... Try refreshing the page!");
       });
 
     return () => {
       active = false;
     };
-  }, [role]);
+  }, [id, role]);
 
-  return details;
+  return id
+    ? { ...view, favorites: view.favorites ?? [], error }
+    : { profile, stats: view.stats, favorites, review, error: profileError ?? error };
 }

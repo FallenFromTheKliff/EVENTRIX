@@ -2,7 +2,7 @@ import { create } from "zustand";
 
 import axiosClient from "../api/axiosClient";
 import load from "../api/load";
-import { resetWithUser } from "./useAuth";
+import { useAuth, resetWithUser } from "./useAuth";
 
 export const useTransactions = create((set, get) => {
   const updateBooking = (bookingId, changes) => set({
@@ -23,6 +23,7 @@ export const useTransactions = create((set, get) => {
       updateBooking(bookingId, { status: "PROCESSING" });
     },
     completeBooking: async (bookingId) => updateBooking(bookingId, (await axiosClient.put(`/user/bookings/${bookingId}/complete`)).data),
+    getReceipt: async (bookingId) => (await axiosClient.get(`/${useAuth.getState().user.role === "ADMIN" ? "admin" : "user"}/bookings/${bookingId}/receipt`)).data,
     acceptRefund: async (bookingId) => updateBooking(bookingId, (await axiosClient.put(`/user/bookings/${bookingId}/refund`)).data),
 
     refreshTransactions: async () => set(await load("transactions", "/admin/transactions", "Oops, we couldn't load the transactions... Try refreshing the page!")),

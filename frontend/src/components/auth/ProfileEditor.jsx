@@ -5,7 +5,7 @@ import { IconArrowLeft, IconCake, IconCalendarPlus, IconFileText, IconLock, Icon
 import { useAuth } from "../../store/useAuth";
 
 import { genders, cities, phonePattern, profileSegments } from "../../data/details";
-import { buttonStyle, segmentStyle, removeStyle } from "../../utils/styles";
+import { buttonStyle, segmentRow, segmentStyle, removeStyle, titleStyle } from "../../utils/styles";
 import { today, toDate } from "../../utils/dates";
 
 import useLoadingText from "../../hooks/useLoadingText";
@@ -14,9 +14,11 @@ import useUnsaved from "../../hooks/useUnsaved";
 
 import Reveal from "../ui/Reveal";
 import EventField from "../events/EventField";
+import CalendarModal from "../ui/CalendarModal";
 import ConfirmModal from "../ui/ConfirmModal";
+import Toggle from "../ui/Toggle";
 
-import Placeholder from "../../assets/images/EVENTRIX-Placeholder.jpeg";
+import Placeholder from "../../assets/images/EVENTRIX-Placeholder.webp";
 
 const colors = { USER: "bg-zinc-800", ADMIN: "bg-zinc-900" };
 const lines = { USER: "border-zinc-900", ADMIN: "border-zinc-800" };
@@ -26,7 +28,6 @@ const toFormValues = (profile) => ({
   name: profile.name,
   phoneNumber: profile.phoneNumber ?? "",
   profileImageUrl: profile.profileImageUrl ?? "",
-  bannerImageUrl: profile.bannerImageUrl ?? "",
   gender: profile.gender ?? "",
   city: profile.city ?? "",
   birthday: profile.birthday ?? "",
@@ -41,7 +42,6 @@ export default function ProfileEditor({ onExit }) {
   const { user, profile, updateProfile } = useAuth();
   const { loading, runner, texter } = useLoadingText();
   const photoUpload = useLoadingText(2000);
-  const bannerUpload = useLoadingText(2000);
   const { message, succeed, fail, closeMessage } = useMessage();
   const { register, handleSubmit, control, reset, setValue, formState: { isDirty, errors } } = useForm({
     defaultValues: toFormValues(profile)
@@ -51,6 +51,7 @@ export default function ProfileEditor({ onExit }) {
   const [segment, setSegment] = useState(profileSegments[0]);
   const [confirming, setConfirming] = useState(false);
   const [discarding, setDiscarding] = useState(false);
+  const [picking, setPicking] = useState(false);
 
   const unsaved = isDirty && message?.type !== "success";
   const blocker = useUnsaved(unsaved);
@@ -91,7 +92,7 @@ export default function ProfileEditor({ onExit }) {
     <>
       <section>
         <div className="flex border-b-4 border-zinc-900">
-          <h2 className="flex items-center gap-3 -mb-1 border-b-4 border-cyan-500 pb-3 text-3xl font-bold">
+          <h2 className={`flex flex-wrap items-center gap-x-3 ${titleStyle}`}>
             {user.role === "USER" ? (
               <>
                 <button
@@ -109,18 +110,26 @@ export default function ProfileEditor({ onExit }) {
         </div>
       </section>
       <Reveal variant="lazy" className={`flex flex-col lg:flex-row ${colors[user.role]} min-h-180 overflow-hidden rounded-xl mt-8`}>
-        <div className="flex items-center justify-center bg-linear-to-b from-cyan-500 to-blue-950 p-8 lg:w-2/5">
-          <img src={values.profileImageUrl || Placeholder} alt="Profile Picture" className="size-128 rounded-full object-cover" />
+        <div className="flex shrink-0 items-center justify-center bg-linear-to-b from-cyan-500 to-blue-950 p-5 sm:p-8 lg:w-2/5 light:to-blue-600">
+          <div className={`flex w-full max-w-88 flex-col items-center gap-4 ${colors[user.role]} text-center rounded-xl px-8 pt-5 pb-6 lg:gap-5 lg:pb-8`}>
+            <span className="h-3 w-20 bg-cyan-500 rounded-full" />
+            <img src={values.profileImageUrl || Placeholder} alt="Profile Picture" className="size-36 rounded-full object-cover lg:size-64" />
+            <div>
+              <p className="text-2xl font-bold wrap-anywhere lg:text-3xl">{values.name || profile.name}</p>
+              <p className="mt-1 text-gray-300">Since {toDate(profile.createdAt, "long")}</p>
+            </div>
+            <p className="w-full border-t-2 border-dashed border-zinc-600 pt-4 text-xl font-bold text-cyan-400 lg:pt-5">{user.role}</p>
+          </div>
         </div>
-        <Reveal variant="right" className="relative flex flex-1 flex-col px-8 pt-8 pb-8">
-          <div className={`flex gap-6 border-b-4 ${lines[user.role]}`}>
+        <Reveal variant="right" className="flex min-w-0 flex-1 flex-col p-5 sm:p-8">
+          <div className={`${segmentRow} ${lines[user.role]} ${user.role === "USER" ? "max-sm:text-xs" : ""}`}>
             {profileSegments.filter((label) => user.role === "USER" || label !== "Additional Details").map((label) => (
               <button
                 key={label}
                 type="button"
                 onClick={() => setSegment(label)}
                 disabled={loading}
-                className={`${segmentStyle} ${label === segment ? "border-cyan-500 text-white" : "border-transparent text-gray-500"} enabled:cursor-pointer enabled:hover:brightness-50`}
+                className={`${segmentStyle} ${label === segment ? "border-cyan-500 text-ink" : "border-transparent text-gray-500"}`}
               >
                 {label}
               </button>
@@ -142,7 +151,7 @@ export default function ProfileEditor({ onExit }) {
                     name="email"
                     label="Email:"
                     icon={IconMail}
-                    hint="Your email cannot be changed."
+                    hint="You can change your email in Settings."
                     value={profile.email}
                     readOnly
                   />
@@ -183,48 +192,18 @@ export default function ProfileEditor({ onExit }) {
                         type="button"
                         onClick={() => setValue("profileImageUrl", "", { shouldDirty: true })}
                         disabled={photoUpload.loading}
-                        className={`${removeStyle} mt-2 ml-32`}
+                        className={`${removeStyle} mt-2 sm:ml-32`}
                       >
                         <IconTrash size={18} />
                         REMOVE PHOTO
                       </button>
                     )}
                   </EventField>
-                  {user.role === "USER" && (
-                    <EventField
-                      type="photo"
-                      label="Banner Picture:"
-                      text={bannerUpload.texter("UPLOAD BANNER", "UPLOADING...")}
-                      loading={bannerUpload.loading}
-                      hint="Recommended: 1200 × 200 px (6:1), other sizes are cropped to fit."
-                      width={1200}
-                      height={200}
-                      onPick={([picture]) => bannerUpload.runner(async () => setValue("bannerImageUrl", picture, { shouldDirty: true }))}
-                      onError={fail}
-                    >
-                      <div className="mt-2 ml-32 space-y-2">
-                        <div className="bg-linear-to-r from-cyan-500 to-blue-950 h-24 overflow-hidden rounded-md">
-                          {values.bannerImageUrl && <img src={values.bannerImageUrl} alt="Banner Picture" className="size-full object-contain" />}
-                        </div>
-                        {values.bannerImageUrl && (
-                          <button
-                            type="button"
-                            onClick={() => setValue("bannerImageUrl", "", { shouldDirty: true })}
-                            disabled={bannerUpload.loading}
-                            className={removeStyle}
-                          >
-                            <IconTrash size={18} />
-                            REMOVE BANNER
-                          </button>
-                        )}
-                      </div>
-                    </EventField>
-                  )}
                 </div>
                 {user.role === "USER" && (
                   <div className={segment === "Additional Details" ? "space-y-4" : "hidden"}>
-                    <div className="flex items-center gap-4">
-                      <p className="w-28 text-sm">Gender:</p>
+                    <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-4">
+                      <p className="text-sm sm:w-28 sm:shrink-0">Gender:</p>
                       <div className="flex flex-1 gap-3">
                         {genders.map(({ value, label, icon: Icon }) => (
                           <button
@@ -232,14 +211,21 @@ export default function ProfileEditor({ onExit }) {
                             type="button"
                             title={label}
                             onClick={() => setValue("gender", value, { shouldDirty: true })}
-                            className={`${genderStyle} ${values.gender === value ? "bg-cyan-500 text-white" : "bg-white/15 text-gray-300"}`}
+                            className={`${genderStyle} ${values.gender === value ? "bg-cyan-500 text-white" : "bg-white/15 text-gray-300 light:bg-zinc-700"}`}
                           >
                             <Icon size={24} />
                           </button>
                         ))}
                       </div>
                     </div>
-                    <EventField type="date" label="Birthday:" icon={IconCake} max={today()} {...register("birthday")} />
+                    <EventField
+                      type="calendar"
+                      label="Birthday:"
+                      icon={IconCake}
+                      placeholder="Choose your birthday"
+                      text={values.birthday && toDate(`${values.birthday}T00:00`, "long")}
+                      onSelect={() => setPicking(true)}
+                    />
                     <EventField
                       type="select"
                       label="Location:"
@@ -263,18 +249,10 @@ export default function ProfileEditor({ onExit }) {
                     <>
                       <div>
                         <div className="flex items-center gap-4">
-                          <p className="w-28 text-sm">Privacy:</p>
-                          <button
-                            type="button"
-                            role="switch"
-                            aria-checked={values.privateProfile}
-                            onClick={() => setValue("privateProfile", !values.privateProfile, { shouldDirty: true })}
-                            className={`relative h-8 w-14 rounded-full transition duration-300 enabled:cursor-pointer enabled:hover:brightness-50 ${values.privateProfile ? "bg-cyan-500" : "bg-zinc-700"}`}
-                          >
-                            <span className={`absolute top-1 left-1 size-6 rounded-full bg-white transition duration-300 ${values.privateProfile ? "translate-x-6" : ""}`} />
-                          </button>
+                          <p className="text-sm sm:w-28 sm:shrink-0">Privacy:</p>
+                          <Toggle on={values.privateProfile} label="Privacy" onToggle={() => setValue("privateProfile", !values.privateProfile, { shouldDirty: true })} />
                         </div>
-                        <p className="text-sm text-gray-400 mt-1 pl-32">Hides your email, contact number, location, statistics and favorite events from public view.</p>
+                        <p className="text-sm text-gray-400 mt-1 sm:pl-32">Hides your email, contact number, location, statistics and favorite events from public view.</p>
                       </div>
                       <div className="border-t border-zinc-700" />
                     </>
@@ -309,7 +287,7 @@ export default function ProfileEditor({ onExit }) {
                   />
                 </div>
               </div>
-              <div className="flex pt-4">
+              <div className="flex pt-6">
                 <button type="submit" disabled={!isDirty} className={`${buttonStyle} bg-green-500`}>
                   {texter("SAVE CHANGES", "SAVING")}
                 </button>
@@ -318,6 +296,17 @@ export default function ProfileEditor({ onExit }) {
           </form>
         </Reveal>
       </Reveal>
+      {picking && (
+        <CalendarModal
+          value={values.birthday}
+          max={today()}
+          onPick={(date) => {
+            setValue("birthday", date, { shouldDirty: true });
+            setPicking(false);
+          }}
+          onClose={() => setPicking(false)}
+        />
+      )}
       {message && <ConfirmModal {...message} onClose={handleClose} />}
       {confirming && (
         <ConfirmModal

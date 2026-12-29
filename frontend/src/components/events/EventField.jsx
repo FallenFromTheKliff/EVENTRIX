@@ -7,6 +7,7 @@ import { ticketBadges } from "../../data/statcheck";
 
 import DroppingDown from "../ui/DroppingDown";
 
+const rowStyle = "flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-4";
 const ticketButtonStyle = "relative w-44 flex items-center gap-2 rounded-md px-3 py-3 text-base font-bold transition duration-200 enabled:cursor-pointer enabled:hover:brightness-50 disabled:cursor-not-allowed";
 
 export default function EventField({ type = "text", label, icon: Icon, hint, error, children, options, all, onSelect, text, limit = 1, count = 0, width, height, onPick, onError, loading, enabled, onToggle, ...props }) {
@@ -29,9 +30,9 @@ export default function EventField({ type = "text", label, icon: Icon, hint, err
   }
 
   if (type === "select") return (
-    <div className="flex items-center gap-4">
-      <p className="w-28 text-sm">{label}</p>
-      <div className="relative flex-1">
+    <div className={rowStyle}>
+      <p className="text-sm sm:w-28 sm:shrink-0">{label}</p>
+      <div className="relative w-full min-w-0 sm:flex-1">
         <DroppingDown
           value={props.value}
           options={options}
@@ -41,6 +42,24 @@ export default function EventField({ type = "text", label, icon: Icon, hint, err
           onChange={onSelect}
         />
       </div>
+    </div>
+  );
+
+  if (type === "calendar") return (
+    <div>
+      <div className={rowStyle}>
+        <p className="text-sm sm:w-28 sm:shrink-0">{label}</p>
+        <button
+          type="button"
+          onClick={onSelect}
+          className={`relative ${inputStyle} pl-10 text-left enabled:cursor-pointer disabled:cursor-not-allowed sm:flex-1`}
+        >
+          <Icon size={18} className={iconStyle} />
+          <span className={text ? "" : "text-gray-400"}>{text || props.placeholder}</span>
+        </button>
+      </div>
+      {hint && <p className="text-sm text-gray-400 mt-1 sm:pl-32">{hint}</p>}
+      {error && <p className="text-red-500 text-sm mt-1 sm:pl-32">{error}</p>}
     </div>
   );
 
@@ -62,9 +81,9 @@ export default function EventField({ type = "text", label, icon: Icon, hint, err
 
     return (
       <div>
-        <div className="flex items-center gap-4">
-          <p className="w-28 text-sm">{label}</p>
-          <label className="flex flex-1 items-center justify-center gap-2 bg-gray-300 text-black font-bold rounded-md py-3 transition duration-200 has-enabled:cursor-pointer has-enabled:hover:brightness-50 has-disabled:cursor-not-allowed">
+        <div className={rowStyle}>
+          <p className="text-sm sm:w-28 sm:shrink-0">{label}</p>
+          <label className="flex w-full items-center justify-center gap-2 bg-gray-300 text-black font-bold rounded-md py-3 transition duration-200 sm:flex-1 has-enabled:cursor-pointer has-enabled:hover:brightness-50 has-disabled:cursor-not-allowed">
             {!loading && <IconPhoto size={20} />}
             {text}
             <input
@@ -77,7 +96,7 @@ export default function EventField({ type = "text", label, icon: Icon, hint, err
             />
           </label>
         </div>
-        {hint && <p className="text-sm text-gray-400 mt-1 pl-32">{hint}</p>}
+        {hint && <p className="text-sm text-gray-400 mt-1 sm:pl-32">{hint}</p>}
         {children}
       </div>
     );
@@ -101,12 +120,12 @@ export default function EventField({ type = "text", label, icon: Icon, hint, err
   if (type === "ticket") {
     const { color, icon: TicketIcon } = ticketBadges[label];
     return (
-      <div className="flex items-center gap-4">
+      <div className={rowStyle}>
         <p className={`flex w-28 shrink-0 items-center justify-center gap-1.5 rounded-md ${color} py-1 text-sm font-bold`}>
           <TicketIcon size={16} />
           {label}
         </p>
-        <div className="relative flex-1">
+        <div className="relative w-full sm:flex-1">
           <input id={props.name} className={pillStyle} readOnly {...props} />
         </div>
       </div>
@@ -115,9 +134,9 @@ export default function EventField({ type = "text", label, icon: Icon, hint, err
 
   return (
     <div>
-      <div className="flex items-center gap-4">
-        {label && <label htmlFor={props.name} className="w-28 text-sm">{label}</label>}
-        <div className="relative flex-1">
+      <div className={rowStyle}>
+        {label && <label htmlFor={props.name} className="text-sm sm:w-28 sm:shrink-0">{label}</label>}
+        <div className="relative w-full min-w-0 sm:flex-1">
           {Icon && <Icon size={18} className={iconStyle} />}
           <input
             id={props.name}
@@ -129,15 +148,15 @@ export default function EventField({ type = "text", label, icon: Icon, hint, err
             <button
               type="button"
               onClick={() => setShow(!show)}
-              className="absolute inset-y-0 right-3 flex items-center text-gray-300 cursor-pointer transition-colors duration-200 hover:text-white"
+              className="absolute inset-y-0 right-3 flex items-center text-gray-300 cursor-pointer transition-colors duration-200 hover:text-ink"
             >
               {show ? <IconEyeOff size={20} /> : <IconEye size={20} />}
             </button>
           )}
         </div>
       </div>
-      {hint && <p className="text-sm text-gray-400 mt-1 pl-32">{hint}</p>}
-      {error && <p className="text-red-500 text-sm mt-1 pl-32">{error}</p>}
+      {hint && <p className="text-sm text-gray-400 mt-1 sm:pl-32">{hint}</p>}
+      {error && <p className="text-red-500 text-sm mt-1 sm:pl-32">{error}</p>}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { IconCrown, IconTicket } from "@tabler/icons-react";
+import { IconAlertTriangle, IconArchive, IconCalendarEvent, IconCash, IconConfetti, IconCrown, IconMicrophone2, IconMoodSad, IconRefresh, IconStar, IconTicket } from "@tabler/icons-react";
 
 export const bookingStatuses = {
   PENDING: { label: "Pending Payment", color: "text-yellow-500" },
@@ -15,13 +15,27 @@ export const eventStatuses = [
   { value: "ARCHIVED", label: "ARCHIVED" }
 ];
 
-export const statusBadges = {
-  ACTIVE: { label: "LIVE", color: "bg-green-500/20 text-green-500" },
-  CLOSING: { label: "CLOSING", color: "bg-yellow-500/20 text-yellow-500" },
-  ARCHIVED: { label: "CLOSED", color: "bg-red-500/20 text-red-500" }
-};
-
 export const ticketBadges = {
   STANDARD: { color: "bg-cyan-500 text-white", icon: IconTicket },
   VIP: { color: "bg-blue-950 text-yellow-400", icon: IconCrown }
+};
+
+export const categoryIcons = { Concert: IconMicrophone2, Festival: IconConfetti };
+
+const bookings = { to: "/bookings", label: "MY BOOKINGS" };
+const reception = { to: "/reception", label: "OPEN RECEPTION" };
+
+export const notificationTypes = {
+  COMMENT_REMOVED: { icon: IconAlertTriangle, color: "text-yellow-500" },
+  CANCELLATION_CONFIRMED: { icon: IconCash, color: "text-green-500", ...bookings },
+  CANCELLATION_REJECTED: { icon: IconTicket, color: "text-cyan-400", ...bookings },
+  EVENT_CHANGED: { icon: IconCalendarEvent, color: "text-yellow-500", ...bookings },
+  EVENT_CLOSING: { icon: IconCash, color: "text-green-500" },
+  EVENT_REOPENED: { icon: IconRefresh, color: "text-cyan-400", ...bookings },
+  EVENT_OPENING: { icon: IconCalendarEvent, color: "text-cyan-400", ...bookings },
+  REFUNDED: { icon: IconCash, color: "text-green-500", ...bookings },
+  CANCELLATION_REQUESTED: { icon: IconRefresh, color: "text-cyan-400", to: "/transactions", label: "OPEN TRANSACTIONS" },
+  REVIEWS_POSITIVE: { icon: IconStar, color: "text-green-500", ...reception },
+  REVIEWS_NEGATIVE: { icon: IconMoodSad, color: "text-red-500", ...reception },
+  CLOSING_SOON: { icon: IconArchive, color: "text-red-500", to: "/events", label: "MANAGE EVENTS" }
 };
