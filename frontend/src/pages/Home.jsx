@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router";
 import { IconArrowRight, IconBulb, IconTicket } from "@tabler/icons-react";
+import { useShallow } from "zustand/react/shallow";
 
+import { pick } from "../store/pick";
 import { useTransactions } from "../store/useTransactions";
 
 import { weekdays } from "../data/details";
@@ -21,10 +23,11 @@ import TodayTicket from "../components/transactions/TodayTicket";
 
 import Placeholder from "../assets/images/EVENTRIX-Placeholder.webp";
 
+const { refreshBookings, completeBooking } = useTransactions.getState();
 const startOf = ({ eventShowTime, eventDateTime }) => eventShowTime ?? eventDateTime;
 
 export default function Home() {
-  const { bookings, bookingsLoading, bookingsError, refreshBookings, completeBooking } = useTransactions();
+  const { bookings, bookingsLoading, bookingsError } = useTransactions(useShallow(pick("bookings")));
   const { suggestions, loading: suggesting } = useSuggestions(bookings);
   const { loading, runner, texter } = useLoadingText();
   const { message, succeed, fail, closeMessage } = useMessage();
@@ -40,7 +43,7 @@ export default function Home() {
 
   useEffect(() => {
     refreshBookings();
-  }, [refreshBookings]);
+  }, []);
 
   const handleAttend = () => runner(async () => {
     try {

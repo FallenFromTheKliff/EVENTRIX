@@ -14,6 +14,12 @@ export const menu = {
   exit: { opacity: 0, scale: 0.95, y: -8 },
   transition: quick
 };
+export const unroll = {
+  initial: { clipPath: "inset(0px -16px 100% -16px)" },
+  animate: { clipPath: "inset(0px -16px -24px -16px)" },
+  exit: { clipPath: "inset(0px -16px 100% -16px)" },
+  transition: quick
+};
 export const drawer = {
   initial: { x: "-100%" },
   animate: { x: 0 },

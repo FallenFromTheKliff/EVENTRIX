@@ -7,7 +7,7 @@ const hidden = {
   reappear: { opacity: 0 }
 };
 const inView = { once: true, amount: 0.1 };
-const later = (order) => ({ duration: 0.4, delay: order % 4 * 0.06, ease });
+const later = (order) => ({ duration: 0.4, delay: order % 4 * 0.06, ease, layout: { duration: 0.35, ease } });
 
 export const enter = (variant, order = 0) => ({
   initial: hidden[variant],
@@ -15,7 +15,7 @@ export const enter = (variant, order = 0) => ({
   viewport: inView,
   transition: later(order)
 });
-export const leave = (among) => ({
+export const shuffle = (among) => ({
   layout: "position",
   layoutDependency: among,
   exit: { opacity: 0, scale: 0.9, transition: { duration: 0.2 } }

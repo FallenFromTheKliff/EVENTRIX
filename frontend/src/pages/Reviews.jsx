@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
+import { useShallow } from "zustand/react/shallow";
 
+import { pick } from "../store/pick";
 import { useReviews } from "../store/useReviews";
 import { useTransactions } from "../store/useTransactions";
 
@@ -17,8 +19,8 @@ import ReviewCard from "../components/reviews/ReviewCard";
 import ReviewForm from "../components/reviews/ReviewForm";
 
 export default function Reviews() {
-  const { reviews, reviewsLoading, reviewsError, refreshReviews } = useReviews();
-  const { bookings, bookingsLoading, bookingsError, refreshBookings } = useTransactions();
+  const { reviews, reviewsLoading, reviewsError } = useReviews(useShallow(pick("reviews")));
+  const { bookings, bookingsLoading, bookingsError } = useTransactions(useShallow(pick("bookings")));
   const waiting = bookings.filter(({ eventId, status }, i) =>
     status === "COMPLETED" &&
     !reviews.some((review) => review.eventId === eventId) &&
@@ -30,9 +32,9 @@ export default function Reviews() {
   const booking = editing ? bookings.find(({ eventId }) => eventId === editing.eventId) : waiting[0];
 
   useEffect(() => {
-    refreshReviews();
-    refreshBookings();
-  }, [refreshReviews, refreshBookings]);
+    useReviews.getState().refreshReviews();
+    useTransactions.getState().refreshBookings();
+  }, []);
 
   const handleEdit = (review) => () => {
     setEditing(review);
@@ -77,11 +79,7 @@ export default function Reviews() {
           <div className="mt-8 grid gap-6 md:grid-cols-2 xl:gap-8">
             {items.map((review, i) => (
               <Reveal key={review.id} order={i} className="h-full">
-                <ReviewCard
-                  review={review}
-                  image={bookings.find(({ eventId }) => eventId === review.eventId)?.eventImageUrl}
-                  onEdit={handleEdit(review)}
-                />
+                <ReviewCard review={review} onEdit={handleEdit(review)} />
               </Reveal>
             ))}
           </div>

@@ -4,7 +4,7 @@ import * as m from "motion/react-m";
 
 import { useAnimations } from "../../store/useAnimations";
 
-import { enter, leave } from "../../animations/entrances";
+import { enter, shuffle } from "../../animations/entrances";
 import { rollDelay, rolls, scramble } from "../../animations/texts";
 
 import useAnimated from "../../hooks/useAnimated";
@@ -53,7 +53,7 @@ export default function Reveal({ children, ref, className = "", variant = "up", 
   if (variant === "lazy") return <Lazy className={className} ready={ready}>{children}</Lazy>;
 
   return (
-    <m.div ref={ref} {...animated(enter(variant, order))} {...animated(among === undefined ? {} : leave(among))} className={className}>
+    <m.div ref={ref} {...animated(enter(variant, order))} {...animated(among === undefined ? {} : shuffle(among))} className={className}>
       {children}
     </m.div>
   )

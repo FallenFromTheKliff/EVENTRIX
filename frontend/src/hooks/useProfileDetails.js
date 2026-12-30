@@ -6,7 +6,8 @@ import { useReviews } from "../store/useReviews";
 
 export default function useProfileDetails(id) {
   const role = useAuth(({ user }) => user.role);
-  const { profile, profileError } = useAuth();
+  const profile = useAuth((state) => state.profile);
+  const profileError = useAuth((state) => state.profileError);
   const favorites = useEvents((state) => state.favorites);
   const review = useReviews(({ reviews }) => reviews[0]);
   const [view, setView] = useState({});

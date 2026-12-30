@@ -34,7 +34,7 @@ export const notificationTypes = {
   EVENT_REOPENED: { icon: IconRefresh, color: "text-cyan-400", ...bookings },
   EVENT_OPENING: { icon: IconCalendarEvent, color: "text-cyan-400", ...bookings },
   REFUNDED: { icon: IconCash, color: "text-green-500", ...bookings },
-  CANCELLATION_REQUESTED: { icon: IconRefresh, color: "text-cyan-400", to: "/transactions", label: "OPEN TRANSACTIONS" },
+  CANCELLATION_REQUESTED: { icon: IconRefresh, color: "text-cyan-400", to: "/transactions", state: { status: "PROCESSING" }, label: "OPEN TRANSACTIONS" },
   REVIEWS_POSITIVE: { icon: IconStar, color: "text-green-500", ...reception },
   REVIEWS_NEGATIVE: { icon: IconMoodSad, color: "text-red-500", ...reception },
   CLOSING_SOON: { icon: IconArchive, color: "text-red-500", to: "/events", label: "MANAGE EVENTS" },

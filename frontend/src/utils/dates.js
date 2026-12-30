@@ -6,6 +6,7 @@ const toLocal = (date) => new Date(date.getTime() - date.getTimezoneOffset() * m
 
 export const today = () => toLocal(new Date()).slice(0, 10);
 export const toDate = (value, dateStyle = "full") => new Date(value).toLocaleDateString("en-US", { dateStyle });
+export const toMonth = (value) => new Date(`${value}-01T00:00`).toLocaleDateString("en-US", { month: "long", year: "numeric" });
 export const toTime = (value) => value ? new Date(value).toLocaleTimeString("en-US", { timeStyle: "short" }) : "TBA";
 export const isUpcoming = (value) => new Date(value) > new Date();
 export const isSameDay = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();

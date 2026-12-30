@@ -22,7 +22,7 @@ export default function useCalendar({ value, days, max, takenDates }) {
     date,
     view,
     heading: { days: `${months[month].label} ${year}`, months: String(year), years: `${firstYear} to ${firstYear + 11}` }[view],
-    zoom: () => setView(next[view]),
+    widen: () => setView(next[view]),
     move: (step) => show(year + (view === "years" ? step * 12 : view === "months" ? step : 0), month + (view === "days" ? step : 0), view),
     cells: Array.from({ length: 42 }, (_, i) => {
       const iso = toIso(year, month, i - new Date(year, month, 1).getDay() + 1);

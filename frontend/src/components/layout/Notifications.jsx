@@ -61,7 +61,7 @@ export default function Notifications({ onClose }) {
           ) : !notifications.length ? (
             <li className={`${emptyStyle} border-t border-zinc-700`}>{notificationsLoading ? "Loading notifications..." : "Nothing new for now..."}</li>
           ) : notifications.map(({ id, type, title, message, eventId, bookingId, seen, createdAt }) => {
-            const { icon: Icon, color, to, label } = notificationTypes[type];
+            const { icon: Icon, color, to, state, label } = notificationTypes[type];
             return (
               <li key={id} className={`flex gap-4 border-t border-zinc-700 px-5 py-4 ${seen ? "" : "bg-cyan-500/10"}`}>
                 <Icon size={24} className={`mt-0.5 shrink-0 ${color}`} />
@@ -76,7 +76,7 @@ export default function Notifications({ onClose }) {
                     {label && (
                       <Link
                         to={to ?? `/events/${toSlug(title.replace("New event: ", ""))}`}
-                        state={to ? null : { eventId }}
+                        state={to ? state : { eventId }}
                         onClick={onClose}
                         className={`${quietStyle} bg-cyan-500 text-white hover:brightness-50`}
                       >

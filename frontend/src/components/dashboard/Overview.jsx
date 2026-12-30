@@ -2,7 +2,9 @@ import { useEffect } from "react";
 import { Link } from "react-router";
 import * as m from "motion/react-m";
 import { IconCalendarEvent, IconTicket, IconUsers } from "@tabler/icons-react";
+import { useShallow } from "zustand/react/shallow";
 
+import { pick } from "../../store/pick";
 import { useDashboard } from "../../store/useDashboard";
 
 import { grow, rise } from "../../animations/entrances";
@@ -14,10 +16,11 @@ import { actionStyle, emptyStyle, messageStyle } from "../../utils/styles";
 import useAnimated from "../../hooks/useAnimated";
 
 import Loading from "../ui/Loading";
-import Counter from "../ui/Counter";
+import Dial from "../ui/Dial";
 import Reveal from "../ui/Reveal";
 import StatCard from "../ui/StatCard";
 
+const { refreshSummary, refreshSales, refreshPopularEvents } = useDashboard.getState();
 const cardStyle = "h-full bg-zinc-900 rounded-xl outlined p-5 sm:p-6";
 const activity = [
   { label: "Over 3 months", color: "bg-cyan-300 text-black", from: 3, to: Infinity },
@@ -26,14 +29,14 @@ const activity = [
 ];
 
 export default function Overview() {
-  const { summary, summaryError, sales, popularEvents, users, refreshSummary, refreshSales, refreshPopularEvents } = useDashboard();
+  const { summary, summaryError, sales, popularEvents, users } = useDashboard(useShallow(pick("summary", "sales", "popularEvents", "users")));
   const animated = useAnimated("entrances");
 
   useEffect(() => {
     refreshSummary();
     refreshSales();
     refreshPopularEvents();
-  }, [refreshSummary, refreshSales, refreshPopularEvents]);
+  }, []);
 
   if (summaryError) return <p className={messageStyle}>{summaryError}</p>;
   if (!summary) return <Loading>dashboard</Loading>;
@@ -51,7 +54,7 @@ export default function Overview() {
       <Reveal className="flex bg-linear-to-r from-blue-950 to-cyan-500 text-white rounded-xl [--cut:500px] md:notch-x light:from-blue-800">
         <div className="p-6 md:w-125 md:border-r-2 md:border-dashed md:border-white/40 md:p-8">
           <p>Total Revenue</p>
-          <p className="mt-2 text-4xl font-bold sm:text-5xl"><Counter value={summary.totalRevenue} format={toPeso} /></p>
+          <p className="mt-2 text-4xl font-bold sm:text-5xl"><Dial value={summary.totalRevenue} format={toPeso} /></p>
           <p className="mt-3 text-sm">Successful and Completed bookings</p>
         </div>
         <div className="hidden flex-1 items-center justify-end pr-12 md:flex">
@@ -85,14 +88,14 @@ export default function Overview() {
             <h3 className="text-xl font-bold">Needs an answer</h3>
             <div className="mt-2 flex flex-1 flex-col divide-y divide-zinc-700">
               {[
-                { count: summary.waitingCancellations, text: "cancellation(s) waiting", to: "/transactions" },
+                { count: summary.waitingCancellations, text: "cancellation(s) waiting", to: "/transactions", state: { status: "PROCESSING" } },
                 { count: summary.waitingReviews, text: "Review(s) without a reply", to: "/reception" },
                 { count: summary.finishedEvents, text: "finished event(s) to archive", to: "/events" }
-              ].map(({ count, text, to }) => (
+              ].map(({ count, text, to, state }) => (
                 <div key={to} className="flex flex-1 items-center gap-4 py-4">
                   <p className={`min-w-8 text-4xl font-bold ${count ? "text-yellow-500" : "text-gray-400"}`}>{count}</p>
                   <p className="flex-1">{text}</p>
-                  <Link to={to} className={`${actionStyle} bg-yellow-500 text-white text-sm !py-2`}>OPEN</Link>
+                  <Link to={to} state={state} className={`${actionStyle} bg-yellow-500 text-white text-sm !py-2`}>OPEN</Link>
                 </div>
               ))}
             </div>

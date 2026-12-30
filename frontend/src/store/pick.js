@@ -1,0 +1,1 @@
+export const pick = (name, ...extra) => (state) => Object.fromEntries([name, `${name}Loading`, `${name}Error`, ...extra].map((key) => [key, state[key]]));

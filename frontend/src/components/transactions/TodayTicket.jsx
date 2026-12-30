@@ -10,7 +10,7 @@ import { actionStyle, tagStyle } from "../../utils/styles";
 
 import useAnimated from "../../hooks/useAnimated";
 
-import Placeholder from "../../assets/images/EVENTRIX-Placeholder.webp";
+import EventPicture from "../events/EventPicture";
 
 export default function TodayTicket({ booking, onAttend }) {
   const { color, icon: TicketIcon } = ticketBadges[booking.ticketName];
@@ -20,8 +20,8 @@ export default function TodayTicket({ booking, onAttend }) {
   return (
     <div {...animated(tilt)}>
       <m.div {...animated(tear(booking.status === "COMPLETED"))} className="flex flex-col overflow-hidden rounded-xl outlined transition-transform duration-200 [--cut:calc(100%-270px)] [--low:300px] max-md:notch-y md:flex-row md:notch-x">
-        <img
-          src={booking.eventImageUrl || Placeholder}
+        <EventPicture
+          eventId={booking.eventId}
           alt={booking.eventTitle}
           className="h-48 w-full object-cover md:h-auto md:w-60 xl:w-110"
         />

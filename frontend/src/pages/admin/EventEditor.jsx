@@ -39,6 +39,7 @@ import ConfirmModal from "../../components/ui/ConfirmModal";
 import Popups from "../../components/ui/Popups";
 import Comments from "../../components/comments/Comments";
 
+const { createEvent, updateEvent } = useEvents.getState();
 const lockStyle = "flex items-center gap-2 text-sm text-gray-300";
 const seatStyle = "mt-1 flex items-center gap-2 text-sm text-gray-300";
 
@@ -47,7 +48,6 @@ export default function EventEditor() {
   const navigate = useNavigate();
   const { state } = useLocation();
   const event = useEventDetails(id);
-  const { createEvent, updateEvent } = useEvents();
   const { photo, pictures, first, changed, slide, setSlide, setImage, addPictures, removePicture } = useEventPictures(event);
   const { loading, runner, texter } = useLoadingText();
   const { message, succeed, fail, closeMessage } = useMessage();

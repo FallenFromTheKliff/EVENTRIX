@@ -1,5 +1,7 @@
 import { useEffect } from "react";
+import { useShallow } from "zustand/react/shallow";
 
+import { pick } from "../store/pick";
 import { useAuth } from "../store/useAuth";
 import { useEvents } from "../store/useEvents";
 
@@ -17,9 +19,11 @@ import Reveal from "../components/ui/Reveal";
 import FilterRow from "../components/ui/FilterRow";
 import Pagination from "../components/ui/Pagination";
 
+const { handleFilter, refreshEvents } = useEvents.getState();
+
 export default function Events() {
   const role = useAuth(({ user }) => user.role);
-  const { events, eventsLoading, eventsError, filters, handleFilter, favoritesOnly, refreshEvents } = useEvents();
+  const { events, eventsLoading, eventsError, filters, favoritesOnly } = useEvents(useShallow(pick("events", "filters", "favoritesOnly")));
   const debouncedFilters = useDebouncing(filters);
   const debouncedFavorites = useDebouncing(favoritesOnly);
   const sortedEvents = role === "ADMIN" ? events : events.toSorted((a, b) => isClosed(a) - isClosed(b));
@@ -28,7 +32,7 @@ export default function Events() {
 
   useEffect(() => {
     refreshEvents();
-  }, [debouncedFilters, refreshEvents]);
+  }, [debouncedFilters]);
 
   const handleChange = (e) => {
     handleFilter(e);

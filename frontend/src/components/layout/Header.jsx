@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router";
 import * as m from "motion/react-m";
-import { IconBellFilled, IconChevronDown, IconChevronUp, IconHeartFilled, IconLogout, IconMenu2, IconShoppingCartFilled } from "@tabler/icons-react";
+import { IconBellFilled, IconChevronDown, IconChevronUp, IconHeartFilled, IconLogout, IconMenu2, IconShoppingCartFilled, IconTicket } from "@tabler/icons-react";
 
 import { useAuth } from "../../store/useAuth";
 import { useEvents } from "../../store/useEvents";
@@ -101,6 +101,7 @@ export default function Header({ role = "public" }) {
                     )}
                     <Link to="/cart" className={`relative transition duration-200 hover:brightness-50 ${pathname === "/cart" ? "text-cyan-500" : ""}`}>
                       <IconShoppingCartFilled size={32} />
+                      <IconTicket id="landing-ticket" size={32} className="invisible absolute inset-0 text-cyan-400" />
                       {cartCount > 0 && (
                         <m.span key={cartCount} {...pressed(beat(true))} className={`absolute -top-2 -right-3 flex items-center justify-center ${pathname === "/cart" ? "bg-red-500 text-white" : "bg-cyan-500 text-white"} text-xs font-bold text-white h-5 min-w-5 rounded-full px-1 ring-2 ring-zinc-800`}>
                           {cartCount}

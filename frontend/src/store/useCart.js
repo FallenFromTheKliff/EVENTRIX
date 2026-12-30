@@ -5,8 +5,9 @@ import load from "../api/loadTime";
 import { resetWithUser } from "./useAuth";
 
 export const useCart = create((set, get) => {
-  const addItem = async (ticketTypeId, quantity, separateItem) => {
+  const addItem = async (ticketTypeId, quantity, separateItem, onAdded) => {
     const { data } = await axiosClient.post("/user/cart", { ticketTypeId, quantity, separateItem });
+    await onAdded?.();
     set({ cartItems: [...get().cartItems.filter(({ id }) => id !== data.id), data] });
   };
 
@@ -19,7 +20,7 @@ export const useCart = create((set, get) => {
     addToCart: async (tickets) => {
       for (const { ticketTypeId, quantity } of tickets) await addItem(ticketTypeId, quantity, false);
     },
-    quickBuy: (ticketTypeId) => addItem(ticketTypeId, 1, true),
+    quickBuy: (ticketTypeId, onAdded) => addItem(ticketTypeId, 1, true, onAdded),
     removeFromCart: async (itemId) => {
       await axiosClient.delete(`/user/cart/items/${itemId}`);
       set({ cartItems: get().cartItems.filter(({ id }) => id !== itemId) });

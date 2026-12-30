@@ -31,11 +31,11 @@ const alerts = [
   { name: "newEventAlerts", label: "New events", text: "When an ADMIN adds an event" }
 ];
 const motions = [
-  { name: "entrances", label: "Entrances", text: "Pages, cards and charts appearing or leaving" },
-  { name: "texts", label: "Text", text: "Titles scrambling and numbers counting up" },
+  { name: "entrances", label: "Entrances", text: "Pages, cards and charts appearing, leaving or being sorted" },
+  { name: "texts", label: "Text", text: "Titles scrambling and numbers rolling" },
   { name: "popups", label: "Pop-ups and Menus", text: "Pop-ups, menus, Notifications and the Receipt" },
-  { name: "transitions", label: "Transitions", text: "Posters moving into their event, segments and pictures sliding" },
-  { name: "presses", label: "Hover and Press", text: "Buttons, cards, tickets, stars and fields reacting to you" }
+  { name: "transitions", label: "Transitions", text: "Posters moving into their event, segments sliding and the calendar zooming" },
+  { name: "presses", label: "Hover and Press", text: "Buttons, cards, stars and fields reacting to you, tickets flying into the cart" }
 ];
 const passwordField = { type: "password", icon: IconLock, autoComplete: "current-password", placeholder: "Enter your current password" };
 

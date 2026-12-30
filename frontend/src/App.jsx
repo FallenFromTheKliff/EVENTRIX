@@ -3,10 +3,14 @@ import { createBrowserRouter, createRoutesFromElements, Outlet, Route, useLocati
 import { RouterProvider } from "react-router/dom";
 import { LazyMotion } from "motion/react";
 
+import { useAnimations } from "./store/useAnimations";
+
 import AppLayout from "./components/layout/AppLayout";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 
-const loadFeatures = () => import("./animations/features").then((features) => features.default);
+const features = import("./animations/features").then((module) => module.default);
+const loadFeatures = () => features;
+features.catch(() => useAnimations.setState({ ready: false }));
 
 const Landing = lazy(() => import("./pages/Landing"));
 const Auth = lazy(() => import("./pages/Auth"));
@@ -69,9 +73,11 @@ const router = createBrowserRouter(createRoutesFromElements(
 ));
 
 export default function App() {
+  const ready = useAnimations((state) => state.ready);
+
   return (
     <LazyMotion features={loadFeatures}>
-      <RouterProvider router={router} />
+      <RouterProvider key={ready} router={router} />
     </LazyMotion>
   );
 }

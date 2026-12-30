@@ -21,7 +21,7 @@ import useSide from "../hooks/useSide";
 import useTickets from "../hooks/useTickets";
 
 import Reveal from "../components/ui/Reveal";
-import Counter from "../components/ui/Counter";
+import Dial from "../components/ui/Dial";
 import Segments from "../components/ui/Segments";
 import ConfirmModal from "../components/ui/ConfirmModal";
 import Popups from "../components/ui/Popups";
@@ -194,7 +194,7 @@ export default function EventView() {
                 ))}
                 <div className="mt-auto flex items-end justify-between gap-4 border-t-2 border-dashed border-zinc-600 pt-4">
                   <p className="text-gray-300">{count} ticket{count === 1 ? "" : "s"}</p>
-                  <p className="text-3xl font-bold"><Counter value={totalPrice(chosen, "quantity")} format={(total) => toPeso(total, 0)} /></p>
+                  <p className="text-3xl font-bold"><Dial value={totalPrice(chosen, "quantity")} format={(total) => toPeso(total, 0)} /></p>
                 </div>
               </m.div>
               <m.div {...animated(slide("Payment"))} className={segment === "Payment" ? "space-y-4" : "hidden"}>

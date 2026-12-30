@@ -19,3 +19,15 @@ export const draw = { initial: { pathLength: 0 }, animate: { pathLength: 1 }, tr
 export const shake = (error) => ({ initial: false, animate: { x: error ? [0, -8, 8, -4, 4, 0] : 0 }, transition: { duration: 0.35 } });
 export const notice = { initial: { opacity: 0, y: -6 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.2 } };
 export const tear = (torn) => ({ initial: false, animate: { "--tear": torn ? "12px" : "0px" }, transition: { duration: 0.4, ease: "backOut" } });
+export const stamp = {
+  initial: { opacity: 0, scale: 1.8, rotate: -8 },
+  animate: { opacity: 1, scale: 1, rotate: 0 },
+  transition: { duration: 0.3, ease: "backOut" }
+};
+export const toss = (x, y) => [
+  {
+    opacity: [1, 1, 0.6],
+    transform: [`translate(${x}px, ${y}px) scale(1) rotate(0deg)`, `translate(${x * 0.55}px, ${y * 0.3}px) scale(1.4) rotate(-14deg)`, "translate(0px, 0px) scale(0.6) rotate(20deg)"]
+  },
+  { duration: 0.45, ease: "easeInOut" }
+];

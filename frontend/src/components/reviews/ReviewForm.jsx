@@ -16,6 +16,7 @@ import ConfirmModal from "../ui/ConfirmModal";
 import Popups from "../ui/Popups";
 import Stars from "../ui/Stars";
 
+const { addReview, updateReview } = useReviews.getState();
 const traitStyle = "min-h-11 border-2 text-sm font-bold rounded-full px-4 py-2 cursor-pointer transition duration-200 hover:brightness-50";
 const traitColors = {
   Positive: ["border-green-500 text-green-400", "border-green-500 bg-green-500 text-white"],
@@ -23,7 +24,6 @@ const traitColors = {
 };
 
 export default function ReviewForm({ booking, review, onSave, onCancel }) {
-  const { addReview, updateReview } = useReviews();
   const { loading, runner, texter } = useLoadingText();
   const { message, fail, closeMessage } = useMessage();
   const [stars, setStars] = useState(review?.stars ?? 0);

@@ -4,15 +4,14 @@ import { traitStyle } from "../../data/details";
 import { toDate } from "../../utils/dates";
 import { actionStyle, badgeStyle } from "../../utils/styles";
 
+import EventPicture from "../events/EventPicture";
 import Stars from "../ui/Stars";
 
-import Placeholder from "../../assets/images/EVENTRIX-Placeholder.webp";
-
-export default function ReviewCard({ review, image, onEdit }) {
+export default function ReviewCard({ review, onEdit }) {
   return (
     <div className="flex h-full flex-col gap-5 bg-zinc-800 rounded-xl outlined p-5 sm:p-6">
       <div className="flex items-center gap-4 sm:gap-5">
-        <img src={image || Placeholder} alt={review.eventTitle} className="size-20 rounded-md object-cover" />
+        <EventPicture eventId={review.eventId} alt={review.eventTitle} className="size-20 rounded-md object-cover" />
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <h3 className="text-xl leading-tight font-bold">{review.eventTitle}</h3>

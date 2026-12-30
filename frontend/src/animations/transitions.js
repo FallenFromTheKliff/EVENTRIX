@@ -6,6 +6,11 @@ export const swap = (side) => ({
   animate: { opacity: 1, x: 0 },
   transition: { duration: 0.3, ease }
 });
+export const zoom = (deeper) => ({
+  initial: { opacity: 0, scale: deeper ? 0.85 : 1.15 },
+  animate: { opacity: 1, scale: 1 },
+  transition: { duration: 0.3, ease }
+});
 export const segment = (active, side) => ({
   initial: false,
   animate: active ? { opacity: side ? [0, 1] : 1, x: side ? [side * 40, 0] : 0 } : { opacity: 0, x: 0 },

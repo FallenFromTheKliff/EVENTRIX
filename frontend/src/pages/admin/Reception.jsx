@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { IconFileText, IconLock, IconSend } from "@tabler/icons-react";
+import { useShallow } from "zustand/react/shallow";
 
+import { pick } from "../../store/pick";
 import { useReviews } from "../../store/useReviews";
 
 import { traitStyle } from "../../data/details";
@@ -20,8 +22,10 @@ import Pagination from "../../components/ui/Pagination";
 import Reveal from "../../components/ui/Reveal";
 import Stars from "../../components/ui/Stars";
 
+const { refreshReviews, replyToReview } = useReviews.getState();
+
 export default function Reception() {
-  const { reviews, reviewsLoading, reviewsError, refreshReviews, replyToReview } = useReviews();
+  const { reviews, reviewsLoading, reviewsError } = useReviews(useShallow(pick("reviews")));
   const { page, pages, setPage, items } = usePagination([...reviews].sort((a, b) => Boolean(a.reply) - Boolean(b.reply)), 4);
   const { loading, runner, texter } = useLoadingText();
   const { message, succeed, fail, closeMessage } = useMessage();
@@ -31,7 +35,7 @@ export default function Reception() {
 
   useEffect(() => {
     refreshReviews();
-  }, [refreshReviews]);
+  }, []);
 
   const handleChoose = (id) => () => {
     setChosen(id);

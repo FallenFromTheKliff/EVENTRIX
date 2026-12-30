@@ -2,7 +2,7 @@ import { useState } from "react";
 import * as m from "motion/react-m";
 import { IconChevronDown, IconChevronUp } from "@tabler/icons-react";
 
-import { menu } from "../../animations/popups";
+import { unroll } from "../../animations/popups";
 
 import useAnimated from "../../hooks/useAnimated";
 
@@ -27,7 +27,7 @@ export default function DroppingDown({ value, options = [], all, icon, className
       </button>
       <Popups>
         {open && (
-          <m.div {...animated(menu)} className="absolute left-0 top-full z-20 origin-top bg-zinc-900 mt-3 min-w-full max-h-60 overflow-y-auto rounded-md border border-zinc-700 shadow-lg shadow-black/50">
+          <m.div {...animated(unroll)} className="absolute left-0 top-full z-20 bg-zinc-900 mt-3 min-w-full max-h-60 overflow-y-auto rounded-md border border-zinc-700 shadow-lg shadow-black/50">
             {items.map((item) => (
               <button
                 key={item.value}

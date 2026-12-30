@@ -1,6 +1,8 @@
 const inputBase = "w-full bg-white/15 rounded-md p-3 focus:outline-2 light:bg-white light:ring-1 light:ring-inset light:ring-zinc-600";
 const pressStyle = "transition duration-200 enabled:cursor-pointer enabled:hover:brightness-50 enabled:active:scale-95 disabled:opacity-50";
 
+export const filterWrap = "relative bg-zinc-900 rounded-md light:ring-1 light:ring-inset light:ring-zinc-600";
+export const filterStyle = "bg-transparent rounded-md py-2 focus:outline-2 focus:outline-cyan-500";
 export const inputStyle = `${inputBase} focus:outline-cyan-500`;
 export const registerInputStyle = `${inputBase} focus:outline-yellow-500`;
 export const segmentStyle = "relative -mb-1 border-b-4 border-transparent pb-3 whitespace-nowrap transition duration-300 enabled:cursor-pointer enabled:hover:brightness-50";

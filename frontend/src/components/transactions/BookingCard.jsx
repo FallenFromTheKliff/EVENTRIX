@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router";
 import * as m from "motion/react-m";
 
 import { unfold } from "../../animations/popups";
+import { stamp } from "../../animations/presses";
 import { toSlug } from "../../utils/events";
 import { toDate } from "../../utils/dates";
 import { adminColumns, bookingButton, bookingColumns } from "../../utils/styles";
@@ -10,18 +11,20 @@ import { bookingStatuses, ticketBadges } from "../../data/statcheck";
 
 import useAnimated from "../../hooks/useAnimated";
 
+import EventPicture from "../events/EventPicture";
 import Popups from "../ui/Popups";
 import Receipt from "./Receipt";
-
-import Placeholder from "../../assets/images/EVENTRIX-Placeholder.webp";
 
 export default function BookingCard({ booking, children, admin = false }) {
   const [open, setOpen] = useState(false);
   const [receipt, setReceipt] = useState(false);
+  const [first] = useState(booking.status);
   const { label, color } = bookingStatuses[booking.status] ?? bookingStatuses.PENDING;
   const { color: ticketColor, icon: TicketIcon } = ticketBadges[booking.ticketName] ?? ticketBadges.STANDARD;
   const { pathname } = useLocation();
   const animated = useAnimated("popups");
+  const pressed = useAnimated("presses");
+  const status = <m.span key={booking.status} {...pressed(booking.status === first ? {} : stamp)} className="inline-block">{label}</m.span>;
 
   return (
     <>
@@ -34,7 +37,7 @@ export default function BookingCard({ booking, children, admin = false }) {
           )}
           <h3 className={`truncate ${admin ? "text-base text-center" : "text-lg"} font-bold`}>{booking.eventTitle}</h3>
           <p className="text-center font-bold">{booking.quantity}</p>
-          <p className={`text-center ${admin ? "text-xs" : "text-sm"} ${color}`}>{label}</p>
+          <p className={`text-center ${admin ? "text-xs" : "text-sm"} ${color}`}>{status}</p>
           <p className="truncate text-center font-bold" title={booking.bookingReference}>
             {booking.bookingReference || "—"}
           </p>
@@ -52,7 +55,7 @@ export default function BookingCard({ booking, children, admin = false }) {
               <h3 className="text-lg leading-tight font-bold">{booking.eventTitle}</h3>
               {admin && <p className="mt-1 text-sm text-gray-300">{booking.userName || booking.userEmail}</p>}
             </div>
-            <p className={`shrink-0 pt-0.5 text-right text-sm ${color}`}>{label}</p>
+            <p className={`shrink-0 pt-0.5 text-right text-sm ${color}`}>{status}</p>
           </div>
           <div className="mt-3 flex justify-between gap-4 text-sm">
             <div>
@@ -73,9 +76,9 @@ export default function BookingCard({ booking, children, admin = false }) {
             <m.div {...animated(unfold)} className="overflow-hidden">
               <div className={`border-t ${admin ? "border-zinc-600" : "border-zinc-700"}`}>
                 <div className="flex flex-col gap-6 px-4 pt-5 pb-6 md:px-6 lg:flex-row lg:items-stretch">
-                  <img
-                    src={booking.eventImageUrl || Placeholder}
-                    alt={booking.eventTitle || "Event"}
+                  <EventPicture
+                    eventId={booking.eventId}
+                    alt={booking.eventTitle}
                     className="h-56 w-full rounded-md object-cover lg:w-72 lg:shrink-0"
                   />
                   <div className="flex min-w-0 flex-1 flex-col justify-between gap-6 md:flex-row md:items-end">

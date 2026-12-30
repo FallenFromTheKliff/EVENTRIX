@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { IconAlertTriangle, IconTrash } from "@tabler/icons-react";
+import { useShallow } from "zustand/react/shallow";
 
+import { pick } from "../../store/pick";
 import { useAuth } from "../../store/useAuth";
 import { useReviews } from "../../store/useReviews";
 import { useTransactions } from "../../store/useTransactions";
@@ -20,13 +22,14 @@ import Popups from "../ui/Popups";
 import Pagination from "../ui/Pagination";
 import CommentForm from "./CommentForm";
 
+const { refreshComments, removeComment } = useReviews.getState();
 const colors = { USER: "bg-zinc-800", ADMIN: "bg-zinc-900" };
 
 export default function Comments({ eventId }) {
   const role = useAuth(({ user }) => user.role);
   const userId = useAuth(({ profile }) => profile?.userId);
-  const { comments, commentsLoading, commentsError, refreshComments, removeComment } = useReviews();
-  const { bookings, bookingsLoading, refreshBookings } = useTransactions();
+  const { comments, commentsLoading, commentsError } = useReviews(useShallow(pick("comments")));
+  const { bookings, bookingsLoading } = useTransactions(useShallow(pick("bookings")));
   const { page, shown, pages, setPage, items } = usePagination(comments, 5);
   const { loading, runner, texter } = useLoadingText();
   const { message, fail, closeMessage } = useMessage();
@@ -36,11 +39,11 @@ export default function Comments({ eventId }) {
 
   useEffect(() => {
     refreshComments(eventId);
-  }, [eventId, refreshComments]);
+  }, [eventId]);
 
   useEffect(() => {
-    if (role === "USER" && bookingsLoading) refreshBookings();
-  }, [role, bookingsLoading, refreshBookings]);
+    if (role === "USER" && bookingsLoading) useTransactions.getState().refreshBookings();
+  }, [role, bookingsLoading]);
 
   const handleOpen = (id, warned) => () => {
     setWarning("");

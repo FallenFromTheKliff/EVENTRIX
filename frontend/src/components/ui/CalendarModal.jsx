@@ -3,7 +3,7 @@ import * as m from "motion/react-m";
 import { IconChevronDown, IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 
 import { backdrop, sheet } from "../../animations/popups";
-import { swap } from "../../animations/transitions";
+import { swap, zoom } from "../../animations/transitions";
 import { times, weekdays } from "../../data/details";
 import { doorsOpenAt, startsWithin, toDate, toTime, today } from "../../utils/dates";
 import { buttonStyle } from "../../utils/styles";
@@ -18,9 +18,9 @@ const idleStyle = "bg-white/10 text-gray-300 enabled:hover:bg-white/20 light:bg-
 const takenStyle = "bg-red-500/20 text-red-300 line-through cursor-not-allowed light:bg-[repeating-linear-gradient(135deg,#fee2e2_0_6px,#fecaca_6px_9px)] light:text-red-700";
 
 export default function CalendarModal({ value, time, days, max, takenDates = [], city, onPick, onClose }) {
-  const { date, view, heading, zoom, move, cells, tiles } = useCalendar({ value, days, max, takenDates });
+  const { date, view, heading, widen, move, cells, tiles } = useCalendar({ value, days, max, takenDates });
   const [clock, setClock] = useState(time || "20:00");
-  const [side, setSide] = useState(1);
+  const [shift, setShift] = useState(() => swap(1));
   const list = useRef(null);
   const animated = useAnimated("popups");
   const moved = useAnimated("transitions");
@@ -35,8 +35,12 @@ export default function CalendarModal({ value, time, days, max, takenDates = [],
   }, []);
 
   const handleMove = (step) => () => {
-    setSide(step);
+    setShift(swap(step));
     move(step);
+  };
+  const handleZoom = (action, deeper) => () => {
+    setShift(zoom(deeper));
+    action();
   };
 
   return (
@@ -72,7 +76,7 @@ export default function CalendarModal({ value, time, days, max, takenDates = [],
                 <button type="button" title="Previous" onClick={handleMove(-1)} className={arrowStyle}>
                   <IconChevronLeft size={24} />
                 </button>
-                <button type="button" onClick={zoom} className="flex min-h-11 items-center gap-2 text-xl font-bold px-3 cursor-pointer transition duration-200 hover:brightness-50">
+                <button type="button" onClick={handleZoom(widen, view === "years")} className="flex min-h-11 items-center gap-2 text-xl font-bold px-3 cursor-pointer transition duration-200 hover:brightness-50">
                   {heading}
                   <IconChevronDown size={20} className="text-cyan-400" />
                 </button>
@@ -81,7 +85,7 @@ export default function CalendarModal({ value, time, days, max, takenDates = [],
                 </button>
               </div>
               {view === "days" ? (
-                <m.div key={heading} {...moved(swap(side))}>
+                <m.div key={heading} {...moved(shift)}>
                   <div className="grid grid-cols-7 text-center text-sm text-gray-400 mt-4 pb-1">
                     {weekdays.map((weekday) => <span key={weekday}>{weekday}</span>)}
                   </div>
@@ -101,9 +105,9 @@ export default function CalendarModal({ value, time, days, max, takenDates = [],
                   </div>
                 </m.div>
               ) : (
-                <m.div key={`${view}-${heading}`} {...moved(swap(side))} className="grid h-82 grid-cols-3 gap-2 mt-4">
+                <m.div key={`${view}-${heading}`} {...moved(shift)} className="grid h-82 grid-cols-3 gap-2 mt-4">
                   {tiles.map(({ label, active, pick }) => (
-                    <button key={label} type="button" onClick={pick} className={`${tileStyle} ${active ? pickedStyle : idleStyle}`}>
+                    <button key={label} type="button" onClick={handleZoom(pick, true)} className={`${tileStyle} ${active ? pickedStyle : idleStyle}`}>
                       {label}
                     </button>
                   ))}

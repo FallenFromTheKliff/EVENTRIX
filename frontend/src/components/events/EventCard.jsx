@@ -10,6 +10,7 @@ import { beat, draw, lift } from "../../animations/presses";
 import { toSlug } from "../../utils/events";
 import { priceRange, isClosed, isSoldOut, findTicket } from "../../utils/tickets";
 import { timeLeft, toTime, toDate } from "../../utils/dates";
+import { tossTicket } from "../../utils/toss";
 
 import useAnimated from "../../hooks/useAnimated";
 import useLoadingText from "../../hooks/useLoadingText";
@@ -60,7 +61,7 @@ export default function EventCard({ event, role }) {
     }
   });
 
-  const handleQuickBuy = () => {
+  const handleQuickBuy = ({ currentTarget }) => {
     if (added) return;
 
     quickBuy.runner(async () => {
@@ -72,7 +73,7 @@ export default function EventCard({ event, role }) {
           return;
         }
 
-        await addQuickBuyToCart(ticket.id);
+        await addQuickBuyToCart(ticket.id, () => tossTicket(currentTarget));
         setAdded(true);
         setTimeout(() => setAdded(false), 1000);
       } catch (error) {
