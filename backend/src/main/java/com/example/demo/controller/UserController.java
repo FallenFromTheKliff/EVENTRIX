@@ -1,7 +1,6 @@
 package com.example.demo.controller;
 
 import com.example.demo.jwt.JwtUtil;
-import com.example.demo.model.BookingStatus;
 import com.example.demo.model.dto.*;
 import com.example.demo.services.BookingService;
 import com.example.demo.services.CartService;
@@ -16,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/user")
@@ -82,11 +82,8 @@ public class UserController {
     }
 
     @GetMapping("/bookings")
-    public ResponseEntity<?> getUserBookings(
-            @RequestParam(required = false) BookingStatus status,
-            @RequestParam(required = false) String eventName,
-            Principal principal) {
-        return ResponseEntity.ok(bookingService.getFilteredBookingsForUser(principal.getName(), status, eventName));
+    public ResponseEntity<List<BookingResponseDTO>> getUserBookings(Principal principal) {
+        return ResponseEntity.ok(bookingService.getUserBookings(principal.getName()));
     }
 
     @DeleteMapping("/bookings/{id}")

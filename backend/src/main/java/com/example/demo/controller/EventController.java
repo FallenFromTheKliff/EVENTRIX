@@ -5,14 +5,20 @@ import com.example.demo.model.dto.CommentResponseDTO;
 import com.example.demo.model.dto.ReviewResponseDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.CacheControl;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import com.example.demo.services.EventService;
 import com.example.demo.services.EventCommentService;
 import com.example.demo.services.ReviewService;
 
+import java.net.URI;
 import java.security.Principal;
+import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.Base64;
 import java.util.List;
 
 @RestController
@@ -51,6 +57,21 @@ public class EventController {
     public ResponseEntity<EventResponseDTO> getEventById(@PathVariable Long id, Principal principal) {
         String userEmail = (principal != null) ? principal.getName() : null;
         return ResponseEntity.ok(eventService.getEventById(id, userEmail));
+    }
+
+    @GetMapping("/{id}/picture")
+    public ResponseEntity<byte[]> getEventPicture(@PathVariable Long id) {
+        String picture = eventService.getPicture(id);
+        if (picture.startsWith("http")) {
+            return ResponseEntity.status(HttpStatus.FOUND).location(URI.create(picture)).build();
+        }
+        if (!picture.startsWith("data:image/")) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(picture.substring(5, picture.indexOf(';'))))
+                .cacheControl(CacheControl.maxAge(Duration.ofHours(1)))
+                .body(Base64.getDecoder().decode(picture.substring(picture.indexOf(',') + 1)));
     }
 
     @GetMapping("/{id}/reviews")

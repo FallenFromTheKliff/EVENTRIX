@@ -4,16 +4,13 @@ import com.example.demo.model.Booking;
 import com.example.demo.model.BookingStatus;
 import com.example.demo.model.EventStatus;
 import com.example.demo.model.NotificationType;
-import com.example.demo.model.User;
 import com.example.demo.model.Events.Event;
 import com.example.demo.model.Events.TicketType;
 import com.example.demo.model.dto.BookingResponseDTO;
 import com.example.demo.repository.BookingRepo;
 import com.example.demo.repository.NotificationRepo;
-import com.example.demo.repository.UserRepo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.data.domain.Sort;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -26,17 +23,22 @@ public class BookingService {
     private static final DateTimeFormatter OPENING_FORMAT = DateTimeFormatter.ofPattern("MMMM d 'at' h:mm a", Locale.ENGLISH);
 
     @Autowired private BookingRepo bookingRepository;
-    @Autowired private UserRepo userRepository;
     @Autowired private NotificationRepo notificationRepository;
     @Autowired private NotificationService notificationService;
 
-    public List<BookingResponseDTO> getFilteredBookingsForUser(String userEmail, BookingStatus status, String eventName) {
-        User user = userRepository.getByEmail(userEmail);
-        return bookingRepository.findBookingsWithFilters(user, status, eventName).stream().map(this::toDTO).toList();
+    public List<BookingResponseDTO> getUserBookings(String userEmail) {
+        return getSummaries(userEmail);
     }
 
     public List<BookingResponseDTO> getTransactionLog() {
-        return bookingRepository.findAll(Sort.by(Sort.Direction.DESC, "bookingDate")).stream().map(this::toDTO).toList();
+        return getSummaries(null);
+    }
+
+    private List<BookingResponseDTO> getSummaries(String userEmail) {
+        List<BookingResponseDTO> summaries = bookingRepository.findSummaries(userEmail);
+        summaries.forEach(summary -> summary.setRefundable(canRefund(summary.getStatus(), summary.getEventStatus(), summary.isRefundable(),
+                summary.getEventShowTime() == null ? summary.getEventDateTime() : summary.getEventShowTime())));
+        return summaries;
     }
 
     @Transactional
@@ -124,9 +126,11 @@ public class BookingService {
     }
 
     private boolean canRefund(Booking booking) {
-        Event event = booking.getEvent();
-        return BookingStatus.HOLDING.contains(booking.getStatus()) &&
-                (event.getStatus() == EventStatus.CLOSING || booking.isRefundable() && event.startsAt().isAfter(LocalDateTime.now()));
+        return canRefund(booking.getStatus(), booking.getEvent().getStatus(), booking.isRefundable(), booking.getEvent().startsAt());
+    }
+
+    private boolean canRefund(BookingStatus status, EventStatus eventStatus, boolean refundable, LocalDateTime start) {
+        return BookingStatus.HOLDING.contains(status) && (eventStatus == EventStatus.CLOSING || refundable && start.isAfter(LocalDateTime.now()));
     }
 
     private void returnTickets(Booking booking) {
@@ -157,7 +161,6 @@ public class BookingService {
                 .status(booking.getStatus())
                 .eventTitle(booking.getEvent().getTitle())
                 .eventId(booking.getEvent().getEventId())
-                .eventImageUrl(booking.getEvent().getImageUrl())
                 .eventDateTime(booking.getEvent().getDateTime())
                 .eventShowTime(booking.getEvent().getShowTime())
                 .eventLocation(booking.getEvent().getLocation())

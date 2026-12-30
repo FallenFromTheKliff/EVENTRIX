@@ -15,7 +15,6 @@ public class CartItemResponseDTO {
     private TicketTypeDTO ticketType;
     private Long eventId;
     private String eventTitle;
-    private String eventImageUrl;
     private LocalDateTime eventDateTime;
     private String eventLocation;
     private String eventCategory;
@@ -35,7 +34,6 @@ public class CartItemResponseDTO {
             ),
             event.getEventId(),
             event.getTitle(),
-            event.getImageUrl(),
             event.getDateTime(),
             event.getLocation(),
             event.getCategory(),

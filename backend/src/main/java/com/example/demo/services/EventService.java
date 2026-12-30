@@ -67,6 +67,10 @@ public class EventService {
         return response;
     }
 
+    public String getPicture(Long eventId) {
+        return eventRepository.findPicture(eventId).orElse("");
+    }
+
     private List<EventResponseDTO> mapEventsToDTOs(List<Event> events, String userEmail) {
         if (events.isEmpty()) {
             return Collections.emptyList();

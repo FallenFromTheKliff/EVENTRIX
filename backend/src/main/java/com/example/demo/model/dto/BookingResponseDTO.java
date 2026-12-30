@@ -2,6 +2,7 @@ package com.example.demo.model.dto;
 
 import com.example.demo.model.BookingStatus;
 import com.example.demo.model.EventStatus;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 
@@ -10,6 +11,7 @@ import java.time.LocalDateTime;
 
 @Data
 @Builder
+@AllArgsConstructor
 public class BookingResponseDTO {
     private Long bookingId;
     private String bookingReference;
@@ -19,7 +21,6 @@ public class BookingResponseDTO {
     private BookingStatus status;
     private String eventTitle;
     private Long eventId;
-    private String eventImageUrl;
     private LocalDateTime eventDateTime;
     private LocalDateTime eventShowTime;
     private String eventLocation;

@@ -4,9 +4,8 @@ import com.example.demo.model.Events.Event;
 import com.example.demo.model.Booking;
 import com.example.demo.model.BookingStatus;
 import com.example.demo.model.User;
+import com.example.demo.model.dto.BookingResponseDTO;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -18,20 +17,11 @@ import java.util.List;
 
 @Repository
 public interface BookingRepo extends JpaRepository<Booking, Long> {
-    @EntityGraph(attributePaths = {"event", "event.category", "user", "ticketType"})
-    @Query("SELECT b FROM Booking b WHERE " +
-            "(:user IS NULL OR b.user = :user) AND " +
-            "(:status IS NULL OR b.status = :status) AND " +
-            "(CAST(:eventName AS string) IS NULL OR LOWER(b.event.title) LIKE LOWER(CONCAT('%', CAST(:eventName AS string), '%')))")
-    List<Booking> findBookingsWithFilters(
-            @Param("user") User user,
-            @Param("status") BookingStatus status,
-            @Param("eventName") String eventName
-    );
-
-    @Override
-    @EntityGraph(attributePaths = {"event", "event.category", "user", "ticketType"})
-    List<Booking> findAll(Sort sort);
+    @Query("SELECT new com.example.demo.model.dto.BookingResponseDTO(b.bookingId, b.bookingReference, b.quantity, b.totalAmount, b.bookingDate, b.status, " +
+            "e.title, e.eventId, e.dateTime, e.showTime, e.location, e.category, e.status, e.closingDeadline, b.refundable, t.name, u.name, u.email) " +
+            "FROM Booking b JOIN b.event e JOIN b.user u LEFT JOIN b.ticketType t " +
+            "WHERE CAST(:email AS string) IS NULL OR u.email = :email ORDER BY b.bookingDate DESC, b.bookingId DESC")
+    List<BookingResponseDTO> findSummaries(@Param("email") String email);
 
     List<Booking> findByEventAndStatusIn(Event event, List<BookingStatus> statuses);
 

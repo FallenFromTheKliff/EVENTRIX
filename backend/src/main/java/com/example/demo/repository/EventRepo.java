@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface EventRepo extends JpaRepository<Event, Long> {
@@ -35,6 +36,9 @@ public interface EventRepo extends JpaRepository<Event, Long> {
 
     @Query("SELECT COUNT(e) FROM Event e WHERE e.status = ACTIVE AND COALESCE(e.showTime, e.dateTime) < :now")
     long countFinished(@Param("now") LocalDateTime now);
+
+    @Query("SELECT e.imageUrl FROM Event e WHERE e.eventId = :eventId")
+    Optional<String> findPicture(@Param("eventId") Long eventId);
 
     List<Event> findByStatusAndClosingDeadlineBefore(EventStatus status, LocalDateTime deadline);
 
