@@ -45,6 +45,11 @@ public class EventController {
         return ResponseEntity.ok(eventService.getActiveEvents(category, name, startDate, endDate, userEmail));
     }
 
+    @GetMapping("/featured")
+    public ResponseEntity<List<EventResponseDTO>> getFeaturedEvents(Principal principal) {
+        return ResponseEntity.ok(eventService.getFeaturedEvents(principal == null ? null : principal.getName()));
+    }
+
     @GetMapping("/favorites")
     public ResponseEntity<List<EventResponseDTO>> getFavoritedEvents(Principal principal) {
         if (principal == null) {

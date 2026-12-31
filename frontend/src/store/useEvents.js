@@ -4,7 +4,7 @@ import axiosClient from "../api/axiosClient";
 import load from "../api/loadTime";
 import { useAuth, resetWithUser } from "./useAuth";
 
-import { toSlug, eventChanges, eventPayload, pickFeatured } from "../utils/events";
+import { toSlug, eventChanges, eventPayload } from "../utils/events";
 import { emptyEventFilters, months } from "../utils/filters";
 
 const getUrl = () => useAuth.getState().user?.role === "ADMIN" ? "/admin/events" : "/events";
@@ -40,8 +40,8 @@ export const useEvents = create((set, get) => ({
 
   refreshFeatured: async () => {
     if (get().featured.length) return;
-    const events = await get().getAllEvents().catch(() => []);
-    set({ events, featured: pickFeatured(events) });
+    const { data } = await axiosClient.get("/events/featured").catch(() => ({ data: [] }));
+    set({ events: data, featured: data });
   },
   refreshFavorites: async () => set({ favorites: (await axiosClient.get("/events/favorites")).data }),
   toggleFavorite: async (id) => {

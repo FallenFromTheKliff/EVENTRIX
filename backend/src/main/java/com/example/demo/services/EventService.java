@@ -54,6 +54,10 @@ public class EventService {
         return getEvents("ACTIVE", category, title, startDate, endDate, userEmail);
     }
 
+    public List<EventResponseDTO> getFeaturedEvents(String userEmail) {
+        return mapEventsToDTOs(eventRepository.findFeatured(LocalDateTime.now()), userEmail);
+    }
+
     public List<EventResponseDTO> getLikedEvents(String userEmail, String viewerEmail) {
         User user = userRepository.getByEmail(userEmail);
         return mapEventsToDTOs(eventRepository.findLikedEventsByUserId(user.getUserId()), viewerEmail);

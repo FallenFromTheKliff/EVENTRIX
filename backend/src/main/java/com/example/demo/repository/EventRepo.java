@@ -28,6 +28,10 @@ public interface EventRepo extends JpaRepository<Event, Long> {
             @Param("status") EventStatus status
     );
 
+    @Query("SELECT e FROM Event e WHERE e.status = ACTIVE AND COALESCE(e.showTime, e.dateTime) > :now AND " +
+        "EXISTS (SELECT t FROM TicketType t WHERE t.event = e AND t.availableQuantity > 0) ORDER BY RANDOM() LIMIT 4")
+    List<Event> findFeatured(@Param("now") LocalDateTime now);
+
     @Query("SELECT e FROM Event e JOIN e.likes l WHERE l.user.id = :userId")
     List<Event> findLikedEventsByUserId(@Param("userId") Long userId);
 
