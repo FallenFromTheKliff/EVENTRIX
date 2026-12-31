@@ -6,16 +6,10 @@ import { backdrop, sheet } from "../../animations/popups";
 import { swap, zoom } from "../../animations/transitions";
 import { times, weekdays } from "../../data/details";
 import { doorsOpenAt, startsWithin, toDate, toTime, today } from "../../utils/dates";
-import { buttonStyle } from "../../utils/styles";
+import { buttonStyle, calendarArrow, calendarPicked, calendarTile, calendarIdle, calendarTaken } from "../../utils/styles";
 
 import useAnimated from "../../hooks/useAnimated";
 import useCalendar from "../../hooks/useCalendar";
-
-const arrowStyle = "flex size-11 shrink-0 items-center justify-center bg-white/10 rounded-md cursor-pointer transition duration-200 hover:brightness-50 light:bg-zinc-700";
-const pickedStyle = "bg-cyan-500 text-white font-bold light:shadow-md light:shadow-cyan-500/50";
-const tileStyle = "rounded-md cursor-pointer transition duration-200 disabled:cursor-not-allowed disabled:opacity-40";
-const idleStyle = "bg-white/10 text-gray-300 enabled:hover:bg-white/20 light:bg-slate-100 light:enabled:hover:bg-cyan-100";
-const takenStyle = "bg-red-500/20 text-red-300 line-through cursor-not-allowed light:bg-[repeating-linear-gradient(135deg,#fee2e2_0_6px,#fecaca_6px_9px)] light:text-red-700";
 
 export default function CalendarModal({ value, time, days, max, takenDates = [], city, onPick, onClose }) {
   const { date, view, heading, widen, move, cells, tiles } = useCalendar({ value, days, max, takenDates });
@@ -73,14 +67,14 @@ export default function CalendarModal({ value, time, days, max, takenDates = [],
           <div ref={list} className={`grid gap-4 overflow-x-clip md:gap-6 ${timed ? "md:grid-cols-[minmax(0,1fr)_8rem]" : ""}`}>
             <div>
               <div className="flex items-center justify-between gap-3">
-                <button type="button" title="Previous" onClick={handleMove(-1)} className={arrowStyle}>
+                <button type="button" title="Previous" onClick={handleMove(-1)} className={calendarArrow}>
                   <IconChevronLeft size={24} />
                 </button>
                 <button type="button" onClick={handleZoom(widen, view === "years")} className="flex min-h-11 items-center gap-2 text-xl font-bold px-3 cursor-pointer transition duration-200 hover:brightness-50">
                   {heading}
                   <IconChevronDown size={20} className="text-cyan-400" />
                 </button>
-                <button type="button" title="Next" onClick={handleMove(1)} className={arrowStyle}>
+                <button type="button" title="Next" onClick={handleMove(1)} className={calendarArrow}>
                   <IconChevronRight size={24} />
                 </button>
               </div>
@@ -97,7 +91,7 @@ export default function CalendarModal({ value, time, days, max, takenDates = [],
                         title={taken ? `${city} is booked` : undefined}
                         onClick={pick}
                         disabled={disabled}
-                        className={`h-11 rounded-md transition duration-200 ${iso === date && !disabled ? pickedStyle : taken ? takenStyle : disabled ? "text-slate-600 cursor-not-allowed light:text-slate-300" : "cursor-pointer hover:bg-white/15 light:hover:bg-cyan-100"} ${iso === today() ? "ring-2 ring-inset ring-yellow-500" : ""}`}
+                        className={`h-11 rounded-md transition duration-200 ${iso === date && !disabled ? calendarPicked : taken ? calendarTaken : disabled ? "text-slate-600 cursor-not-allowed light:text-slate-300" : "cursor-pointer hover:bg-white/15 light:hover:bg-cyan-100"} ${iso === today() ? "ring-2 ring-inset ring-yellow-500" : ""}`}
                       >
                         {Number(iso.slice(8))}
                       </button>
@@ -107,7 +101,7 @@ export default function CalendarModal({ value, time, days, max, takenDates = [],
               ) : (
                 <m.div key={`${view}-${heading}`} {...moved(shift)} className="grid h-82 grid-cols-3 gap-2 mt-4">
                   {tiles.map(({ label, active, pick }) => (
-                    <button key={label} type="button" onClick={handleZoom(pick, true)} className={`${tileStyle} ${active ? pickedStyle : idleStyle}`}>
+                    <button key={label} type="button" onClick={handleZoom(pick, true)} className={`${calendarTile} ${active ? calendarPicked : calendarIdle}`}>
                       {label}
                     </button>
                   ))}
@@ -123,7 +117,7 @@ export default function CalendarModal({ value, time, days, max, takenDates = [],
                     data-active={slot === clock}
                     onClick={() => setClock(slot)}
                     disabled={startsWithin(date, slot, days)}
-                    className={`min-h-11 shrink-0 px-3 whitespace-nowrap ${tileStyle} ${slot === clock ? pickedStyle : idleStyle}`}
+                    className={`min-h-11 shrink-0 px-3 whitespace-nowrap ${calendarTile} ${slot === clock ? calendarPicked : calendarIdle}`}
                   >
                     {toTime(`${today()}T${slot}`)}
                   </button>

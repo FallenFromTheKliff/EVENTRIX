@@ -1,8 +1,8 @@
-import { IconCalendarEvent, IconCalendarPlus, IconHelpCircle, IconHome, IconLayoutDashboard, IconReceipt, IconSettings, IconTicket, IconUser, IconMessageStar, IconInfoCircle, IconLifebuoy, IconMessageQuestion } from "@tabler/icons-react";
+import { IconCalendarEvent, IconCalendarPlus, IconChartBar, IconHelpCircle, IconHome, IconInfoCircle, IconLayoutDashboard, IconLifebuoy, IconMessageQuestion, IconMessageStar, IconReceipt, IconSettings, IconTicket, IconUser, IconUsers } from "@tabler/icons-react";
 
 export const sectionsss = [
   { id: "home", to: "/#home", label: "Home", icon: IconHome },
-  { id: "events", to: "/events", label: "Events", icon: IconCalendarEvent },
+  { id: "events", to: "/#events", label: "Events", icon: IconCalendarEvent },
   { id: "about", to: "/#about", label: "About", icon: IconInfoCircle },
   { id: "support", to: "/#support", label: "Support", icon: IconLifebuoy },
   { id: "questions", to: "/#questions", label: "FAQs", icon: IconMessageQuestion }
@@ -56,3 +56,8 @@ export const backLabels = {
   "/transactions": "Transaction History",
   "/home": "Home"
 }
+
+export const tabs = [
+  { label: "OVERVIEW", icon: IconChartBar },
+  { label: "USERS", icon: IconUsers }
+];

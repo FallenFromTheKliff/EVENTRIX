@@ -11,6 +11,7 @@ import { toSlug } from "../../utils/events";
 import { priceRange, isClosed, isSoldOut, findTicket } from "../../utils/tickets";
 import { timeLeft, toTime, toDate } from "../../utils/dates";
 import { tossTicket } from "../../utils/toss";
+import { cardButton, cardDisabled } from "../../utils/styles";
 
 import useAnimated from "../../hooks/useAnimated";
 import useLoadingText from "../../hooks/useLoadingText";
@@ -21,9 +22,7 @@ import ConfirmModal from "../ui/ConfirmModal";
 import Popups from "../ui/Popups";
 import Poster from "./Poster";
 
-const colors = { public: "bg-slate-900 text-white", USER: "bg-zinc-800", ADMIN: "bg-zinc-900" };
-const buttonStyle = "flex-1 font-bold rounded-md py-2 cursor-pointer transition duration-200 hover:brightness-50 active:scale-95";
-const disabledStyle = "disabled:opacity-50 disabled:cursor-default disabled:hover:brightness-100 aria-disabled:opacity-50 aria-disabled:cursor-default aria-disabled:hover:brightness-100";
+const colors = { public: "bg-slate-900 text-ink light:bg-slate-100", USER: "bg-zinc-800", ADMIN: "bg-zinc-900" };
 
 function Added() {
   const animated = useAnimated("presses");
@@ -130,15 +129,15 @@ export default function EventCard({ event, role = "public" }) {
                 <Link
                   to={`/edit-event/${toSlug(event.title)}`}
                   state={{ eventId: event.eventId }}
-                  className={`${buttonStyle} ${event.status === "ACTIVE" ? "bg-yellow-500 text-white" : "bg-cyan-500 text-white"} text-center`}
+                  className={`${cardButton} ${event.status === "ACTIVE" ? "bg-yellow-500 text-white" : "bg-cyan-500 text-white"} text-center`}
                 >
                   {event.status === "ACTIVE" ? "EDIT" : "VIEW"}
                 </Link>
                 {event.status === "ACTIVE" && (
-                  <button onClick={() => setConfirming(true)} className={`${buttonStyle} bg-red-500 text-white`}>ARCHIVE</button>
+                  <button onClick={() => setConfirming(true)} className={`${cardButton} bg-red-500 text-white`}>ARCHIVE</button>
                 )}
                 {event.status === "CLOSING" && (
-                  <button onClick={() => setConfirming(true)} className={`${buttonStyle} bg-green-500 text-white`}>REOPEN</button>
+                  <button onClick={() => setConfirming(true)} className={`${cardButton} bg-green-500 text-white`}>REOPEN</button>
                 )}
               </>
             ) : (
@@ -148,14 +147,14 @@ export default function EventCard({ event, role = "public" }) {
                   state={{ eventId: event.eventId }}
                   onClick={(e) => quickBuy.loading && e.preventDefault()}
                   aria-disabled={quickBuy.loading}
-                  className={`${buttonStyle} ${disabledStyle} bg-cyan-500 text-white text-center`}
+                  className={`${cardButton} ${cardDisabled} bg-cyan-500 text-white text-center`}
                 >
                   VIEW
                 </Link>
                 {role === "USER" && <button
                   onClick={handleQuickBuy}
                   disabled={quickBuy.loading || isSoldOut(event) || isClosed(event)}
-                  className={`${buttonStyle} ${disabledStyle} ${isSoldOut(event) || isClosed(event) ? "bg-red-500 text-white" : "bg-yellow-500 text-white"}`}
+                  className={`${cardButton} ${cardDisabled} ${isSoldOut(event) || isClosed(event) ? "bg-red-500 text-white" : "bg-yellow-500 text-white"}`}
                 >
                   {isClosed(event) ? "CLOSED" : isSoldOut(event) ? "SOLD OUT" : added ? <Added /> : quickBuy.texter("QUICK BUY", "ADDING")}
                 </button>}

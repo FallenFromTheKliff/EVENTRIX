@@ -22,7 +22,7 @@ export default function AppLayout() {
   useSession(role);
 
   if (!role) return (
-    <div className="text-ink overflow-x-clip">
+    <div key="public" className="text-ink overflow-x-clip">
       <Header />
       <main className="min-h-screen bg-zinc-700 bg-stage pt-20">
         <Suspense>

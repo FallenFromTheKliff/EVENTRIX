@@ -1,4 +1,4 @@
-import { IconGenderBigender, IconGenderFemale, IconGenderMale } from "@tabler/icons-react";
+import { IconBrandApple, IconBrandFacebook, IconBrandGoogle, IconGenderBigender, IconGenderFemale, IconGenderMale } from "@tabler/icons-react";
 
 export const months = [
   "January",
@@ -76,3 +76,14 @@ export const phonePattern = /^[0-9]{11}$/;
 
 export const steps = ["Introduction", "Venue", "Tickets", "Display"];
 export const profileSegments = ["Introduction", "Aesthetics", "Additional Details", "Security"];
+
+export const socials = [
+  { color: "text-red-600", icon: IconBrandGoogle },
+  { color: "text-blue-600", icon: IconBrandFacebook },
+  { color: "text-gray-900", icon: IconBrandApple }
+];
+
+export const traitColors = {
+  Positive: ["border-green-500 text-green-400", "border-green-500 bg-green-500 text-white"],
+  Negative: ["border-red-500 text-red-400", "border-red-500 bg-red-500 text-white"]
+};

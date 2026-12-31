@@ -1,5 +1,5 @@
 import { categories, ticketNames, defaultTicketPrice, defaultTicketQuantity } from "../data/details";
-import { findTicket, selectedTickets, ticketCount } from "./tickets";
+import { findTicket, isClosed, isSoldOut, selectedTickets, ticketCount } from "./tickets";
 import { doorsOpenAt } from "./dates";
 
 export const toSlug = (title) => title.toLowerCase().trim().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
@@ -54,3 +54,10 @@ export const eventPayload = (data, photo, pictures) => {
     totalTickets: ticketCount(tickets)
   };
 };
+
+export const pickFeatured = (events) => events
+  .filter((event) => !isClosed(event) && !isSoldOut(event))
+  .map((event) => ({ event, order: Math.random() }))
+  .toSorted((a, b) => a.order - b.order)
+  .slice(0, 4)
+  .map(({ event }) => event);

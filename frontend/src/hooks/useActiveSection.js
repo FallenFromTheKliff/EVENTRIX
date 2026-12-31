@@ -13,8 +13,9 @@ export default function useActiveSection(enabled) {
   useEffect(() => {
     if (!enabled) return;
 
-    const sections = sectionsss.map(({ id }) => document.getElementById(id)).filter(Boolean);
+    const sections = sectionsss.map(({ id }) => document.getElementById(id));
     const observer = new IntersectionObserver(() => {
+      if (window.location.pathname !== "/") return;
       handleSection(sections.findLast((section) => section.getBoundingClientRect().top <= 80)?.id ?? "home");
     }, { rootMargin: `-80px 0px -${window.innerHeight - 81}px 0px` });
 

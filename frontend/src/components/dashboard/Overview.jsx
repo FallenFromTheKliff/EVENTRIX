@@ -9,6 +9,7 @@ import { useDashboard } from "../../store/useDashboard";
 
 import { grow, rise } from "../../animations/entrances";
 import { months } from "../../data/details";
+import { activity } from "../../data/statcheck";
 import { monthsSince } from "../../utils/dates";
 import { toPeso } from "../../utils/tickets";
 import { actionStyle, emptyStyle, messageStyle } from "../../utils/styles";
@@ -22,11 +23,6 @@ import StatCard from "../ui/StatCard";
 
 const { refreshSummary, refreshSales, refreshPopularEvents } = useDashboard.getState();
 const cardStyle = "h-full bg-zinc-900 rounded-xl outlined p-5 sm:p-6";
-const activity = [
-  { label: "Over 3 months", color: "bg-cyan-300 text-black", from: 3, to: Infinity },
-  { label: "1 to 3 months", color: "bg-cyan-600 text-white", from: 1, to: 3 },
-  { label: "Under 1 month", color: "bg-cyan-800 text-white", from: 0, to: 1 }
-];
 
 export default function Overview() {
   const { summary, summaryError, sales, popularEvents, users } = useDashboard(useShallow(pick("summary", "sales", "popularEvents", "users")));

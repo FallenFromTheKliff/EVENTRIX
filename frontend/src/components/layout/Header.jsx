@@ -59,7 +59,7 @@ export default function Header({ role = "public" }) {
     trackSection(id);
   };
   const from = pathname === "/" ? undefined : pathname;
-  const handleLogout = () => runner(logout);
+  const handleLogout = () => runner(logout).finally(() => setConfirming(false));
 
   return (
     <>

@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "react-router";
 import * as m from "motion/react-m";
-import { IconChartBar, IconUsers } from "@tabler/icons-react";
 
 import { useDashboard } from "../../store/useDashboard";
 
 import { highlight } from "../../animations/transitions";
+import { tabs } from "../../data/navbox";
 import { titleStyle } from "../../utils/styles";
 
 import useAnimated from "../../hooks/useAnimated";
@@ -13,11 +13,6 @@ import useAnimated from "../../hooks/useAnimated";
 import Overview from "../../components/dashboard/Overview";
 import UserList from "../../components/dashboard/UserList";
 import Reveal from "../../components/ui/Reveal";
-
-const tabs = [
-  { label: "OVERVIEW", icon: IconChartBar },
-  { label: "USERS", icon: IconUsers }
-];
 
 export default function Dashboard() {
   const { state } = useLocation();

@@ -36,3 +36,5 @@ export const months = Array.from({ length: 6 }, (_, i) => {
 });
 
 export const eventOptions = { category: categories, date: months, status: eventStatuses };
+
+export const userFilters = [{ name: "name", type: "search", placeholder: "Search name, email or city...", icon: IconSearch }];

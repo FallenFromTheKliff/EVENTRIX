@@ -7,7 +7,7 @@ import { useAuth } from "../../store/useAuth";
 
 import { segment as moveSegment } from "../../animations/transitions";
 import { genders, cities, phonePattern, profileSegments } from "../../data/details";
-import { buttonStyle, removeStyle, titleStyle } from "../../utils/styles";
+import { buttonStyle, removeStyle, titleStyle, genderStyle } from "../../utils/styles";
 import { today, toDate } from "../../utils/dates";
 
 import useAnimated from "../../hooks/useAnimated";
@@ -29,7 +29,6 @@ import Placeholder from "../../assets/images/EVENTRIX-Placeholder.webp";
 
 const colors = { USER: "bg-zinc-800", ADMIN: "bg-zinc-900" };
 const lines = { USER: "border-zinc-900", ADMIN: "border-zinc-800" };
-const genderStyle = "flex flex-1 items-center justify-center rounded-md py-3 transition duration-200 enabled:cursor-pointer enabled:hover:brightness-50";
 
 const toFormValues = (profile) => ({
   name: profile.name,

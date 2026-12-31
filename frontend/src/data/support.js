@@ -1,4 +1,4 @@
-import { IconClock, IconMail, IconMapPin, IconPhone } from "@tabler/icons-react";
+import { IconClock, IconCreditCard, IconMail, IconMapPin, IconPhone, IconSearch, IconTicket } from "@tabler/icons-react";
 
 export const contacts = [
   { label: "Email", value: "info@eventrix.com", icon: IconMail },
@@ -19,3 +19,9 @@ export const faqs = [
   { question: "Why didn't I receive my ticket via email?", answer: "Please check your Spam or Promotions folder first. If it's not there, contact us at info@eventrix.com with your booking reference number for assistance." },
   { question: "Who do I contact for further help?", answer: "Our support team is always ready to assist! You can reach us through info@eventrix.com or physically at EVENTRIX Tower in Makati City." }
 ]
+
+export const guide = [
+  { title: "Browse", text: "Search by name, category or date", icon: IconSearch },
+  { title: "Book", text: "Choose STANDARD or VIP tickets", icon: IconTicket },
+  { title: "Pay", text: "Check out with GCash or PayPal", icon: IconCreditCard }
+];

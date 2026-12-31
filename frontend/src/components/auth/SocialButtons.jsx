@@ -1,10 +1,4 @@
-import { IconBrandApple, IconBrandFacebook, IconBrandGoogle } from "@tabler/icons-react";
-
-const socials = [
-  { color: "text-red-600", icon: IconBrandGoogle },
-  { color: "text-blue-600", icon: IconBrandFacebook },
-  { color: "text-gray-900", icon: IconBrandApple }
-];
+import { socials } from "../../data/details";
 
 export default function SocialButtons() {
   return (

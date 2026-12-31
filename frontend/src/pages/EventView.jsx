@@ -12,7 +12,7 @@ import { lowTickets } from "../data/details";
 import { paymentMethods } from "../data/payment";
 import { categoryIcons, ticketBadges } from "../data/statcheck";
 import { totalPrice, toPeso, isClosed, isSoldOut } from "../utils/tickets";
-import { actionStyle, buttonStyle, titleStyle } from "../utils/styles";
+import { actionStyle, buttonStyle, titleStyle, methodStyle, stepStyle } from "../utils/styles";
 
 import useAnimated from "../hooks/useAnimated";
 import useEventDetails from "../hooks/useEventDetails";
@@ -31,10 +31,6 @@ import EventPreview from "../components/events/EventPreview";
 import Schedule from "../components/events/Schedule";
 import TicketStub from "../components/events/TicketStub";
 import Comments from "../components/comments/Comments";
-
-const methodStyle = "flex flex-1 items-center justify-center bg-white rounded-md py-3 cursor-pointer transition-colors duration-200 hover:bg-gray-300";
-
-const stepStyle = "flex size-11 shrink-0 items-center justify-center bg-cyan-500 text-white rounded-md transition duration-200 enabled:cursor-pointer enabled:hover:brightness-50 disabled:cursor-not-allowed disabled:opacity-50";
 
 export default function EventView() {
   const { slug } = useParams();
@@ -100,7 +96,7 @@ export default function EventView() {
       <title>{`${event.title} | EVENTRIX`}</title>
       <div className="flex border-b-4 border-zinc-900">
         <h2 className={`flex flex-wrap items-center gap-x-3 ${titleStyle}`}>
-          <Link to={state?.from ?? "/events"} className="flex items-center gap-3 transition duration-200 hover:brightness-50">
+          <Link to={state?.from ?? (role ? "/events" : "/#events")} className="flex items-center gap-3 transition duration-200 hover:brightness-50">
             <IconArrowLeft size={32} />
             <Reveal variant="type">{backLabels[state?.from] ?? "Events"}</Reveal>
           </Link>

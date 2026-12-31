@@ -4,7 +4,7 @@ import axiosClient from "../api/axiosClient";
 import load from "../api/loadTime";
 import { useAuth, resetWithUser } from "./useAuth";
 
-import { toSlug, eventChanges, eventPayload } from "../utils/events";
+import { toSlug, eventChanges, eventPayload, pickFeatured } from "../utils/events";
 import { emptyEventFilters, months } from "../utils/filters";
 
 const getUrl = () => useAuth.getState().user?.role === "ADMIN" ? "/admin/events" : "/events";
@@ -20,6 +20,7 @@ export const useEvents = create((set, get) => ({
   filters: emptyEventFilters,
   favoritesOnly: false,
   favorites: [],
+  featured: [],
 
   handleFilter: ({ target: { name, value } }) => set({ filters: { ...get().filters, [name]: value } }),
   toggleFavoritesOnly: () => set({ favoritesOnly: !get().favoritesOnly }),
@@ -37,6 +38,11 @@ export const useEvents = create((set, get) => ({
     return event && get().getEventById(event.eventId);
   },
 
+  refreshFeatured: async () => {
+    if (get().featured.length) return;
+    const events = await get().getAllEvents().catch(() => []);
+    set({ events, featured: pickFeatured(events) });
+  },
   refreshFavorites: async () => set({ favorites: (await axiosClient.get("/events/favorites")).data }),
   toggleFavorite: async (id) => {
     const liked = (await axiosClient.post(`/user/events/${id}/like`)).data === "LIKED";

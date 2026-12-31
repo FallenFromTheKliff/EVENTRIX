@@ -2,13 +2,12 @@ import * as m from "motion/react-m";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 
 import { picture } from "../../animations/transitions";
+import { slideArrow } from "../../utils/styles";
 
 import useAnimated from "../../hooks/useAnimated";
 import useSide from "../../hooks/useSide";
 
 import Poster from "./Poster";
-
-const arrowStyle = "absolute top-3 flex size-11 items-center justify-center bg-black/50 text-white rounded-md cursor-pointer transition duration-200 hover:brightness-50 sm:top-1/2 sm:-translate-y-1/2";
 
 export default function PictureSlider({ eventId, photo, images, index, alt, onChange, children }) {
   const pictures = photo ? [photo, ...images] : images;
@@ -29,7 +28,7 @@ export default function PictureSlider({ eventId, photo, images, index, alt, onCh
             type="button"
             title="Previous picture"
             onClick={() => onChange((index - 1 + pictures.length) % pictures.length)}
-            className={`${arrowStyle} left-3`}
+            className={`${slideArrow} left-3`}
           >
             <IconChevronLeft size={28} />
           </button>
@@ -37,7 +36,7 @@ export default function PictureSlider({ eventId, photo, images, index, alt, onCh
             type="button"
             title="Next picture"
             onClick={() => onChange((index + 1) % pictures.length)}
-            className={`${arrowStyle} right-3`}
+            className={`${slideArrow} right-3`}
           >
             <IconChevronRight size={28} />
           </button>

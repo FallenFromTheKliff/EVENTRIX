@@ -1,12 +1,13 @@
 import { useState } from "react";
-import { IconBell, IconSparkles, IconPlayerPause, IconPlayerPlay, IconDeviceDesktop, IconLock, IconMail, IconMoon, IconPalette, IconSun, IconTrash, IconUserX } from "@tabler/icons-react";
+import { IconBell, IconLock, IconMail, IconPalette, IconPlayerPause, IconPlayerPlay, IconSparkles, IconTrash, IconUserX } from "@tabler/icons-react";
 
 import { useAnimations } from "../store/useAnimations";
 import { useAuth } from "../store/useAuth";
 import { useTheme } from "../store/useTheme";
 
 import { emailPattern } from "../data/details";
-import { actionStyle, titleStyle } from "../utils/styles";
+import { themes, alerts, motions, passwordField } from "../data/settings";
+import { actionStyle, titleStyle, settingRow } from "../utils/styles";
 
 import useLoadingText from "../hooks/useLoadingText";
 import useMessage from "../hooks/useMessage";
@@ -21,24 +22,6 @@ import Toggle from "../components/ui/Toggle";
 
 const colors = { USER: "bg-zinc-800", ADMIN: "bg-zinc-900" };
 const inner = { USER: "bg-zinc-700", ADMIN: "bg-zinc-800" };
-const rowStyle = "grid gap-6 p-5 sm:p-8 xl:grid-cols-[20rem_minmax(0,1fr)] xl:gap-12";
-const themes = [
-  { value: "dark", label: "Dark", icon: IconMoon, page: "bg-[#3f3f46]", side: "bg-[#18181b]", card: "bg-[#27272a]" },
-  { value: "light", label: "Light", icon: IconSun, page: "bg-[#e5e7eb]", side: "bg-white", card: "bg-white" },
-  { value: "system", label: "System", icon: IconDeviceDesktop, page: "bg-linear-to-r from-[#3f3f46] from-50% to-[#e5e7eb] to-50%", side: "bg-[#18181b]", card: "bg-gray-400" }
-];
-const alerts = [
-  { name: "openingReminders", label: "Events close to opening", text: "A reminder one day before an event you have booked" },
-  { name: "newEventAlerts", label: "New events", text: "When an ADMIN adds an event" }
-];
-const motions = [
-  { name: "entrances", label: "Entrances", text: "Pages, cards and charts appearing, leaving or being sorted" },
-  { name: "texts", label: "Text", text: "Titles scrambling and numbers rolling" },
-  { name: "popups", label: "Pop-ups and Menus", text: "Pop-ups, menus, Notifications and the Receipt" },
-  { name: "transitions", label: "Transitions", text: "Posters moving into their event, segments sliding and the calendar zooming" },
-  { name: "presses", label: "Hover and Press", text: "Buttons, cards, stars and fields reacting to you, tickets flying into the cart" }
-];
-const passwordField = { type: "password", icon: IconLock, autoComplete: "current-password", placeholder: "Enter your current password" };
 
 export default function Settings() {
   const { user, profile, updateProfile, updateEmail, deleteAccount } = useAuth();
@@ -57,6 +40,7 @@ export default function Settings() {
       await deleteAccount(password);
     } catch (error) {
       fail("Failed to delete your account!", error);
+    } finally {
       setDeleting(false);
     }
   });
@@ -70,7 +54,7 @@ export default function Settings() {
         </h2>
       </div>
       <Reveal className={`mt-8 divide-y divide-zinc-700 ${colors[user.role]} overflow-hidden rounded-xl outlined`}>
-        <section className={rowStyle}>
+        <section className={settingRow}>
           <div>
             <h3 className="flex items-center gap-3 text-xl font-bold"><IconPalette size={24} className="text-cyan-400" />Theme</h3>
             <p className="mt-2 text-sm text-gray-300">Saved on this device only.</p>
@@ -98,7 +82,7 @@ export default function Settings() {
             ))}
           </div>
         </section>
-        <section className={rowStyle}>
+        <section className={settingRow}>
           <div>
             <h3 className="flex items-center gap-3 text-xl font-bold"><IconSparkles size={24} className="text-cyan-400" />Animations</h3>
             <p className="mt-2 text-sm text-gray-300">Saved on this device only.</p>
@@ -122,7 +106,7 @@ export default function Settings() {
           </div>
         </section>
         {user.role === "USER" && profile && (
-          <section className={rowStyle}>
+          <section className={settingRow}>
             <div>
               <h3 className="flex items-center gap-3 text-xl font-bold"><IconBell size={24} className="text-cyan-400" />Notifications</h3>
               <p className="mt-2 text-sm text-gray-300">Refunds, event changes and ADMIN decisions always reach you.</p>
@@ -140,7 +124,7 @@ export default function Settings() {
             </div>
           </section>
         )}
-        <section className={rowStyle}>
+        <section className={settingRow}>
           <div>
             <h3 className="flex items-center gap-3 text-xl font-bold"><IconMail size={24} className="text-cyan-400" />Email</h3>
             <p className="mt-2 text-sm text-gray-300">You sign in with this, so you will be asked to log in again.</p>
@@ -165,7 +149,7 @@ export default function Settings() {
             <EventField name="currentEmail" label="Current Email:" icon={IconMail} value={user.email} readOnly />
           </SettingsForm>
         </section>
-        <section className={rowStyle}>
+        <section className={settingRow}>
           <div>
             <h3 className="flex items-center gap-3 text-xl font-bold"><IconLock size={24} className="text-cyan-400" />Password</h3>
             <p className="mt-2 text-sm text-gray-300">Your current password is needed to set a new one.</p>
@@ -200,7 +184,7 @@ export default function Settings() {
           />
         </section>
         {user.role === "USER" && (
-          <section className={rowStyle}>
+          <section className={settingRow}>
             <div>
               <h3 className="flex items-center gap-3 text-xl font-bold"><IconUserX size={24} className="text-red-500" />Delete Account</h3>
               <p className="mt-2 text-sm text-gray-300">This cannot be undone.</p>

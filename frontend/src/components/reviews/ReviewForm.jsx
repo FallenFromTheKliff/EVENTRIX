@@ -3,10 +3,10 @@ import { IconFileText, IconSend } from "@tabler/icons-react";
 
 import { useReviews } from "../../store/useReviews";
 
-import { traits } from "../../data/details";
+import { traits, traitColors } from "../../data/details";
 import { categoryIcons } from "../../data/statcheck";
 import { toDate } from "../../utils/dates";
-import { actionStyle } from "../../utils/styles";
+import { actionStyle, traitButton } from "../../utils/styles";
 
 import useLoadingText from "../../hooks/useLoadingText";
 import useMessage from "../../hooks/useMessage";
@@ -17,11 +17,6 @@ import Popups from "../ui/Popups";
 import Stars from "../ui/Stars";
 
 const { addReview, updateReview } = useReviews.getState();
-const traitStyle = "min-h-11 border-2 text-sm font-bold rounded-full px-4 py-2 cursor-pointer transition duration-200 hover:brightness-50";
-const traitColors = {
-  Positive: ["border-green-500 text-green-400", "border-green-500 bg-green-500 text-white"],
-  Negative: ["border-red-500 text-red-400", "border-red-500 bg-red-500 text-white"]
-};
 
 export default function ReviewForm({ booking, review, onSave, onCancel }) {
   const { loading, runner, texter } = useLoadingText();
@@ -60,7 +55,7 @@ export default function ReviewForm({ booking, review, onSave, onCancel }) {
                 key={name}
                 type="button"
                 onClick={() => setTrait(name)}
-                className={`${traitStyle} ${traitColors[group][Number(trait === name)]}`}
+                className={`${traitButton} ${traitColors[group][Number(trait === name)]}`}
               >
                 {name}
               </button>

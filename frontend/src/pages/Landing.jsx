@@ -1,30 +1,22 @@
 import { Link } from "react-router";
 import * as m from "motion/react-m";
-import { IconArrowRight, IconCreditCard, IconSearch, IconTicket } from "@tabler/icons-react";
+import { IconArrowRight } from "@tabler/icons-react";
 
 import { fan, grow } from "../animations/entrances";
-import { contacts, faqs } from "../data/support";
-import { actionStyle } from "../utils/styles";
+import { contacts, faqs, guide } from "../data/support";
+import { actionStyle, posterStyle, landingSection, landingHeading } from "../utils/styles";
 
 import useAnimated from "../hooks/useAnimated";
 
 import Header from "../components/layout/Header";
 import Footer from "../components/layout/Footer";
+import FeaturedEvents from "../components/events/FeaturedEvents";
 import ContactStrip from "../components/ui/ContactStrip";
 import Reveal from "../components/ui/Reveal";
 
 import PosterWeeknd from "../assets/images/Poster-Weeknd.webp";
 import PosterTaylor from "../assets/images/Poster-Taylor.webp";
 import PosterMJ from "../assets/images/Poster-MJ.webp";
-
-const posterStyle = "absolute h-64 brightness-60 sm:h-104 lg:h-[min(36rem,60vh)]";
-const sectionStyle = "scroll-mt-20 px-6 pt-12 pb-10 text-gray-600 lg:px-16";
-const headingStyle = "text-4xl font-bold text-gray-900 sm:text-5xl";
-const guide = [
-  { title: "Browse", text: "Search by name, category or date", icon: IconSearch },
-  { title: "Book", text: "Choose STANDARD or VIP tickets", icon: IconTicket },
-  { title: "Pay", text: "Check out with GCash or PayPal", icon: IconCreditCard }
-];
 
 export default function Landing() {
   const animated = useAnimated("entrances");
@@ -57,9 +49,10 @@ export default function Landing() {
             </div>
           </div>
         </section>
-        <section id="about" className={sectionStyle}>
+        <FeaturedEvents />
+        <section id="about" className={landingSection}>
           <Reveal>
-            <h2 className={headingStyle}>About Us</h2>
+            <h2 className={landingHeading}>About Us</h2>
             <div className="mt-4 h-1 w-20 bg-cyan-500" />
             <div className="mt-10 grid gap-10 xl:grid-cols-5 xl:gap-16">
               <div className="space-y-6 text-lg leading-relaxed sm:text-2xl sm:leading-relaxed xl:col-span-3">
@@ -91,16 +84,16 @@ export default function Landing() {
             </div>
           </Reveal>
         </section>
-        <section id="support" className={sectionStyle}>
+        <section id="support" className={landingSection}>
           <Reveal>
-            <h2 className={headingStyle}>Support Us</h2>
+            <h2 className={landingHeading}>Support Us</h2>
             <div className="mt-4 h-1 w-20 bg-cyan-500" />
             <ContactStrip contacts={contacts} className="mt-10 bg-slate-900 light:bg-slate-100" />
           </Reveal>
         </section>
-        <section id="questions" className={`${sectionStyle} min-h-screen`}>
+        <section id="questions" className={`${landingSection} min-h-screen`}>
           <Reveal>
-            <h2 className={headingStyle}>FAQs</h2>
+            <h2 className={landingHeading}>FAQs</h2>
             <div className="mt-4 h-1 w-20 bg-cyan-500" />
             <div className="mt-10 grid gap-x-16 gap-y-8 text-lg sm:text-xl sm:leading-8 lg:grid-cols-2">
               {faqs.map(({ question, answer }, i) => (

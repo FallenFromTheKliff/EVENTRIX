@@ -50,13 +50,13 @@ const router = createBrowserRouter(createRoutesFromElements(
     <Route path="/auth" element={<Auth />} />
     <Route path="*" element={<NotFound />} />
     <Route element={<AppLayout />}>
-      <Route path="/events" element={<Events />} />
       <Route element={<ProtectedRoute roles={["USER", undefined]} />}>
         <Route path="/events/:slug" element={<EventView />} />
       </Route>
       <Route element={<ProtectedRoute />}>
         <Route path="/profile" element={<Profile />} />
         <Route path="/settings" element={<Settings />} />
+        <Route path="/events" element={<Events />} />
         <Route path="/support" element={<SupportFAQs />} />
         <Route element={<ProtectedRoute roles={["USER"]} />}>
           <Route path="/home" element={<Home />} />
