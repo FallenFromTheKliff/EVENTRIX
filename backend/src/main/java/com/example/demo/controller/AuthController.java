@@ -11,7 +11,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 import com.example.demo.services.UserService;
 import java.util.Locale;
@@ -43,8 +42,7 @@ public class AuthController {
                             authRequest.getPassword()
                     )
             );
-            UserDetails userDetails = userService.loadUserByUsername(authRequest.getEmail());
-            return ResponseEntity.ok(new AuthResponseDTO(jwtUtil.generateToken(userDetails)));
+            return ResponseEntity.ok(new AuthResponseDTO(jwtUtil.generateToken(userService.loadUserByUsername(authRequest.getEmail()))));
         } catch (AuthenticationException ex) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid email or password.");
         }

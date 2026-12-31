@@ -10,16 +10,15 @@ import EventField from "../events/EventField";
 import ConfirmModal from "../ui/ConfirmModal";
 import Popups from "../ui/Popups";
 
-export default function SettingsForm({ fields, text, busy, success, failure, children, onSave }) {
+export default function SettingsForm({ fields, text, busy, failure, children, onSave }) {
   const { register, handleSubmit, reset, getValues, formState: { errors } } = useForm();
   const { loading, runner, texter } = useLoadingText();
-  const { message, succeed, fail, closeMessage } = useMessage();
+  const { message, fail, closeMessage } = useMessage();
 
   const onSubmission = (data) => runner(async () => {
     try {
       await onSave(data);
       reset();
-      if (success) succeed(success);
     } catch (error) {
       fail(failure, error);
     }

@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -99,10 +100,12 @@ public class CartService {
 
     @Transactional
     public ReceiptResponseDTO checkoutCart(String userEmail, PaymentRequestDTO paymentRequest) {
+        checkPayment(paymentRequest);
         User user = userRepository.getByEmail(userEmail);
         Cart cart = getOrCreateCart(user);
         List<CartItem> selectedItems = cart.getItems().stream()
                 .filter(item -> paymentRequest.getCartItemIds() == null || paymentRequest.getCartItemIds().contains(item.getId()))
+                .sorted(Comparator.comparing(item -> item.getTicketType().getId()))
                 .toList();
         if (selectedItems.isEmpty()) {
             throw new RuntimeException("Cart is empty");
@@ -116,11 +119,9 @@ public class CartService {
             TicketType ticketType = item.getTicketType();
             Event event = ticketType.getEvent();
             checkOpen(event);
-            if (ticketType.getAvailableQuantity() < item.getQuantity()) {
-                throw new RuntimeException("Not enough tickets for " + ticketType.getName());
+            if (ticketTypeRepository.takeTickets(ticketType.getId(), item.getQuantity()) == 0) {
+                throw new IllegalStateException("Not enough " + ticketType.getName() + " tickets left for " + event.getTitle() + ".");
             }
-            ticketType.setAvailableQuantity(ticketType.getAvailableQuantity() - item.getQuantity());
-            ticketTypeRepository.save(ticketType);
             BigDecimal subtotal = ticketType.getPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
             totalAmount = totalAmount.add(subtotal);
             Booking booking = new Booking();
@@ -160,6 +161,16 @@ public class CartService {
         cart.getItems().removeAll(selectedItems);
         cartRepository.save(cart);
         return ReceiptResponseDTO.from(receipt);
+    }
+
+    private void checkPayment(PaymentRequestDTO paymentRequest) {
+        String pattern = paymentRequest.getPaymentMethod() == null ? null : Details.PAYMENT_METHODS.get(paymentRequest.getPaymentMethod());
+        if (pattern == null) {
+            throw new IllegalArgumentException("Choose GCash or PayPal to pay.");
+        }
+        if (paymentRequest.getReferenceNumber() == null || !paymentRequest.getReferenceNumber().matches(pattern)) {
+            throw new IllegalArgumentException("GCASH".equals(paymentRequest.getPaymentMethod()) ? "GCash number must be 11 digits." : "Enter a valid PayPal email.");
+        }
     }
 
     private void checkOpen(Event event) {

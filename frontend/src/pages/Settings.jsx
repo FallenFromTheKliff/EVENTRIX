@@ -11,6 +11,7 @@ import { actionStyle, titleStyle } from "../utils/styles";
 import useLoadingText from "../hooks/useLoadingText";
 import useMessage from "../hooks/useMessage";
 
+import LogoutPrompt from "../components/auth/LogoutPrompt";
 import SettingsForm from "../components/auth/SettingsForm";
 import EventField from "../components/events/EventField";
 import ConfirmModal from "../components/ui/ConfirmModal";
@@ -47,6 +48,7 @@ export default function Settings() {
   const { loading, runner, texter } = useLoadingText();
   const { message, fail, closeMessage } = useMessage();
   const [deleting, setDeleting] = useState(false);
+  const [changed, setChanged] = useState(false);
   const [password, setPassword] = useState("");
 
   const handleAlerts = (name) => updateProfile({ [name]: !profile[name] }).catch((error) => fail("Failed to save your choice!", error));
@@ -190,9 +192,11 @@ export default function Settings() {
             ]}
             text="CHANGE PASSWORD"
             busy="CHANGING"
-            success="Password changed!"
             failure="Failed to change your password!"
-            onSave={({ currentPassword, newPassword }) => updateProfile({ currentPassword, newPassword })}
+            onSave={async ({ currentPassword, newPassword }) => {
+              await updateProfile({ currentPassword, newPassword });
+              setChanged(true);
+            }}
           />
         </section>
         {user.role === "USER" && (
@@ -212,6 +216,7 @@ export default function Settings() {
         )}
       </Reveal>
       <Popups>
+        {changed && <LogoutPrompt onClose={() => setChanged(false)} />}
         {deleting && (
           <ConfirmModal
             message="Delete your account?"

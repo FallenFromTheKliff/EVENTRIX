@@ -65,6 +65,10 @@ public class User {
     @Column(name = "new_event_alerts", columnDefinition = "boolean default true")
     private boolean newEventAlerts = true;
 
+    @JsonIgnore
+    @Column(name = "token_version", nullable = false, columnDefinition = "integer default 0")
+    private int tokenVersion;
+
     @Column(name = "created_at", columnDefinition = "timestamp default now()")
     private LocalDateTime createdAt = LocalDateTime.now();
 }

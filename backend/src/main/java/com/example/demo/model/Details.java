@@ -1,5 +1,6 @@
 package com.example.demo.model;
 
+import java.util.Map;
 import java.util.Set;
 
 public final class Details {
@@ -14,6 +15,8 @@ public final class Details {
     public static final Set<String> POSITIVE_TRAITS = Set.of("Unforgettable", "Great Vibes", "Well Organized");
     public static final Set<String> NEGATIVE_TRAITS = Set.of("Overpriced", "Overcrowded", "Disorganized", "Underwhelming");
     public static final Set<String> TICKET_NAMES = Set.of("STANDARD", "VIP");
+
+    public static final Map<String, String> PAYMENT_METHODS = Map.of("GCASH", "\\d{11}", "PAYPAL", EMAIL);
 
     private Details() {}
 }

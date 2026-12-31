@@ -5,8 +5,10 @@ import com.example.demo.model.Booking;
 import com.example.demo.model.BookingStatus;
 import com.example.demo.model.User;
 import com.example.demo.model.dto.BookingResponseDTO;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -14,6 +16,7 @@ import org.springframework.stereotype.Repository;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface BookingRepo extends JpaRepository<Booking, Long> {
@@ -22,6 +25,9 @@ public interface BookingRepo extends JpaRepository<Booking, Long> {
             "FROM Booking b JOIN b.event e JOIN b.user u LEFT JOIN b.ticketType t " +
             "WHERE CAST(:email AS string) IS NULL OR u.email = :email ORDER BY b.bookingDate DESC, b.bookingId DESC")
     List<BookingResponseDTO> findSummaries(@Param("email") String email);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<Booking> findLockedByBookingId(Long bookingId);
 
     List<Booking> findByEventAndStatusIn(Event event, List<BookingStatus> statuses);
 

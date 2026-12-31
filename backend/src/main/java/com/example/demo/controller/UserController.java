@@ -81,6 +81,12 @@ public class UserController {
         return ResponseEntity.ok("Logged out successfully");
     }
 
+    @PostMapping("/logout/everywhere")
+    public ResponseEntity<Void> logoutEverywhere(Principal principal) {
+        userService.logoutEverywhere(principal.getName());
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping("/bookings")
     public ResponseEntity<List<BookingResponseDTO>> getUserBookings(Principal principal) {
         return ResponseEntity.ok(bookingService.getUserBookings(principal.getName()));

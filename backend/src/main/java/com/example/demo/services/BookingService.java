@@ -5,10 +5,10 @@ import com.example.demo.model.BookingStatus;
 import com.example.demo.model.EventStatus;
 import com.example.demo.model.NotificationType;
 import com.example.demo.model.Events.Event;
-import com.example.demo.model.Events.TicketType;
 import com.example.demo.model.dto.BookingResponseDTO;
 import com.example.demo.repository.BookingRepo;
 import com.example.demo.repository.NotificationRepo;
+import com.example.demo.repository.TicketTypeRepo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,6 +23,7 @@ public class BookingService {
     private static final DateTimeFormatter OPENING_FORMAT = DateTimeFormatter.ofPattern("MMMM d 'at' h:mm a", Locale.ENGLISH);
 
     @Autowired private BookingRepo bookingRepository;
+    @Autowired private TicketTypeRepo ticketTypeRepository;
     @Autowired private NotificationRepo notificationRepository;
     @Autowired private NotificationService notificationService;
 
@@ -72,7 +73,7 @@ public class BookingService {
 
     @Transactional
     public BookingResponseDTO updateBookingStatus(Long bookingId, BookingStatus status, String adminNotes) {
-        Booking booking = bookingRepository.findById(bookingId)
+        Booking booking = bookingRepository.findLockedByBookingId(bookingId)
                 .orElseThrow(() -> new RuntimeException("Booking not found"));
         if (booking.getStatus() != BookingStatus.PROCESSING) {
             throw new IllegalStateException("Only bookings awaiting cancellation can be updated.");
@@ -134,12 +135,11 @@ public class BookingService {
     }
 
     private void returnTickets(Booking booking) {
-        TicketType ticketType = booking.getTicketType();
-        if (ticketType != null) ticketType.setAvailableQuantity(ticketType.getAvailableQuantity() + booking.getQuantity());
+        if (booking.getTicketType() != null) ticketTypeRepository.returnTickets(booking.getTicketType().getId(), booking.getQuantity());
     }
 
     private Booking findOwnedBooking(Long bookingId, String userEmail) {
-        Booking booking = bookingRepository.findById(bookingId)
+        Booking booking = bookingRepository.findLockedByBookingId(bookingId)
                 .orElseThrow(() -> new RuntimeException("Booking not found"));
         if (!booking.getUser().getEmail().equals(userEmail)) {
             throw new SecurityException("You can only manage your own bookings.");

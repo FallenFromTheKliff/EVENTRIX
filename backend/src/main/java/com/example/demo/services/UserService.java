@@ -1,20 +1,18 @@
 package com.example.demo.services;
 
+import com.example.demo.jwt.Account;
 import com.example.demo.model.BookingStatus;
 import com.example.demo.model.User;
 import com.example.demo.model.Details;
 import com.example.demo.model.dto.*;
 import com.example.demo.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -36,14 +34,9 @@ public class UserService implements UserDetailsService {
     @Autowired private ReviewService reviewService;
 
     @Override
-    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        User user = userRepository.findByEmail(email)
+    public Account loadUserByUsername(String email) throws UsernameNotFoundException {
+        return userRepository.findByEmail(email).map(Account::new)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + email));
-        return new org.springframework.security.core.userdetails.User(
-                user.getEmail(),
-                user.getPassword(),
-                Collections.singleton(new SimpleGrantedAuthority("ROLE_" + user.getRole()))
-        );
     }
 
     public UserProfileDTO getUserProfile(String email) {
@@ -122,6 +115,12 @@ public class UserService implements UserDetailsService {
             throw new IllegalStateException("Email is already in use.");
         }
         user.setEmail(newEmail);
+        userRepository.save(user);
+    }
+
+    public void logoutEverywhere(String email) {
+        User user = userRepository.getByEmail(email);
+        user.setTokenVersion(user.getTokenVersion() + 1);
         userRepository.save(user);
     }
 

@@ -27,6 +27,7 @@ const EventEditor = lazy(() => import("./pages/admin/EventEditor"));
 const Bookings = lazy(() => import("./pages/Bookings"));
 const Transactions = lazy(() => import("./pages/admin/Transactions"));
 const Cart = lazy(() => import("./pages/Cart"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -46,6 +47,7 @@ const router = createBrowserRouter(createRoutesFromElements(
   <Route element={<ScrollToTop />}>
     <Route path="/" element={<Landing />} />
     <Route path="/auth" element={<Auth />} />
+    <Route path="*" element={<NotFound />} />
     <Route element={<ProtectedRoute />}>
       <Route element={<AppLayout />}>
         <Route path="/profile" element={<Profile />} />

@@ -23,6 +23,7 @@ import ConfirmModal from "../ui/ConfirmModal";
 import Popups from "../ui/Popups";
 import Segments from "../ui/Segments";
 import Toggle from "../ui/Toggle";
+import LogoutPrompt from "./LogoutPrompt";
 
 import Placeholder from "../../assets/images/EVENTRIX-Placeholder.webp";
 
@@ -59,6 +60,7 @@ export default function ProfileEditor({ onExit }) {
   const [confirming, setConfirming] = useState(false);
   const [discarding, setDiscarding] = useState(false);
   const [picking, setPicking] = useState(false);
+  const [changed, setChanged] = useState(false);
 
   const side = useSide(segments.indexOf(segment));
   const animated = useAnimated("transitions");
@@ -81,6 +83,10 @@ export default function ProfileEditor({ onExit }) {
     closeMessage();
     if (message?.type === "success" && user.role === "USER") onExit();
   };
+  const handleStay = () => {
+    setChanged(false);
+    if (user.role === "USER") onExit();
+  };
   const handleInvalid = (invalid) => setSegment(invalid.name || invalid.phoneNumber ? "Introduction" : "Security");
 
   const onSubmission = (data) => runner(async () => {
@@ -91,7 +97,8 @@ export default function ProfileEditor({ onExit }) {
         currentPassword: data.currentPassword || undefined,
         newPassword: data.newPassword || undefined
       });
-      succeed("Profile updated!");
+      if (data.newPassword) setChanged(true);
+      else succeed("Profile updated!");
     } catch (error) {
       fail("Failed to save changes!", error);
     } finally {
@@ -314,6 +321,7 @@ export default function ProfileEditor({ onExit }) {
           />
         )}
         {message && <ConfirmModal {...message} onClose={handleClose} />}
+        {changed && <LogoutPrompt onClose={handleStay} />}
         {confirming && (
           <ConfirmModal
             message="Save changes?"

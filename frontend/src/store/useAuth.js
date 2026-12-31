@@ -39,6 +39,10 @@ export const useAuth = create((set) => {
       await axiosClient.post("/user/logout").catch(() => {});
       signOut();
     },
+    logoutEverywhere: async () => {
+      await axiosClient.post("/user/logout/everywhere");
+      signOut();
+    },
 
     refreshProfile: async () => set(await load("profile", "/user/profile", "Sorry, we couldn't load your profile... Try refreshing the page!")),
     updateProfile: async (data) => set({ profile: (await axiosClient.put("/user/profile", data)).data }),
