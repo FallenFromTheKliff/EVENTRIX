@@ -16,7 +16,7 @@ const linkStyle = "relative isolate flex items-center gap-4 text-lg rounded-md p
 const activeStyle = "absolute inset-0 -z-10 bg-cyan-500 rounded-md";
 const headingStyle = "flex items-center gap-3 text-sm text-gray-400 px-2 pb-2";
 
-export default function Sidebar({ role = "public", mobile = false, isOpen, onClose, activeSection, onSectionClick }) {
+export default function Sidebar({ role = "public", mobile = false, isOpen, onClose, from, activeSection, onSectionClick }) {
   const popped = useAnimated("popups");
   const moved = useAnimated("transitions");
   const items = rolesss[role]?.map(({ category, links }) => (
@@ -58,12 +58,12 @@ export default function Sidebar({ role = "public", mobile = false, isOpen, onClo
                   Main
                   <div className="h-px flex-1 bg-zinc-700" />
                 </div>
-                {sectionsss.map(({ id, label, icon: Icon }) => (
-                  <a key={id} href={`#${id}`} onClick={() => onSectionClick(id)} className={`${linkStyle} ${activeSection === id ? "text-white" : ""}`}>
+                {sectionsss.map(({ id, to, label, icon: Icon }) => (
+                  <Link key={id} to={to} onClick={(e) => onSectionClick(e, id)} className={`${linkStyle} ${activeSection === id ? "text-white" : ""}`}>
                     {activeSection === id && <span className={activeStyle} />}
                     <Icon size={24} />
                     {label}
-                  </a>
+                  </Link>
                 ))}
               </div>
               <div className="flex flex-col gap-2 px-3 pt-6">
@@ -71,11 +71,11 @@ export default function Sidebar({ role = "public", mobile = false, isOpen, onClo
                   Account
                   <div className="h-px flex-1 bg-zinc-700" />
                 </div>
-                <Link to="/auth" state={{ mode: "login" }} className={linkStyle}>
+                <Link to="/auth" state={{ mode: "login", from }} className={linkStyle}>
                   <IconLogin2 size={24} />
                   Login
                 </Link>
-                <Link to="/auth" state={{ mode: "register" }} className={linkStyle}>
+                <Link to="/auth" state={{ mode: "register", from }} className={linkStyle}>
                   <IconUserPlus size={24} />
                   Register
                 </Link>

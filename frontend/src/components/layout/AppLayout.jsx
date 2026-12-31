@@ -16,10 +16,22 @@ import Footer from "./Footer";
 const colors = { USER: "bg-zinc-700 bg-stage", ADMIN: "bg-zinc-800 bg-staff light:[--color-zinc-800:#eef1f5]" };
 
 export default function AppLayout() {
-  const role = useAuth(({ user }) => user.role);
+  const role = useAuth(({ user }) => user?.role);
   const { pathname } = useLocation();
   const animated = useAnimated("entrances");
   useSession(role);
+
+  if (!role) return (
+    <div className="text-ink overflow-x-clip">
+      <Header />
+      <main className="min-h-screen bg-zinc-700 bg-stage pt-20">
+        <Suspense>
+          <Outlet />
+        </Suspense>
+      </main>
+      <Footer />
+    </div>
+  );
 
   return (
     <div className="flex flex-col text-ink overflow-x-clip">

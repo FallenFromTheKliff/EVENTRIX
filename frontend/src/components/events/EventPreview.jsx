@@ -1,4 +1,4 @@
-import { IconCalendarEvent, IconClock, IconMapPin, IconPhoto, IconTag } from "@tabler/icons-react";
+import { IconCalendarEvent, IconClock, IconMapPin, IconPhoto, IconTag, IconTicketOff } from "@tabler/icons-react";
 
 import { categoryIcons } from "../../data/statcheck";
 import { toDate, toTime } from "../../utils/dates";
@@ -6,8 +6,9 @@ import { toDate, toTime } from "../../utils/dates";
 import PictureSlider from "./PictureSlider";
 
 const lineStyle = "flex items-center gap-2";
+const markStyle = `${lineStyle} w-fit text-white text-sm font-bold rounded-md px-3 py-1`;
 
-export default function EventPreview({ eventId, photo, images, index, onChange, title, category, dateTime, showTime, location, price }) {
+export default function EventPreview({ eventId, photo, images, index, onChange, title, category, dateTime, showTime, location, price, soldOut }) {
   const CategoryIcon = categoryIcons[category] ?? IconTag;
 
   return (
@@ -21,7 +22,10 @@ export default function EventPreview({ eventId, photo, images, index, onChange, 
       )}
       <PictureSlider eventId={eventId} photo={photo} images={images} index={index} alt={title} onChange={onChange}>
         <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black from-40% to-transparent text-white p-5 pt-20 sm:p-8 sm:pt-28">
-          {category && <p className={`${lineStyle} mb-2 w-fit bg-cyan-500 text-white text-sm font-bold rounded-md px-3 py-1`}><CategoryIcon size={18} />{category}</p>}
+          <div className="mb-2 flex flex-wrap gap-2">
+            {category && <p className={`${markStyle} bg-cyan-500`}><CategoryIcon size={18} />{category}</p>}
+            {soldOut && <p className={`${markStyle} bg-red-500`}><IconTicketOff size={18} />SOLD OUT</p>}
+          </div>
           <p className={`line-clamp-2 pb-1 text-3xl font-bold wrap-break-word sm:text-4xl 2xl:text-5xl ${title ? "" : "opacity-50"}`}>{title || "Event Title"}</p>
           {dateTime || location ? (
             <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 sm:text-lg">

@@ -23,10 +23,10 @@ import Pagination from "../ui/Pagination";
 import CommentForm from "./CommentForm";
 
 const { refreshComments, removeComment } = useReviews.getState();
-const colors = { USER: "bg-zinc-800", ADMIN: "bg-zinc-900" };
+const colors = { public: "bg-zinc-800", USER: "bg-zinc-800", ADMIN: "bg-zinc-900" };
 
 export default function Comments({ eventId }) {
-  const role = useAuth(({ user }) => user.role);
+  const role = useAuth(({ user }) => user?.role ?? "public");
   const userId = useAuth(({ profile }) => profile?.userId);
   const { comments, commentsLoading, commentsError } = useReviews(useShallow(pick("comments")));
   const { bookings, bookingsLoading } = useTransactions(useShallow(pick("bookings")));
@@ -67,8 +67,8 @@ export default function Comments({ eventId }) {
         </h2>
         <p className="pb-3 text-gray-300">{comments.length} comment(s)</p>
       </div>
-      <div className={`mt-8 grid items-start gap-6 ${role === "USER" ? "xl:grid-cols-[24rem_minmax(0,1fr)] xl:gap-8" : ""}`}>
-        {role === "USER" && (
+      <div className={`mt-8 grid items-start gap-6 ${role !== "ADMIN" ? "xl:grid-cols-[24rem_minmax(0,1fr)] xl:gap-8" : ""}`}>
+        {role !== "ADMIN" && (
           <Reveal>
             <CommentForm
               eventId={eventId}

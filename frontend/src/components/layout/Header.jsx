@@ -46,13 +46,19 @@ export default function Header({ role = "public" }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
-  const [activeSection, trackSection] = useActiveSection(role === "public");
+  const [section, trackSection] = useActiveSection(role === "public" && pathname === "/");
+  const activeSection = pathname === "/" ? section : "events";
   useDesktop(() => setSideStep(false));
 
-  const handleSection = (id) => {
-    trackSection(id);
+  const handleSection = (e, id) => {
+    const target = document.getElementById(id);
     setSideStep(false);
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView();
+    trackSection(id);
   };
+  const from = pathname === "/" ? undefined : pathname;
   const handleLogout = () => runner(logout);
 
   return (
@@ -63,19 +69,19 @@ export default function Header({ role = "public" }) {
             <>
               <Logo className="absolute left-1/2 h-8 -translate-x-1/2 sm:h-10 lg:static lg:translate-x-0" />
               <div className="hidden lg:flex items-center gap-8">
-                {sectionsss.map(({ id, label }) => (
-                  <a
+                {sectionsss.map(({ id, to, label }) => (
+                  <Link
                     key={id}
-                    href={`#${id}`}
-                    onClick={() => handleSection(id)}
+                    to={to}
+                    onClick={(e) => handleSection(e, id)}
                     className="relative text-xl transition-colors duration-200 hover:text-cyan-400"
                   >
                     {label}
                     {activeSection === id && <m.span {...moved(highlight("section", id))} className="absolute inset-x-0 -bottom-1 h-0.5 bg-current" />}
-                  </a>
+                  </Link>
                 ))}
                 <span className="text-xl text-gray-500">|</span>
-                <Link to="/auth" state={{ mode: "login" }} className="bg-cyan-500 text-xl text-white rounded-lg px-12 py-2 transition duration-200 hover:brightness-50">
+                <Link to="/auth" state={{ mode: "login", from }} className="bg-cyan-500 text-xl text-white rounded-lg px-12 py-2 transition duration-200 hover:brightness-50">
                   LOGIN
                 </Link>
               </div>
@@ -167,6 +173,7 @@ export default function Header({ role = "public" }) {
           role={role}
           isOpen={sideStep}
           onClose={() => setSideStep(false)}
+          from={from}
           activeSection={activeSection}
           onSectionClick={handleSection}
         />

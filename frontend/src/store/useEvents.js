@@ -7,7 +7,7 @@ import { useAuth, resetWithUser } from "./useAuth";
 import { toSlug, eventChanges, eventPayload } from "../utils/events";
 import { emptyEventFilters, months } from "../utils/filters";
 
-const getUrl = () => useAuth.getState().user.role === "ADMIN" ? "/admin/events" : "/events";
+const getUrl = () => useAuth.getState().user?.role === "ADMIN" ? "/admin/events" : "/events";
 const toParams = ({ name, category, date, status }) => {
   const { startDate, endDate } = months.find(({ value }) => value === date) ?? {};
   return { name: name.trim() || undefined, category: category || undefined, status, startDate, endDate };

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { IconClock, IconLock, IconSend } from "@tabler/icons-react";
+import { Link, useLocation } from "react-router";
+import { IconClock, IconLock, IconLogin2, IconMessageCircle, IconSend } from "@tabler/icons-react";
 
 import { useAuth } from "../../store/useAuth";
 import { useReviews } from "../../store/useReviews";
@@ -16,7 +17,8 @@ import ConfirmModal from "../ui/ConfirmModal";
 import Popups from "../ui/Popups";
 
 export default function CommentForm({ eventId, attended, last }) {
-  const profile = useAuth((state) => state.profile);
+  const { user, profile } = useAuth();
+  const { pathname } = useLocation();
   const addComment = useReviews((state) => state.addComment);
   const { loading, runner, texter } = useLoadingText();
   const { message, fail, closeMessage } = useMessage();
@@ -35,6 +37,20 @@ export default function CommentForm({ eventId, attended, last }) {
       }
     });
   };
+
+  if (!user) return (
+    <div className="flex flex-col gap-4 bg-zinc-800 rounded-xl outlined p-5">
+      <p className="flex items-center gap-3 text-lg font-bold">
+        <IconMessageCircle size={24} className="text-cyan-400" />
+        Join the conversation
+      </p>
+      <p className="text-gray-300">Anyone can read the comments. Log in and attend the event to write your own.</p>
+      <Link to="/auth" state={{ mode: "login", from: pathname, event: { eventId } }} className={`${actionStyle} bg-cyan-500 text-white`}>
+        <IconLogin2 size={20} />
+        LOGIN TO COMMENT
+      </Link>
+    </div>
+  );
 
   if (!attended) return (
     <div className="flex items-center gap-4 bg-zinc-800 rounded-xl outlined p-5">

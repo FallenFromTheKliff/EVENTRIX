@@ -21,7 +21,7 @@ import ConfirmModal from "../ui/ConfirmModal";
 import Popups from "../ui/Popups";
 import Poster from "./Poster";
 
-const colors = { USER: "bg-zinc-800", ADMIN: "bg-zinc-900" };
+const colors = { public: "bg-slate-900 text-white", USER: "bg-zinc-800", ADMIN: "bg-zinc-900" };
 const buttonStyle = "flex-1 font-bold rounded-md py-2 cursor-pointer transition duration-200 hover:brightness-50 active:scale-95";
 const disabledStyle = "disabled:opacity-50 disabled:cursor-default disabled:hover:brightness-100 aria-disabled:opacity-50 aria-disabled:cursor-default aria-disabled:hover:brightness-100";
 
@@ -38,7 +38,7 @@ function Added() {
   );
 }
 
-export default function EventCard({ event, role }) {
+export default function EventCard({ event, role = "public" }) {
   const toggleFavorite = useEvents((state) => state.toggleFavorite);
   const archiveEvent = useEvents((state) => state.archiveEvent);
   const abortClosing = useEvents((state) => state.abortClosing);
@@ -84,7 +84,7 @@ export default function EventCard({ event, role }) {
 
   return (
     <>
-      <m.div {...animated(lift)} className={`group flex flex-col h-full min-h-136 ${colors[role]} overflow-hidden rounded-xl shadow-2xl shadow-black/60 light:shadow-none outlined ${isSoldOut(event) ? "brightness-75" : ""}`}>
+      <m.div {...animated(lift)} className={`group flex flex-col h-full min-h-136 ${colors[role]} overflow-hidden rounded-xl outlined ${role === "public" ? "" : "shadow-2xl shadow-black/60 light:shadow-none"} ${isSoldOut(event) ? "brightness-75" : ""}`}>
         <div className="relative">
           <Poster id={event.eventId} src={event.thumbnailUrl} alt={event.title} className="h-72 w-full" />
           {role === "USER" && (
@@ -152,13 +152,13 @@ export default function EventCard({ event, role }) {
                 >
                   VIEW
                 </Link>
-                <button
+                {role === "USER" && <button
                   onClick={handleQuickBuy}
                   disabled={quickBuy.loading || isSoldOut(event) || isClosed(event)}
                   className={`${buttonStyle} ${disabledStyle} ${isSoldOut(event) || isClosed(event) ? "bg-red-500 text-white" : "bg-yellow-500 text-white"}`}
                 >
                   {isClosed(event) ? "CLOSED" : isSoldOut(event) ? "SOLD OUT" : added ? <Added /> : quickBuy.texter("QUICK BUY", "ADDING")}
-                </button>
+                </button>}
               </>
             )}
           </div>

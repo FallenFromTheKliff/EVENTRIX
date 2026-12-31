@@ -34,6 +34,7 @@ function ScrollToTop() {
 
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
+    if (pathname === "/") document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
   }, [pathname]);
 
   return (
@@ -48,16 +49,18 @@ const router = createBrowserRouter(createRoutesFromElements(
     <Route path="/" element={<Landing />} />
     <Route path="/auth" element={<Auth />} />
     <Route path="*" element={<NotFound />} />
-    <Route element={<ProtectedRoute />}>
-      <Route element={<AppLayout />}>
+    <Route element={<AppLayout />}>
+      <Route path="/events" element={<Events />} />
+      <Route element={<ProtectedRoute roles={["USER", undefined]} />}>
+        <Route path="/events/:slug" element={<EventView />} />
+      </Route>
+      <Route element={<ProtectedRoute />}>
         <Route path="/profile" element={<Profile />} />
         <Route path="/settings" element={<Settings />} />
-        <Route path="/events" element={<Events />} />
         <Route path="/support" element={<SupportFAQs />} />
         <Route element={<ProtectedRoute roles={["USER"]} />}>
           <Route path="/home" element={<Home />} />
           <Route path="/reviews" element={<Reviews />} />
-          <Route path="/events/:slug" element={<EventView />} />
           <Route path="/bookings" element={<Bookings />} />
           <Route path="/cart" element={<Cart />} />
         </Route>

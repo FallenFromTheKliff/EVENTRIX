@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { useForm } from "react-hook-form";
 import { IconLock, IconMail, IconPhone, IconUser } from "@tabler/icons-react";
 
@@ -17,6 +17,7 @@ import SocialButtons from "./SocialButtons";
 
 export default function RegisterForm() {
   const navigate = useNavigate();
+  const { state } = useLocation();
   const registerUser = useAuth((state) => state.register);
   const { loading, runner, texter } = useLoadingText();
   const { message, succeed, fail, closeMessage } = useMessage();
@@ -33,7 +34,7 @@ export default function RegisterForm() {
 
   const handleClose = () => {
     closeMessage();
-    if (message?.type === "success") navigate("/auth", { state: { mode: "login" }, replace: true });
+    if (message?.type === "success") navigate("/auth", { state: { ...state, mode: "login" }, replace: true });
   };
 
   return (
@@ -92,7 +93,7 @@ export default function RegisterForm() {
       <SocialButtons />
       <p className="mt-6 text-center text-sm">
         Already have an account?{" "}
-        <Link to="/auth" state={{ mode: "login" }} replace className="text-cyan-400 hover:underline">
+        <Link to="/auth" state={{ ...state, mode: "login" }} replace className="text-cyan-400 hover:underline">
           Login here.
         </Link>
       </p>

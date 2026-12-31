@@ -6,6 +6,8 @@ import { useNotifications } from "../store/useNotifications";
 
 export default function useSession(role) {
   useEffect(() => {
+    if (!role) return;
+
     const { refreshNotifications } = useNotifications.getState();
 
     useAuth.getState().refreshProfile();

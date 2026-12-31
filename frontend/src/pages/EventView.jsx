@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import * as m from "motion/react-m";
-import { IconArmchair, IconArrowLeft, IconCurrencyPeso, IconMapPin, IconMinus, IconPlus, IconTag, IconTicket } from "@tabler/icons-react";
+import { IconArmchair, IconArrowLeft, IconCurrencyPeso, IconMapPin, IconMinus, IconPlus, IconTag, IconTicket, IconTicketOff, IconLock } from "@tabler/icons-react";
 
+import { useAuth } from "../store/useAuth";
 import { useCart } from "../store/useCart";
 
 import { segment as moveSegment } from "../animations/transitions";
@@ -11,7 +12,7 @@ import { lowTickets } from "../data/details";
 import { paymentMethods } from "../data/payment";
 import { categoryIcons, ticketBadges } from "../data/statcheck";
 import { totalPrice, toPeso, isClosed, isSoldOut } from "../utils/tickets";
-import { buttonStyle, titleStyle } from "../utils/styles";
+import { actionStyle, buttonStyle, titleStyle } from "../utils/styles";
 
 import useAnimated from "../hooks/useAnimated";
 import useEventDetails from "../hooks/useEventDetails";
@@ -37,28 +38,32 @@ const stepStyle = "flex size-11 shrink-0 items-center justify-center bg-cyan-500
 
 export default function EventView() {
   const { slug } = useParams();
-  const { state } = useLocation();
+  const role = useAuth(({ user }) => user?.role);
+  const { pathname, state: passed } = useLocation();
+  const state = role ? passed : null;
   const navigate = useNavigate();
   const event = useEventDetails(slug);
   const { cartItems, addToCart, checkout } = useCart();
   const { tickets, chosen, changeQuantity } = useTickets(event?.ticketTypes, state?.cartItemIds ? cartItems.filter(({ id }) => state.cartItemIds.includes(id)) : cartItems);
   const { loading, runner, texter } = useLoadingText();
   const { message, succeed, fail, closeMessage } = useMessage();
-  const segments = state?.payment ? ["Payment"] : event && !state?.from && !isClosed(event) && !isSoldOut(event) ? ["Details", "Tickets"] : ["Details"];
+  const segments = state?.payment ? ["Payment"] : event && !state?.from && !isClosed(event) && (!role || !isSoldOut(event)) ? ["Details", "Tickets"] : ["Details"];
 
   const [picture, setPicture] = useState(0);
-  const [segment, setSegment] = useState(segments[0]);
+  const [picked, setSegment] = useState(state?.segment);
   const [method, setMethod] = useState(paymentMethods[0]);
   const [account, setAccount] = useState("");
   const [confirming, setConfirming] = useState(false);
   const [paying, setPaying] = useState(false);
 
+  const segment = segments.includes(picked) ? picked : segments[0];
   const side = useSide(segments.indexOf(segment));
   const animated = useAnimated("transitions");
 
   if (!event) return null;
 
   const cartTotal = totalPrice(tickets, "carted");
+  const soldOut = !role && isSoldOut(event);
   const count = chosen.reduce((sum, { quantity }) => sum + quantity, 0);
   const slide = (label) => moveSegment(segment === label, side);
   const CategoryIcon = categoryIcons[event.category] ?? IconTag;
@@ -91,7 +96,7 @@ export default function EventView() {
   };
 
   return (
-    <div>
+    <div className={role ? "" : "mx-auto w-19/20 py-8 lg:w-[calc((100%-16.25rem)*0.95)]"}>
       <title>{`${event.title} | EVENTRIX`}</title>
       <div className="flex border-b-4 border-zinc-900">
         <h2 className={`flex flex-wrap items-center gap-x-3 ${titleStyle}`}>
@@ -111,6 +116,7 @@ export default function EventView() {
           dateTime={event.dateTime}
           showTime={event.showTime ?? event.dateTime}
           location={event.location}
+          soldOut={soldOut}
           images={event.previewImages?.map(({ imageUrl }) => imageUrl) ?? []}
           index={picture}
           onChange={setPicture}
@@ -136,8 +142,8 @@ export default function EventView() {
                 </Schedule>
                 <div className="mt-auto flex flex-wrap items-end justify-between gap-4 border-t-2 border-dashed border-zinc-600 pt-4">
                   <div>
-                    <p className="text-sm text-gray-400">Tickets from</p>
-                    <p className="text-3xl font-bold">{toPeso(event.price, 0)}</p>
+                    <p className="text-sm text-gray-400">{soldOut ? "Tickets" : "Tickets from"}</p>
+                    <p className={`text-3xl font-bold ${soldOut ? "text-red-500" : ""}`}>{soldOut ? "SOLD OUT" : toPeso(event.price, 0)}</p>
                   </div>
                   <div className="flex gap-2">
                     {tickets.map(({ name }) => {
@@ -149,14 +155,14 @@ export default function EventView() {
               </m.div>
               <m.div {...animated(slide("Tickets"))} className={segment === "Tickets" ? "flex flex-1 flex-col gap-5" : "hidden"}>
                 {tickets.map((ticket) => (
-                  <TicketStub key={ticket.name} name={ticket.name} role="USER">
+                  <TicketStub key={ticket.name} name={ticket.name} role="USER" muted={!role && ticket.availableQuantity < 1}>
                     <div className="min-w-0 space-y-1">
                       <p className="text-2xl font-bold">{toPeso(ticket.price, 0)}</p>
                       {ticket.description && <p className="flex items-center gap-2 text-sm text-gray-300"><IconArmchair size={18} className="shrink-0 text-cyan-400" />{ticket.description}</p>}
                     </div>
                     {ticket.availableQuantity > 0 ? (
                       <div className="flex shrink-0 items-center justify-between gap-3 @lg:flex-col @lg:items-end">
-                        <div className="flex items-center gap-1">
+                        {role && <div className="flex items-center gap-1">
                           <button
                             type="button"
                             title={`Fewer ${ticket.name} tickets`}
@@ -183,7 +189,7 @@ export default function EventView() {
                           >
                             <IconPlus size={20} />
                           </button>
-                        </div>
+                        </div>}
                         <p className={`flex items-center gap-2 text-sm ${ticket.availableQuantity > lowTickets ? "text-gray-300" : "text-yellow-500"}`}>
                           <IconTicket size={18} />
                           {ticket.availableQuantity} left
@@ -193,8 +199,17 @@ export default function EventView() {
                   </TicketStub>
                 ))}
                 <div className="mt-auto flex items-end justify-between gap-4 border-t-2 border-dashed border-zinc-600 pt-4">
-                  <p className="text-gray-300">{count} ticket{count === 1 ? "" : "s"}</p>
-                  <p className="text-3xl font-bold"><Dial value={totalPrice(chosen, "quantity")} format={(total) => toPeso(total, 0)} /></p>
+                  {role ? (
+                    <>
+                      <p className="text-gray-300">{count} ticket{count === 1 ? "" : "s"}</p>
+                      <p className="text-3xl font-bold"><Dial value={totalPrice(chosen, "quantity")} format={(total) => toPeso(total, 0)} /></p>
+                    </>
+                  ) : (
+                    <p className="flex items-center gap-2 text-gray-300">
+                      {soldOut ? <IconTicketOff size={20} className="shrink-0 text-cyan-400" /> : <IconLock size={20} className="shrink-0 text-cyan-400" />}
+                      {soldOut ? "Every ticket for this event is taken." : "Log in to pick your tickets and pay. You'll come right back to this page."}
+                    </p>
+                  )}
                 </div>
               </m.div>
               <m.div {...animated(slide("Payment"))} className={segment === "Payment" ? "space-y-4" : "hidden"}>
@@ -231,7 +246,7 @@ export default function EventView() {
             <div className="flex gap-3 pt-6 sm:gap-6">
               {segment === "Details" && segments.length > 1 && (
                 <button type="button" onClick={() => setSegment("Tickets")} className={`${buttonStyle} bg-cyan-500 text-white`}>
-                  NEXT
+                  {role ? "NEXT" : "VIEW TICKETS"}
                 </button>
               )}
               {segment === "Tickets" && (
@@ -239,9 +254,23 @@ export default function EventView() {
                   <button type="button" onClick={() => setSegment("Details")} className={`${buttonStyle} bg-gray-300 text-black`}>
                     BACK
                   </button>
-                  <button type="button" onClick={() => setConfirming(true)} disabled={!count} className={`${buttonStyle} bg-green-500 text-white`}>
-                    ADD TO CART
-                  </button>
+                  {role ? (
+                    <button type="button" onClick={() => setConfirming(true)} disabled={!count} className={`${buttonStyle} bg-green-500 text-white`}>
+                      ADD TO CART
+                    </button>
+                  ) : soldOut ? (
+                    <button type="button" disabled className={`${buttonStyle} bg-red-500 text-white`}>
+                      SOLD OUT
+                    </button>
+                  ) : (
+                    <Link
+                      to="/auth"
+                      state={{ mode: "login", from: pathname, event: { eventId: event.eventId, segment: "Tickets" } }}
+                      className={`${actionStyle} flex-1 bg-cyan-500 text-white`}
+                    >
+                      LOGIN TO BOOK
+                    </Link>
+                  )}
                 </>
               )}
               {segment === "Payment" && (
